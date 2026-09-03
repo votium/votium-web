@@ -14,7 +14,7 @@ rules.
 Votium is an electronic voting platform. Its interface must support
 clear, reliable, accessible, and impartial electoral processes.
 
-------------------------------------------------------------------------
+---
 
 # 1. Design principles
 
@@ -29,11 +29,11 @@ added.
 
 The interface must help the user understand:
 
--   Where they are.
--   What information they are seeing.
--   What actions they can perform.
--   What will happen after an action.
--   The current state of an operation or process.
+- Where they are.
+- What information they are seeing.
+- What actions they can perform.
+- What will happen after an action.
+- The current state of an operation or process.
 
 ## 1.2 Trust through consistency
 
@@ -43,11 +43,11 @@ predictably.
 
 Visual and interaction patterns must be maintained across modules:
 
--   Equivalent actions must look and behave equivalently.
--   States must be communicated consistently.
--   Errors must use recognizable patterns.
--   Critical actions must provide confirmation and feedback.
--   There must be no unexpected visual changes.
+- Equivalent actions must look and behave equivalently.
+- States must be communicated consistently.
+- Errors must use recognizable patterns.
+- Critical actions must provide confirmation and feedback.
+- There must be no unexpected visual changes.
 
 ## 1.3 Neutrality and impartiality
 
@@ -79,13 +79,13 @@ later phase.
 All component, color, interaction, and responsive design decisions must
 consider:
 
--   Contrast.
--   Keyboard navigation.
--   Visible focus.
--   Interaction sizes.
--   State communication.
--   Screen readers.
--   Legibility.
+- Contrast.
+- Keyboard navigation.
+- Visible focus.
+- Interaction sizes.
+- State communication.
+- Screen readers.
+- Legibility.
 
 The minimum goal is to meet **WCAG AA**.
 
@@ -96,31 +96,31 @@ appropriate level of confirmation.
 
 Examples:
 
--   Casting a vote.
--   Confirming a vote.
--   Starting an election.
--   Closing an election.
--   Publishing results.
--   Cancelling or performing irreversible actions.
+- Casting a vote.
+- Confirming a vote.
+- Starting an election.
+- Closing an election.
+- Publishing results.
+- Cancelling or performing irreversible actions.
 
 Critical actions must not rely only on color. The interface must clearly
 explain the action and provide feedback about its result.
 
-------------------------------------------------------------------------
+---
 
 # 2. Votium's visual personality
 
 Votium's visual identity must convey:
 
--   Trust.
--   Clarity.
--   Neutrality.
--   Security.
--   Integrity.
--   Impartiality.
--   Participation.
--   Modern institutional seriousness.
--   Accessibility.
+- Trust.
+- Clarity.
+- Neutrality.
+- Security.
+- Integrity.
+- Impartiality.
+- Participation.
+- Modern institutional seriousness.
+- Accessibility.
 
 The overall visual direction is:
 
@@ -128,16 +128,16 @@ The overall visual direction is:
 
 Votium must not look like:
 
--   A social network.
--   An entertainment platform.
--   A gaming app.
--   A cryptocurrency company.
--   A blockchain company.
--   A generic fintech platform.
--   A generic cybersecurity company.
--   A traditional or outdated government seal.
+- A social network.
+- An entertainment platform.
+- A gaming app.
+- A cryptocurrency company.
+- A blockchain company.
+- A generic fintech platform.
+- A generic cybersecurity company.
+- A traditional or outdated government seal.
 
-------------------------------------------------------------------------
+---
 
 # 3. Color system
 
@@ -145,7 +145,7 @@ Votium must not look like:
 
 Votium's primary color is:
 
-``` text
+```text
 Primary: #1E3A5F
 ```
 
@@ -153,15 +153,15 @@ This color represents the platform's main identity.
 
 It must be used mainly for:
 
--   Primary actions.
--   Main buttons.
--   Selected elements.
--   Main links.
--   Important components of the navigation.
--   Brand elements.
--   States of active navigation when appropriate.
--   Elements that require main hierarchy.
--   Visual identity.
+- Primary actions.
+- Main buttons.
+- Selected elements.
+- Main links.
+- Important components of the navigation.
+- Brand elements.
+- States of active navigation when appropriate.
+- Elements that require main hierarchy.
+- Visual identity.
 
 The primary color represents the main identity of the system and the
 main actions. It is the color that appears most frequently.
@@ -173,19 +173,19 @@ the primary color.
 
 The scale must allow using variations for:
 
--   Subtle backgrounds.
--   Hover.
--   Active.
--   Focus states.
--   Borders.
--   Secondary elements.
+- Subtle backgrounds.
+- Hover.
+- Active.
+- Focus states.
+- Borders.
+- Secondary elements.
 
 The scale must be integrated as Tailwind tokens and must not use
 arbitrary values repeated directly in components.
 
 The recommended naming must follow a consistent scale, for example:
 
-``` text
+```text
 primary-50
 primary-100
 primary-200
@@ -205,7 +205,7 @@ The generation of tones must keep `#1E3A5F` as the main reference.
 
 Votium's accent color is:
 
-``` text
+```text
 Accent: #C65D2E
 ```
 
@@ -215,11 +215,11 @@ specific, without competing with the primary color.
 The primary color must always visually dominate. The accent must be used
 sparingly and with functional intention, for example:
 
--   Highlighted badges or labels.
--   Important indicators.
--   Visual details.
--   Secondary states or actions you want to highlight.
--   Decorative elements with a functional purpose.
+- Highlighted badges or labels.
+- Important indicators.
+- Visual details.
+- Secondary states or actions you want to highlight.
+- Decorative elements with a functional purpose.
 
 The accent must not be used as the identity of the system or for main
 actions, which belong to the primary color.
@@ -234,7 +234,7 @@ arbitrary values repeated directly in components.
 
 The recommended naming must follow a consistent scale, for example:
 
-``` text
+```text
 accent-50
 accent-100
 accent-200
@@ -256,19 +256,19 @@ Votium must use a neutral scale with a slight cool tendency.
 
 Neutrals will be used for:
 
--   Backgrounds.
--   Surfaces.
--   Borders.
--   Text.
--   Disabled states.
--   Visual separation.
+- Backgrounds.
+- Surfaces.
+- Borders.
+- Text.
+- Disabled states.
+- Visual separation.
 
 A complete scale of neutrals must be defined as tokens.
 
 Text colors must not depend on pure black unless there is a specific
 reason.
 
-------------------------------------------------------------------------
+---
 
 # 4. Semantic colors
 
@@ -280,38 +280,38 @@ They must be defined as reusable semantic tokens.
 
 Use green for:
 
--   Successful operations.
--   Confirmations.
--   Correct validations.
--   Positive states.
+- Successful operations.
+- Confirmations.
+- Correct validations.
+- Positive states.
 
 ## 4.2 Error
 
 Use red for:
 
--   Errors.
--   Failed operations.
--   Invalid validations.
--   Critical messages.
--   Destructive actions when appropriate.
+- Errors.
+- Failed operations.
+- Invalid validations.
+- Critical messages.
+- Destructive actions when appropriate.
 
 ## 4.3 Warning
 
 Use amber tones for:
 
--   Actions that require attention.
--   Pending states.
--   Situations that may lead to consequences.
--   Preventive messages.
+- Actions that require attention.
+- Pending states.
+- Situations that may lead to consequences.
+- Preventive messages.
 
 ## 4.4 Information
 
 Use a blue variant consistent with the identity for:
 
--   Contextual information.
--   Help messages.
--   Non-critical information.
--   Explanations of behavior.
+- Contextual information.
+- Help messages.
+- Non-critical information.
+- Explanations of behavior.
 
 ## 4.5 Mandatory rule
 
@@ -319,13 +319,13 @@ Use a blue variant consistent with the identity for:
 
 Every semantic state must combine, when appropriate:
 
--   Color.
--   Icon.
--   Text.
+- Color.
+- Icon.
+- Text.
 
 Example:
 
-``` text
+```text
 ✗ Only a red badge.
 
 ✓ Icon + descriptive text + error color.
@@ -334,7 +334,7 @@ Example:
 This is mandatory to improve accessibility and to avoid states depending
 only on color perception.
 
-------------------------------------------------------------------------
+---
 
 # 5. Typography
 
@@ -342,20 +342,20 @@ only on color perception.
 
 Votium's main typeface is:
 
-``` text
+```text
 Inter
 ```
 
 Inter must be used consistently for:
 
--   Titles.
--   Interface text.
--   Body content.
--   Buttons.
--   Forms.
--   Tables.
--   Navigation.
--   Messages.
+- Titles.
+- Interface text.
+- Body content.
+- Buttons.
+- Forms.
+- Tables.
+- Navigation.
+- Messages.
 
 New type families must not be introduced without explicit justification.
 
@@ -364,20 +364,20 @@ New type families must not be introduced without explicit justification.
 For numeric data where alignment and comparison are important, the
 following must be used:
 
-``` css
+```css
 font-variant-numeric: tabular-nums;
 ```
 
 It must be applied especially in:
 
--   Tables.
--   Metrics.
--   Number of votes.
--   Results.
--   Counters.
--   Logs.
--   Dates and times when alignment is relevant.
--   Statistics.
+- Tables.
+- Metrics.
+- Number of votes.
+- Results.
+- Counters.
+- Logs.
+- Dates and times when alignment is relevant.
+- Statistics.
 
 It is not mandatory to apply it to every number in the application.
 
@@ -385,25 +385,25 @@ It is not mandatory to apply it to every number in the application.
 
 The system must define a clear hierarchy for at least:
 
--   Display.
--   H1.
--   H2.
--   H3.
--   Body Large.
--   Body.
--   Body Small.
--   Caption.
+- Display.
+- H1.
+- H2.
+- H3.
+- Body Large.
+- Body.
+- Body Small.
+- Caption.
 
 The hierarchy must be based on:
 
--   Size.
--   Weight.
--   Line height.
--   Spacing.
+- Size.
+- Weight.
+- Line height.
+- Spacing.
 
 Hierarchy must not rely only on size.
 
-------------------------------------------------------------------------
+---
 
 # 6. Spacing system
 
@@ -411,7 +411,7 @@ Votium uses a scale based on multiples of 4px.
 
 Base scale:
 
-``` text
+```text
 4px
 8px
 12px
@@ -433,7 +433,7 @@ reason.
 
 Avoid patterns like:
 
-``` text
+```text
 13px
 19px
 27px
@@ -441,7 +441,7 @@ Avoid patterns like:
 
 when they can be resolved using the defined scale.
 
-------------------------------------------------------------------------
+---
 
 # 7. Radii
 
@@ -449,7 +449,7 @@ The system uses moderate radii.
 
 Base values:
 
-``` text
+```text
 Small: 4px
 Medium: 8px
 Large: 12px
@@ -463,7 +463,7 @@ The interface must feel:
 > Modern, clear, and accessible, without adopting an overly informal or
 > childlike aesthetic.
 
-------------------------------------------------------------------------
+---
 
 # 8. Shadows and elevation
 
@@ -483,20 +483,20 @@ is:
 
 Shadows must be used mainly in:
 
--   Modals.
--   Dropdowns.
--   Floating menus.
--   Popovers.
--   Elements that really require elevation.
+- Modals.
+- Dropdowns.
+- Floating menus.
+- Popovers.
+- Elements that really require elevation.
 
 Must avoid:
 
--   Large shadows.
--   Dark shadows.
--   Excessive decorative effects.
--   Artificial elevation on every card.
+- Large shadows.
+- Dark shadows.
+- Excessive decorative effects.
+- Artificial elevation on every card.
 
-------------------------------------------------------------------------
+---
 
 # 9. Iconography
 
@@ -506,12 +506,12 @@ All icons must use a single iconography system or library.
 
 The visual direction is:
 
--   Outline.
--   No fill as the main style.
--   Modern.
--   Clean.
--   Functional.
--   Consistent stroke weight.
+- Outline.
+- No fill as the main style.
+- Modern.
+- Clean.
+- Functional.
+- Consistent stroke weight.
 
 ## 9.2 Library
 
@@ -529,41 +529,41 @@ follow the same outline style and stroke weight.
 
 Icons must:
 
--   Accompany actions.
--   Improve understanding.
--   Represent states.
--   Facilitate interface exploration.
+- Accompany actions.
+- Improve understanding.
+- Represent states.
+- Facilitate interface exploration.
 
 They must not be used as arbitrary decoration.
 
 An icon must not replace text when the action could be ambiguous.
 
-------------------------------------------------------------------------
+---
 
 # 10. Buttons
 
 The system must define the following button types:
 
--   Primary.
--   Secondary.
--   Tertiary or Ghost.
--   Destructive.
--   Icon Button.
+- Primary.
+- Secondary.
+- Tertiary or Ghost.
+- Destructive.
+- Icon Button.
 
 Each variant must define at least:
 
--   Default.
--   Hover.
--   Active.
--   Focus.
--   Disabled.
--   Loading.
+- Default.
+- Hover.
+- Active.
+- Focus.
+- Disabled.
+- Loading.
 
 Sizes must also be defined:
 
--   Small.
--   Medium.
--   Large.
+- Small.
+- Medium.
+- Large.
 
 ## 10.1 Critical actions
 
@@ -571,9 +571,9 @@ Irreversible actions must require the appropriate level of confirmation.
 
 A critical action must not rely only on:
 
--   A color.
--   An icon.
--   An unclear message.
+- A color.
+- An icon.
+- An unclear message.
 
 The user must understand what action they are performing and what its
 consequence will be.
@@ -592,7 +592,7 @@ Example:
 
 This is preferable to showing only a disabled button without context.
 
-------------------------------------------------------------------------
+---
 
 # 11. Forms
 
@@ -600,25 +600,25 @@ Forms must follow consistent patterns.
 
 Each field must define, when appropriate:
 
--   Label.
--   Placeholder.
--   Helper text.
--   Error message.
--   Disabled.
--   Read-only.
--   Loading.
+- Label.
+- Placeholder.
+- Helper text.
+- Error message.
+- Disabled.
+- Read-only.
+- Loading.
 
 The system must consider components such as:
 
--   Input.
--   Password input.
--   Select.
--   Checkbox.
--   Radio.
--   Textarea.
--   Date picker.
--   Time picker.
--   File upload.
+- Input.
+- Password input.
+- Select.
+- Checkbox.
+- Radio.
+- Textarea.
+- Date picker.
+- Time picker.
+- File upload.
 
 ## 11.1 Validation
 
@@ -626,9 +626,9 @@ Errors must appear near the corresponding field.
 
 Messages must clearly explain:
 
--   Which field has the problem.
--   What happened.
--   What the user must do to fix it.
+- Which field has the problem.
+- What happened.
+- What the user must do to fix it.
 
 Avoid generic messages like:
 
@@ -636,7 +636,7 @@ Avoid generic messages like:
 
 When possible, use specific messages.
 
-------------------------------------------------------------------------
+---
 
 # 12. Tables
 
@@ -644,24 +644,24 @@ Tables are an important pattern for administrative portals.
 
 They will be used mainly for:
 
--   Voters.
--   Candidates.
--   Elections.
--   Logs.
--   Other administrative data sets.
+- Voters.
+- Candidates.
+- Elections.
+- Logs.
+- Other administrative data sets.
 
 The system must define patterns for:
 
--   Header.
--   Rows.
--   Hover.
--   Selection.
--   Actions.
--   Pagination.
--   Filters.
--   Empty states.
--   Loading.
--   Error.
+- Header.
+- Rows.
+- Hover.
+- Selection.
+- Actions.
+- Pagination.
+- Filters.
+- Empty states.
+- Loading.
+- Error.
 
 ## 12.1 Responsive design for tables
 
@@ -669,40 +669,40 @@ Not all tables must use the same responsive behavior.
 
 Depending on the content, patterns such as the following can be used:
 
--   Controlled horizontal scroll.
--   Hiding secondary columns.
--   Transformation into cards.
--   Summary view.
+- Controlled horizontal scroll.
+- Hiding secondary columns.
+- Transformation into cards.
+- Summary view.
 
 A table must not be compressed until it becomes illegible on small
 screens.
 
 Each table must select the responsive pattern that best preserves:
 
--   Legibility.
--   Context.
--   Actions.
--   Accessibility.
+- Legibility.
+- Context.
+- Actions.
+- Accessibility.
 
-------------------------------------------------------------------------
+---
 
 # 13. Modals
 
 Modals must define sizes at least:
 
--   Small.
--   Medium.
--   Large.
+- Small.
+- Medium.
+- Large.
 
 They must also consider:
 
--   Header.
--   Body.
--   Footer.
--   Close button.
--   Overlay.
--   Escape behavior.
--   Focus management.
+- Header.
+- Body.
+- Footer.
+- Close button.
+- Overlay.
+- Escape behavior.
+- Focus management.
 
 On mobile devices, when the content requires it, a modal may use a
 full-screen presentation.
@@ -710,7 +710,7 @@ full-screen presentation.
 Modals must not be used for overly long processes when a dedicated page
 or flow provides a clearer experience.
 
-------------------------------------------------------------------------
+---
 
 # 14. Alerts, toasts, and messages
 
@@ -722,10 +722,10 @@ Visible and persistent message within a context.
 
 It must be used for:
 
--   Important information.
--   Warnings.
--   Contextual errors.
--   Rules the user needs to know.
+- Important information.
+- Warnings.
+- Contextual errors.
+- Rules the user needs to know.
 
 ## 14.2 Toast
 
@@ -733,9 +733,9 @@ Temporary feedback to report the result of an action.
 
 Examples:
 
--   Changes saved.
--   Operation completed.
--   Specific error.
+- Changes saved.
+- Operation completed.
+- Specific error.
 
 A toast must not contain critical information that the user needs to
 keep.
@@ -746,9 +746,9 @@ Message directly associated with a component or section.
 
 Examples:
 
--   Validation error.
--   Form information.
--   Operation state.
+- Validation error.
+- Form information.
+- Operation state.
 
 ## 14.4 Empty state
 
@@ -756,9 +756,9 @@ State that communicates the absence of data.
 
 It must explain:
 
--   What does not exist.
--   What that absence means.
--   What the user can do, if an action is available.
+- What does not exist.
+- What that absence means.
+- What the user can do, if an action is available.
 
 Do not limit to:
 
@@ -770,19 +770,19 @@ State used when a section or resource cannot be loaded.
 
 It must communicate:
 
--   What happened in a comprehensible way.
--   Whether the user can retry.
--   The available action to recover, when appropriate.
+- What happened in a comprehensible way.
+- Whether the user can retry.
+- The available action to recover, when appropriate.
 
-------------------------------------------------------------------------
+---
 
 # 15. Badges and states
 
 Badges must be used mainly to represent:
 
--   Election states.
--   User states.
--   Relevant system states.
+- Election states.
+- User states.
+- Relevant system states.
 
 Excessively decorative badges must not be used.
 
@@ -790,18 +790,18 @@ Excessively decorative badges must not be used.
 
 The official flow is:
 
-``` text
+```text
 CREATED → PENDING → ACTIVE → CLOSED → PUBLISHED
 ```
 
 These states must be respected consistently in:
 
--   Badges.
--   Lists.
--   Details.
--   Filters.
--   Available actions.
--   Informative messages.
+- Badges.
+- Lists.
+- Details.
+- Filters.
+- Available actions.
+- Informative messages.
 
 The interface must use the visible names and descriptions defined by the
 product when appropriate. Additional states must not be invented from
@@ -815,7 +815,7 @@ Color must not be the only indicator of the state.
 The accent color may be used to highlight badges or important indicators
 without competing with the primary color.
 
-------------------------------------------------------------------------
+---
 
 # 16. Visual states
 
@@ -825,9 +825,9 @@ Components and screens must consider complete states.
 
 Use:
 
--   Skeletons for structural content when they improve the perception of
-    loading.
--   Spinners for specific operations.
+- Skeletons for structural content when they improve the perception of
+  loading.
+- Spinners for specific operations.
 
 Do not use unnecessary loaders when an interface can keep previously
 loaded information.
@@ -841,9 +841,9 @@ provide an action.
 
 Must communicate:
 
--   What happened.
--   What the user can do.
--   How to retry the operation when possible.
+- What happened.
+- What the user can do.
+- How to retry the operation when possible.
 
 ## 16.4 Success
 
@@ -851,11 +851,11 @@ Successful operations must provide clear feedback.
 
 Examples:
 
--   Create.
--   Edit.
--   Save.
--   Load.
--   Confirm an action.
+- Create.
+- Edit.
+- Save.
+- Load.
+- Confirm an action.
 
 ## 16.5 Disabled
 
@@ -870,11 +870,11 @@ processing state.
 
 For example:
 
--   Show loading state.
--   Avoid multiple submissions.
--   Temporarily disable the action when necessary.
+- Show loading state.
+- Avoid multiple submissions.
+- Temporarily disable the action when necessary.
 
-------------------------------------------------------------------------
+---
 
 # 17. Voter portal
 
@@ -883,14 +883,14 @@ experience adapted to its purpose.
 
 Characteristics:
 
--   Simple interface.
--   Low information density.
--   More visual space.
--   Direct navigation.
--   Guided flows.
--   Clear language.
--   Focus on main actions.
--   Fewer simultaneous options.
+- Simple interface.
+- Low information density.
+- More visual space.
+- Direct navigation.
+- Guided flows.
+- Clear language.
+- Focus on main actions.
+- Fewer simultaneous options.
 
 The experience must respond to the idea:
 
@@ -899,44 +899,44 @@ The experience must respond to the idea:
 
 The voting process must prioritize:
 
--   Clarity.
--   Legibility.
--   Error prevention.
--   Appropriate confirmations.
--   Explicit feedback.
+- Clarity.
+- Legibility.
+- Error prevention.
+- Appropriate confirmations.
+- Explicit feedback.
 
-------------------------------------------------------------------------
+---
 
 # 18. Admin and auditor portal
 
 The administrative portal must share:
 
--   Brand.
--   Typography.
--   Colors.
--   Tokens.
--   Iconography.
--   Base components.
--   Accessibility principles.
+- Brand.
+- Typography.
+- Colors.
+- Tokens.
+- Iconography.
+- Base components.
+- Accessibility principles.
 
 However, it will have a higher information density.
 
 Characteristics:
 
--   Tables.
--   Filters.
--   Metrics.
--   Structured information.
--   Administrative tools.
--   Navigation between modules.
+- Tables.
+- Filters.
+- Metrics.
+- Structured information.
+- Administrative tools.
+- Navigation between modules.
 
 The differentiation between portals must be achieved mainly through:
 
--   Layout.
--   Content density.
--   Hierarchy.
--   Navigation.
--   Information patterns.
+- Layout.
+- Content density.
+- Hierarchy.
+- Navigation.
+- Information patterns.
 
 Two independent design systems must not be created.
 
@@ -944,7 +944,7 @@ The rule is:
 
 > **A single design system, adapted to two different usage contexts.**
 
-------------------------------------------------------------------------
+---
 
 # 19. Responsive design
 
@@ -965,10 +965,10 @@ configuration.
 
 Interfaces must consider at least:
 
--   Mobile.
--   Tablet.
--   Desktop.
--   Large desktop.
+- Mobile.
+- Tablet.
+- Desktop.
+- Large desktop.
 
 The concrete values must be configured consistently in Tailwind.
 
@@ -978,18 +978,18 @@ Interactive controls must provide sufficiently large touch areas.
 
 As a general reference, important touch targets must approximate:
 
-``` text
+```text
 44 × 44 px
 ```
 
 This is especially important in:
 
--   Buttons.
--   Checkboxes.
--   Radios.
--   Voting actions.
--   Icon buttons.
--   Navigation.
+- Buttons.
+- Checkboxes.
+- Radios.
+- Voting actions.
+- Icon buttons.
+- Navigation.
 
 ## 19.4 Responsive does not mean reducing content
 
@@ -997,14 +997,14 @@ Responsive design must not consist only of reducing sizes.
 
 It must consider:
 
--   Hierarchy.
--   Reorganization.
--   Information visibility.
--   Navigation.
--   Table-specific patterns.
--   Full-screen modals when appropriate.
+- Hierarchy.
+- Reorganization.
+- Information visibility.
+- Navigation.
+- Table-specific patterns.
+- Full-screen modals when appropriate.
 
-------------------------------------------------------------------------
+---
 
 # 20. Accessibility
 
@@ -1024,12 +1024,12 @@ appropriate.
 
 Special attention to:
 
--   Forms.
--   Modals.
--   Menus.
--   Dropdowns.
--   Interactive tables.
--   Navigation.
+- Forms.
+- Modals.
+- Menus.
+- Dropdowns.
+- Interactive tables.
+- Navigation.
 
 ## 20.3 Visible focus
 
@@ -1037,7 +1037,7 @@ Focus must be clearly visible.
 
 Must not be removed:
 
-``` css
+```css
 outline: none;
 ```
 
@@ -1047,11 +1047,11 @@ without providing an accessible focus alternative.
 
 Use semantic elements correctly:
 
--   `button` for actions.
--   `a` for navigation.
--   Labels associated with inputs.
--   Hierarchical headings.
--   Appropriate HTML structures.
+- `button` for actions.
+- `a` for navigation.
+- Labels associated with inputs.
+- Hierarchical headings.
+- Appropriate HTML structures.
 
 Do not use generic elements like `div` to replace native controls
 without a justified technical reason.
@@ -1062,12 +1062,12 @@ States must not be communicated only through color.
 
 Use combinations of:
 
--   Text.
--   Icons.
--   Color.
--   Shape or context when necessary.
+- Text.
+- Icons.
+- Color.
+- Shape or context when necessary.
 
-------------------------------------------------------------------------
+---
 
 # 21. Design system implementation
 
@@ -1078,7 +1078,7 @@ rules of the system.
 
 Tokens must define and centralize decisions related to:
 
-``` text
+```text
 colors
 spacing
 typography
@@ -1099,7 +1099,7 @@ values.
 
 Conceptual example:
 
-``` text
+```text
 Correct:
 color-primary
 color-accent
@@ -1118,9 +1118,9 @@ gray-100
 The concrete implementation must adapt to the Tailwind configuration,
 but the goal is to maintain a clear separation between:
 
--   Design decision.
--   Visual value.
--   Functional use.
+- Design decision.
+- Visual value.
+- Functional use.
 
 ## 21.3 Variables and theme
 
@@ -1129,7 +1129,7 @@ theming mechanisms defined for Tailwind.
 
 Parallel systems of colors or styles per component must not be created.
 
-------------------------------------------------------------------------
+---
 
 # 22. Rules for new components
 
@@ -1156,7 +1156,7 @@ Before creating a new component, evaluate:
 Every reusable component must define its states and variants before
 being considered complete.
 
-------------------------------------------------------------------------
+---
 
 # 23. Animations and transitions
 
@@ -1164,21 +1164,21 @@ Animations must be used functionally.
 
 Allowed uses:
 
--   Communicate state changes.
--   Provide feedback.
--   Facilitate navigation or appearance transitions.
--   Improve the perception of interaction.
+- Communicate state changes.
+- Provide feedback.
+- Facilitate navigation or appearance transitions.
+- Improve the perception of interaction.
 
 Must avoid:
 
--   Excessive decorative animations.
--   Movements that delay actions.
--   Animations that distract during electoral processes.
+- Excessive decorative animations.
+- Movements that delay actions.
+- Animations that distract during electoral processes.
 
 The user's preference related to reduced motion must be respected when
 appropriate.
 
-------------------------------------------------------------------------
+---
 
 # 24. Tailwind usage
 
@@ -1187,39 +1187,39 @@ a collection of arbitrary classes.
 
 ## Rules
 
--   Prefer defined tokens.
--   Maintain a consistent scale.
--   Avoid unnecessary arbitrary values.
--   Reuse patterns.
--   Do not duplicate complex styles between components.
--   Keep component variants organized and consistent.
+- Prefer defined tokens.
+- Maintain a consistent scale.
+- Avoid unnecessary arbitrary values.
+- Reuse patterns.
+- Do not duplicate complex styles between components.
+- Keep component variants organized and consistent.
 
 The presence of Tailwind does not eliminate the need for component
 architecture.
 
-------------------------------------------------------------------------
+---
 
 # 25. Consistency rules
 
 Every new interface development must answer the following questions:
 
--   Does it respect the visual identity?
--   Does it use the defined colors?
--   Does it use the defined typography?
--   Does it respect the spacing scale?
--   Does it use consistent radii and shadows?
--   Does it reuse existing components?
--   Does it correctly define visual states?
--   Is it responsive?
--   Is it accessible?
--   Does it clearly communicate its actions and states?
--   Does it introduce an unnecessary new visual decision?
+- Does it respect the visual identity?
+- Does it use the defined colors?
+- Does it use the defined typography?
+- Does it respect the spacing scale?
+- Does it use consistent radii and shadows?
+- Does it reuse existing components?
+- Does it correctly define visual states?
+- Is it responsive?
+- Is it accessible?
+- Does it clearly communicate its actions and states?
+- Does it introduce an unnecessary new visual decision?
 
 If a new feature requires an undefined pattern, it must first be
 evaluated whether the pattern must be formally incorporated into the
 design system.
 
-------------------------------------------------------------------------
+---
 
 # 26. Final principle
 

@@ -14,28 +14,28 @@ The current project is a functional foundation built on **React 19 + TypeScript 
 
 ### Core
 
-| Technology | Version | Purpose |
-|---|---|---|
-| React | 19.2 | Declarative UI framework (with React Compiler) |
-| TypeScript | 6.0 | Strict static typing (strict mode) |
-| Vite | 8.2 | Bundler and dev server with HMR |
-| Node.js | 24 | Runtime |
+| Technology | Version | Purpose                                        |
+| ---------- | ------- | ---------------------------------------------- |
+| React      | 19.2    | Declarative UI framework (with React Compiler) |
+| TypeScript | 6.0     | Strict static typing (strict mode)             |
+| Vite       | 8.2     | Bundler and dev server with HMR                |
+| Node.js    | 24      | Runtime                                        |
 
 ### Tooling (installed)
 
-| Technology | Version | Purpose |
-|---|---|---|
-| Tailwind CSS | 4.3 | CSS utility framework (`@tailwindcss/vite` plugin) |
-| @vitejs/plugin-react | 6.1 | React plugin + React Compiler preset |
-| @rolldown/plugin-babel | 0.2 | Babel with `reactCompilerPreset()` |
-| @fontsource/inter | 5.3 | Inter font (self-hosted) |
-| ESLint | 10.9 | Linting with flat config |
-| typescript-eslint | 8.69 | TS rules + `@eslint/js` in ESLint |
-| eslint-plugin-react-hooks | 7.1 | React hooks rules |
-| eslint-plugin-react-refresh | 0.5 | Fast Refresh rules |
-| Prettier | 3.9 | Automatic formatting |
-| prettier-plugin-tailwindcss | 0.8 | Sorts Tailwind classes in Prettier |
-| @types/node | 24 | Node types |
+| Technology                  | Version | Purpose                                            |
+| --------------------------- | ------- | -------------------------------------------------- |
+| Tailwind CSS                | 4.3     | CSS utility framework (`@tailwindcss/vite` plugin) |
+| @vitejs/plugin-react        | 6.1     | React plugin + React Compiler preset               |
+| @rolldown/plugin-babel      | 0.2     | Babel with `reactCompilerPreset()`                 |
+| @fontsource/inter           | 5.3     | Inter font (self-hosted)                           |
+| ESLint                      | 10.9    | Linting with flat config                           |
+| typescript-eslint           | 8.69    | TS rules + `@eslint/js` in ESLint                  |
+| eslint-plugin-react-hooks   | 7.1     | React hooks rules                                  |
+| eslint-plugin-react-refresh | 0.5     | Fast Refresh rules                                 |
+| Prettier                    | 3.9     | Automatic formatting                               |
+| prettier-plugin-tailwindcss | 0.8     | Sorts Tailwind classes in Prettier                 |
+| @types/node                 | 24      | Node types                                         |
 
 > **Package manager:** **npm** is used (not pnpm). The commands in this document (`npm run ...`) and the scripts in `package.json` are run with npm.
 
@@ -43,22 +43,22 @@ The current project is a functional foundation built on **React 19 + TypeScript 
 
 These libraries are part of the architecture decisions and will be incorporated when the business modules are implemented. **They are not installed yet** in the current baseline.
 
-| Technology | Planned version | Purpose |
-|---|---|---|
-| React Router DOM | 7.x | Declarative routing with `createBrowserRouter` |
-| Zustand | 5.x | Client-side global state with `devtools` and `persist` |
-| TanStack Query | 5.x | Server state, cache, invalidation, and synchronization |
-| Axios | 1.x | HTTP client with interceptors (request/response) |
-| React Hook Form | 7.x | Controlled forms with optimal performance |
-| Zod | 4.x | Schema validation and type inference |
-| @hookform/resolvers | 5.x | RHF + Zod integration (`zodResolver`) |
-| sonner | 2.x | Non-intrusive toasts |
-| lucide-react | — | Icons (the only allowed icon library) |
-| Jest | 30.x | Test runner with v8 coverage |
-| React Testing Library | 16.x | User-centric component tests |
-| @testing-library/jest-dom | 6.x | DOM matchers |
-| @testing-library/user-event | 14.x | Simulated interactions |
-| ts-jest | 29.x | TypeScript transformation in Jest |
+| Technology                  | Planned version | Purpose                                                |
+| --------------------------- | --------------- | ------------------------------------------------------ |
+| React Router DOM            | 7.x             | Declarative routing with `createBrowserRouter`         |
+| Zustand                     | 5.x             | Client-side global state with `devtools` and `persist` |
+| TanStack Query              | 5.x             | Server state, cache, invalidation, and synchronization |
+| Axios                       | 1.x             | HTTP client with interceptors (request/response)       |
+| React Hook Form             | 7.x             | Controlled forms with optimal performance              |
+| Zod                         | 4.x             | Schema validation and type inference                   |
+| @hookform/resolvers         | 5.x             | RHF + Zod integration (`zodResolver`)                  |
+| sonner                      | 2.x             | Non-intrusive toasts                                   |
+| lucide-react                | —               | Icons (the only allowed icon library)                  |
+| Jest                        | 30.x            | Test runner with v8 coverage                           |
+| React Testing Library       | 16.x            | User-centric component tests                           |
+| @testing-library/jest-dom   | 6.x             | DOM matchers                                           |
+| @testing-library/user-event | 14.x            | Simulated interactions                                 |
+| ts-jest                     | 29.x            | TypeScript transformation in Jest                      |
 
 > **Icon rule:** the only allowed icon library is **lucide-react** (per `docs/DESIGN_SYSTEM.md` §9). Icon libraries must not be mixed.
 
@@ -154,9 +154,9 @@ App.tsx
 The `@/` alias points to `src/` (configured in `vite.config.ts`, `tsconfig.json`, `tsconfig.app.json`, and `tsconfig.node.json`):
 
 ```ts
-import { Button } from '@/shared/components';
-import { UserList } from '@/modules/users';
-import { UsersPage } from '@/pages/users';
+import { Button } from '@/shared/components'
+import { UserList } from '@/modules/users'
+import { UsersPage } from '@/pages/users'
 ```
 
 ---
@@ -169,18 +169,19 @@ Pages are composition components that assemble modules. They do not contain busi
 
 ```tsx
 // Example: UsersPage.tsx
-import { UserList } from '@/modules/users';
+import { UserList } from '@/modules/users'
 
 export function UsersPage() {
   return (
     <div>
       <UserList />
     </div>
-  );
+  )
 }
 ```
 
 Each feature has a standard set of pages:
+
 - `FeaturePage.tsx` — Main list
 - `FeatureCreatePage.tsx` — Creation form
 - `FeatureShowPage.tsx` — Detail / view
@@ -220,20 +221,21 @@ Component → Hook (useQuery/useMutation) → Service → apiClient (HTTP)
 #### Types
 
 Two type files per module:
+
 - `*.types.ts` — Domain models (used in the app). `Date` fields are used here.
 - `*.dto.ts` — API models (JSON). `string` fields are used here (dates as strings).
 
 ```ts
 // user.types.ts (domain)
 export interface User {
-  id: string;
-  createdAt: Date;   // Date in domain
+  id: string
+  createdAt: Date // Date in domain
 }
 
 // user.dto.ts (API)
 export interface UserDTO {
-  id: string;
-  createdAt: string;  // String in DTO
+  id: string
+  createdAt: string // String in DTO
 }
 ```
 
@@ -259,11 +261,11 @@ Data access layer. Uses `apiClient` (Axios) and applies mappers when receiving a
 ```ts
 export const userService = {
   getAll: async (): Promise<User[]> => {
-    const { data } = await apiClient.get<UserDTO[]>(API_ENDPOINTS.USERS);
-    return userMapper.toDomainList(data);
+    const { data } = await apiClient.get<UserDTO[]>(API_ENDPOINTS.USERS)
+    return userMapper.toDomainList(data)
   },
   // create, update, delete...
-};
+}
 ```
 
 #### Hooks
@@ -275,16 +277,17 @@ export const useUsers = () => {
   return useQuery({
     queryKey: QUERY_KEYS.USERS,
     queryFn: userService.getAll,
-  });
-};
+  })
+}
 
 export const useCreateUser = () => {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (user: CreateUser) => userService.create(user),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS }),
-  });
-};
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS }),
+  })
+}
 ```
 
 The `queryKey` values are centralized in `@/shared/config/constants.ts`.
@@ -297,9 +300,9 @@ Form validation with Zod. TypeScript types are inferred with `z.infer`.
 export const userSchema = z.object({
   name: z.string().min(2).max(50),
   email: z.email(),
-});
+})
 
-export type UserFormData = z.infer<typeof userSchema>;
+export type UserFormData = z.infer<typeof userSchema>
 ```
 
 ### Shared (Global resources)
@@ -318,8 +321,8 @@ Dark mode uses the class strategy (`.dark` on `<html>`), managed by the store an
 
 ```tsx
 useEffect(() => {
-  document.documentElement.classList.toggle('dark', theme === 'dark');
-}, [theme]);
+  document.documentElement.classList.toggle('dark', theme === 'dark')
+}, [theme])
 ```
 
 **Never** use arbitrary raw colors when a token defined in the design system exists.
@@ -327,12 +330,14 @@ useEffect(() => {
 #### State Management
 
 **Client state (Zustand):**
+
 - `useAppStore` — Visual theme, sidebar state. Persists `theme` in localStorage.
 - `useAuthStore` — Authenticated user, JWT token. Persists `user` and `token` in localStorage. Manages login/logout with localStorage cleanup.
 
 Both stores use `devtools` (inspection in Redux DevTools) and `persist` (localStorage).
 
 **Server state (TanStack Query):**
+
 - `queryClient` configured with `staleTime: 5min`, `gcTime: 10min`, `retry: 1`, `refetchOnWindowFocus: false`.
 - Mutations use `retry: 0`.
 - Each module has its own hooks that encapsulate queries/mutations.
@@ -341,6 +346,7 @@ Both stores use `devtools` (inspection in Redux DevTools) and `persist` (localSt
 #### API Client (Axios)
 
 Configured in `src/shared/lib/api/axios.ts`:
+
 - `baseURL` from `envConfig.apiUrl`
 - Timeout: 10 seconds
 - **Request interceptor:** adds the JWT token from localStorage to the `Authorization` header.
@@ -351,9 +357,9 @@ Configured in `src/shared/lib/api/axios.ts`:
 Defined in `.env.example` → copy to `.env`. Accessed only through `envConfig` (`@/shared/config/env.config.ts`).
 
 ```ts
-envConfig.apiUrl   // VITE_API_URL
-envConfig.isDev    // import.meta.env.DEV
-envConfig.isProd   // import.meta.env.PROD
+envConfig.apiUrl // VITE_API_URL
+envConfig.isDev // import.meta.env.DEV
+envConfig.isProd // import.meta.env.PROD
 ```
 
 The environment variable typing lives in `src/config/env.d.ts` (extending `ImportMetaEnv`).
@@ -369,7 +375,7 @@ Standard pattern with **React Hook Form + Zod**, validating field by field (labe
   <Label htmlFor="name">Nombre</Label>
   <Input id="name" aria-invalid={!!errors.name} {...register('name')} />
   {errors.name && (
-    <span className="text-sm text-destructive">{errors.name.message}</span>
+    <span className="text-destructive text-sm">{errors.name.message}</span>
   )}
 </div>
 ```
@@ -403,24 +409,24 @@ Routes are exported as constants from `ROUTES` in `@/shared/config/constants.ts`
 
 ### Naming Conventions
 
-| Type | Format | Example |
-|---|---|---|
-| Components | `PascalCase.tsx` | `UserForm.tsx` |
-| Hooks | `useX.ts` | `useUsers.ts` |
-| Services | `x.service.ts` | `user.service.ts` |
-| Mappers | `x.mapper.ts` | `user.mapper.ts` |
-| Schemas | `x.schema.ts` | `user.schema.ts` |
-| Domain types | `x.types.ts` | `user.types.ts` |
-| API types | `x.dto.ts` | `user.dto.ts` |
-| Stores | `useXStore.ts` | `useAppStore.ts` |
-| Base components | `lowercase.tsx` | `button.tsx` |
+| Type            | Format           | Example           |
+| --------------- | ---------------- | ----------------- |
+| Components      | `PascalCase.tsx` | `UserForm.tsx`    |
+| Hooks           | `useX.ts`        | `useUsers.ts`     |
+| Services        | `x.service.ts`   | `user.service.ts` |
+| Mappers         | `x.mapper.ts`    | `user.mapper.ts`  |
+| Schemas         | `x.schema.ts`    | `user.schema.ts`  |
+| Domain types    | `x.types.ts`     | `user.types.ts`   |
+| API types       | `x.dto.ts`       | `user.dto.ts`     |
+| Stores          | `useXStore.ts`   | `useAppStore.ts`  |
+| Base components | `lowercase.tsx`  | `button.tsx`      |
 
 ### Barrels (index.ts)
 
 Each folder has an `index.ts` that re-exports its files. Barrels use explicit extensions:
 
 ```ts
-export { Button } from './button.tsx';
+export { Button } from './button.tsx'
 ```
 
 ### Prettier
@@ -432,6 +438,7 @@ Run `npm run format` after editing files. Do not format manually.
 ### ESLint (Flat Config)
 
 Configuration in `eslint.config.js`. Includes:
+
 - `@eslint/js` (recommended rules)
 - `typescript-eslint` (recommended)
 - `eslint-plugin-react-hooks` (flat recommended)
@@ -462,14 +469,14 @@ If additional quality rules are added, they must be defined in the ESLint flat c
 
 ## Available Scripts
 
-| Command | Purpose |
-|---|---|
-| `npm run dev` | Development server (Vite) |
-| `npm run build` | Type-check (`tsc -b`) + production build (`vite build`) → `dist/` |
-| `npm run preview` | Preview the production build |
-| `npm run lint` | ESLint over the whole project |
-| `npm run format` | Prettier over the project |
-| `npm run format:check` | Check formatting without modifying |
+| Command                | Purpose                                                           |
+| ---------------------- | ----------------------------------------------------------------- |
+| `npm run dev`          | Development server (Vite)                                         |
+| `npm run build`        | Type-check (`tsc -b`) + production build (`vite build`) → `dist/` |
+| `npm run preview`      | Preview the production build                                      |
+| `npm run lint`         | ESLint over the whole project                                     |
+| `npm run format`       | Prettier over the project                                         |
+| `npm run format:check` | Check formatting without modifying                                |
 
 > Testing and business commands are added as dependencies are installed (e.g. `npm test` with Jest).
 
@@ -499,7 +506,7 @@ React Compiler is enabled via the Babel preset (`reactCompilerPreset()`).
 - **`verbatimModuleSyntax`:** enabled
 - **`moduleDetection`:** `force`
 - **`noEmit`:** true (Vite handles the bundle, tsc only type-checks)
-- Project in *references* mode (`tsconfig.json` → `tsconfig.app.json` and `tsconfig.node.json`)
+- Project in _references_ mode (`tsconfig.json` → `tsconfig.app.json` and `tsconfig.node.json`)
 
 ---
 
