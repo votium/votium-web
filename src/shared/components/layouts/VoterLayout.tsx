@@ -1,7 +1,11 @@
-import { Link, Outlet } from 'react-router-dom'
+import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { AuthGuard } from '@/shared/components/auth'
 import { PageHeader } from '@/shared/components/PageHeader'
 import { ROUTES, USER_ROLES } from '@/shared/config/constants'
+import { useAuth } from '@/shared/hooks/useAuth'
+import { useAuthStore } from '@/shared/stores/useAuthStore'
+import { logout } from '@/modules/auth'
+import { roleLogin } from '@/shared/utils/routes'
 
 const voterNav = [
   { label: 'Landing', to: ROUTES.protected.voter.index },
@@ -12,6 +16,17 @@ const voterNav = [
 ]
 
 export function VoterLayout() {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const clearAuth = useAuthStore((s) => s.clearAuth)
+
+  async function handleLogout() {
+    const role = user?.role
+    await logout()
+    clearAuth()
+    navigate(roleLogin(role ?? USER_ROLES.voter), { replace: true })
+  }
+
   return (
     <AuthGuard
       allowedRoles={[USER_ROLES.voter]}
@@ -33,6 +48,13 @@ export function VoterLayout() {
               </Link>
             ))}
           </nav>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="text-sm font-medium text-neutral-500 hover:text-red-600"
+          >
+            Logout
+          </button>
         </PageHeader>
         <main className="mx-auto max-w-5xl px-6 py-8">
           <Outlet />

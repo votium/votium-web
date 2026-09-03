@@ -7,3 +7,10 @@ export function roleHome(role: UserRole): string {
   }
   return ROUTES.protected.management.dashboard
 }
+
+export function roleLogin(role: UserRole): string {
+  if (role === USER_ROLES.voter) {
+    return ROUTES.public.voterLogin
+  }
+  return ROUTES.public.managementLogin
+}
