@@ -111,6 +111,11 @@ const NotFoundPage = lazyImport(() =>
 const DesignTokensPage = lazyImport(() =>
   import('@/pages/dev/DesignTokensPage').then((m) => ({ default: m.default })),
 )
+const ComponentsShowcasePage = lazyImport(() =>
+  import('@/pages/dev/ComponentsShowcasePage').then((m) => ({
+    default: m.default,
+  })),
+)
 
 export const router = createBrowserRouter([
   {
@@ -152,6 +157,10 @@ export const router = createBrowserRouter([
   {
     path: '/dev/design-tokens',
     element: <LazilyLoaded component={DesignTokensPage} />,
+  },
+  {
+    path: '/dev/components',
+    element: <LazilyLoaded component={ComponentsShowcasePage} />,
   },
   {
     path: ROUTES.protected.voter.index,
