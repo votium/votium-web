@@ -49,3 +49,19 @@ export const API_ENDPOINTS = {
 export const ADMIN_ONLY_MANAGEMENT_PAGES: readonly string[] = [
   ROUTES.protected.management.settings,
 ]
+
+export const SAFE_ERROR_CODES: readonly string[] = [
+  'VALIDATION_ERROR',
+  'INVALID_CREDENTIALS',
+  'SESSION_EXPIRED',
+] as const
+
+export const ERROR_MESSAGES = {
+  network: 'Unable to reach the server. Check your connection and try again.',
+  timeout: 'The request timed out. Please try again.',
+  forbidden: 'You do not have permission to perform this action.',
+  notFound: 'The requested resource was not found.',
+  tooManyRequests: 'Too many requests. Please try again shortly.',
+  server: 'Something went wrong. Please try again.',
+  unexpected: 'An unexpected error occurred. Please try again.',
+} as const
