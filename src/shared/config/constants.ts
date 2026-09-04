@@ -31,9 +31,19 @@ export const ROUTES = {
 } as const
 
 export const USER_ROLES = {
-  voter: 'voter',
-  admin: 'admin',
-  auditor: 'auditor',
+  VOTER: 'VOTER',
+  ADMINISTRATOR: 'ADMINISTRATOR',
+  AUDITOR: 'AUDITOR',
+} as const
+
+export const API_ENDPOINTS = {
+  auth: {
+    login: '/api/v1/auth/login',
+    mfaVerify: '/api/v1/auth/mfa/verify',
+    mfaResend: '/api/v1/auth/mfa/resend',
+    logout: '/api/v1/auth/logout',
+    me: '/api/v1/users/me',
+  },
 } as const
 
 export const ADMIN_ONLY_MANAGEMENT_PAGES: readonly string[] = [
