@@ -1,12 +1,33 @@
 import axios from 'axios'
 import { envConfig } from '@/shared/config/env.config'
+import { API_ENDPOINTS } from '@/shared/config/constants'
 import { useAuthStore } from '@/shared/stores/useAuthStore'
+import { normalizeError } from './normalize'
+import { handleUnauthorized } from './auth401'
+
+const AUTH_401_ENDPOINTS: readonly string[] = [
+  API_ENDPOINTS.auth.login,
+  API_ENDPOINTS.auth.mfaVerify,
+]
+
+function isAuthEndpoint(url: string | undefined): boolean {
+  if (!url) return false
+  const path = url.split('?')[0]
+  return AUTH_401_ENDPOINTS.some((endpoint) => path.endsWith(endpoint))
+}
 
 export const apiClient = axios.create({
   baseURL: envConfig.apiUrl,
   timeout: 10_000,
   withCredentials: true,
+  headers: { Accept: 'application/json' },
 })
+
+if (envConfig.isMissingApiUrl && envConfig.isDev) {
+  console.warn(
+    '[api] VITE_API_URL is not set. API calls will target the base URL config.',
+  )
+}
 
 apiClient.interceptors.request.use((config) => {
   const token = useAuthStore.getState().token
@@ -19,9 +40,10 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      useAuthStore.getState().clearAuth()
+    const normalized = normalizeError(error)
+    if (normalized.status === 401 && !isAuthEndpoint(error.config?.url)) {
+      handleUnauthorized()
     }
-    return Promise.reject(error)
+    return Promise.reject(normalized)
   },
 )

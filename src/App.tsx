@@ -9,5 +9,5 @@ export default function App() {
       <RouterProvider router={router} />
       <VotiumToaster />
     </SessionRestorer>
-    )
+  )
 }
