@@ -24,12 +24,12 @@ export function VoterLayout() {
     const role = user?.role
     await logout()
     clearAuth()
-    navigate(roleLogin(role ?? USER_ROLES.voter), { replace: true })
+    navigate(roleLogin(role ?? USER_ROLES.VOTER), { replace: true })
   }
 
   return (
     <AuthGuard
-      allowedRoles={[USER_ROLES.voter]}
+      allowedRoles={[USER_ROLES.VOTER]}
       redirectTo={ROUTES.public.voterLogin}
     >
       <div className="min-h-screen bg-neutral-50 text-neutral-900">

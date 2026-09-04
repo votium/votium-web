@@ -1,6 +1,5 @@
 import { apiClient } from '@/shared/lib/api'
 import { API_ENDPOINTS } from '@/shared/config/constants'
-import type { USER_ROLES } from '@/shared/config/constants'
 import { toAuthUser } from '../mappers'
 import type { AuthUser } from '@/shared/types/auth.types'
 import type {
@@ -9,9 +8,6 @@ import type {
   MfaVerifyRequestDTO,
   MfaVerifyResponseDTO,
 } from '../types'
-
-type ManagementRole = (typeof USER_ROLES)['admin' | 'auditor']
-
 export interface MfaPending {
   mfaRequired: true
   sessionId: string
@@ -37,15 +33,12 @@ export async function managementLogin(
   }
 }
 
-export async function verifyMfa(
-  payload: MfaVerifyRequestDTO,
-  role: ManagementRole = 'admin',
-): Promise<{ user: AuthUser; token: string }> {
+export async function verifyMfa(payload: MfaVerifyRequestDTO): Promise<string> {
   const { data } = await apiClient.post<MfaVerifyResponseDTO>(
     API_ENDPOINTS.auth.mfaVerify,
     payload,
   )
-  return { user: { id: '', role }, token: data.accessToken }
+  return data.accessToken
 }
 
 export async function logout(): Promise<void> {

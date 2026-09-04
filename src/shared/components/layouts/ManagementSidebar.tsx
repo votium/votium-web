@@ -26,10 +26,10 @@ const adminOnlyNav: NavItem[] = [
 export function ManagementSidebar() {
   const { user } = useAuth()
   const role = user?.role
-  const isAdmin = role === USER_ROLES.admin
+  const isAdmin = role === USER_ROLES.ADMINISTRATOR
 
   const nav = managementNav.filter((item) => {
-    if (role !== USER_ROLES.admin) return true
+    if (role !== USER_ROLES.ADMINISTRATOR) return true
     return !ADMIN_ONLY_MANAGEMENT_PAGES.includes(item.to)
   })
 

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/shared/stores/useAuthStore'
-import { verifyMfa } from '@/modules/auth'
+import { getCurrentUser, verifyMfa } from '@/modules/auth'
 import type { MfaPending } from '@/modules/auth'
 import { roleHome } from '@/shared/utils/routes'
 
@@ -22,10 +22,15 @@ export function MfaVerification({ mfa, onBack }: MfaVerificationSectionProps) {
     setError(null)
     setLoading(true)
     try {
-      const { user, token } = await verifyMfa({
+      const token = await verifyMfa({
         sessionId: mfa.sessionId,
         code,
       })
+      setAuth({ id: '', role: 'ADMINISTRATOR' }, token)
+      const user = await getCurrentUser()
+      if (!user) {
+        throw new Error('Unable to load user session.')
+      }
       setAuth(user, token)
       navigate(roleHome(user.role), { replace: true })
     } catch {

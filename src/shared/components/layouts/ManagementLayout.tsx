@@ -6,7 +6,7 @@ import { useAuth } from '@/shared/hooks/useAuth'
 import { useAuthStore } from '@/shared/stores/useAuthStore'
 import { logout } from '@/modules/auth'
 import { roleLogin } from '@/shared/utils/routes'
-import { ManagementSidebar } from './ManagementSidebar'
+import { ManagementSidebar, UserMenu } from './index'
 
 export function ManagementLayout() {
   const { user } = useAuth()
@@ -17,26 +17,26 @@ export function ManagementLayout() {
     const role = user?.role
     await logout()
     clearAuth()
-    navigate(roleLogin(role ?? USER_ROLES.admin), { replace: true })
+    navigate(roleLogin(role ?? USER_ROLES.ADMINISTRATOR), { replace: true })
   }
 
   return (
     <AuthGuard
-      allowedRoles={[USER_ROLES.admin, USER_ROLES.auditor]}
+      allowedRoles={[USER_ROLES.ADMINISTRATOR, USER_ROLES.AUDITOR]}
       redirectTo={ROUTES.public.managementLogin}
     >
       <div className="min-h-screen bg-neutral-50 text-neutral-900">
         <PageHeader>
-          <span className="text-sm text-neutral-500 capitalize">
-            {user?.role ?? 'Unknown role'}
-          </span>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="text-sm font-medium text-neutral-500 hover:text-red-600"
-          >
-            Logout
-          </button>
+          <div className="flex items-center gap-4">
+            <UserMenu />
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="text-sm font-medium text-neutral-500 hover:text-red-600"
+            >
+              Logout
+            </button>
+          </div>
         </PageHeader>
         <div className="mx-auto flex max-w-6xl gap-8 px-6 py-8">
           <ManagementSidebar />
