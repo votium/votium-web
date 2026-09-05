@@ -13,9 +13,10 @@ export function SessionRestorer({ children }: SessionRestorerProps) {
     let cancelled = false
     getCurrentUser().then((user) => {
       if (cancelled) return
+      const { token } = useAuthStore.getState()
       if (user) {
-        useAuthStore.getState().setAuth(user)
-      } else {
+        useAuthStore.getState().setAuth(user, token ?? undefined)
+      } else if (!token) {
         useAuthStore.getState().clearAuth()
       }
       setReady(true)
