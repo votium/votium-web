@@ -129,3 +129,9 @@
     font-family: var(--font-sans);
   }
 }
+
+/* The main landmark receives programmatic focus on route navigation;
+   keep it invisible so the skip link target does not draw an outline. */
+#main-content:focus {
+  outline: none;
+}
