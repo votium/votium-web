@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CenteredPage } from '@/shared/components/CenteredPage'
+import { usePage } from '@/shared/hooks/usePage'
 import { ROUTES } from '@/shared/config/constants'
 import { managementLogin } from '@/modules/auth'
 import type { MfaPending } from '@/modules/auth'
@@ -18,6 +20,8 @@ export function ManagementLoginPage() {
     readSession<MfaPending>(MFA_SESSION_KEY),
   )
 
+  usePage(mfa ? 'Verify your account' : 'Management login')
+
   async function handleCredentials(data: LoginFormData): Promise<void> {
     const pending = await managementLogin(data)
     writeSession(MFA_SESSION_KEY, pending)
@@ -34,7 +38,7 @@ export function ManagementLoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-6 py-16">
+    <CenteredPage>
       <h1 className="text-3xl font-bold text-neutral-900">Management login</h1>
       <p className="mt-2 text-neutral-600">
         Shared sign-in for administrators and auditors.
@@ -43,21 +47,21 @@ export function ManagementLoginPage() {
       <p className="mt-4 text-sm text-neutral-600">
         Forgot your password?{' '}
         <Link
-          className="text-primary-500 hover:underline"
+          className="focus-visible:ring-primary-500 text-primary-500 rounded-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
           to={ROUTES.public.managementRecover}
         >
           Recover it
         </Link>
       </p>
-      <p className="mt-2 text-neutral-500">
+      <p className="mt-2 text-neutral-600">
         Voter access?{' '}
         <Link
-          className="text-primary-500 hover:underline"
+          className="focus-visible:ring-primary-500 text-primary-500 rounded-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
           to={ROUTES.public.voterLogin}
         >
           Go to voter login
         </Link>
       </p>
-    </div>
+    </CenteredPage>
   )
 }
