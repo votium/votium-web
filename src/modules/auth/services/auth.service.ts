@@ -45,10 +45,11 @@ export async function logout(): Promise<void> {
   await apiClient.post(API_ENDPOINTS.auth.logout).catch(() => {})
 }
 
-export async function getCurrentUser(): Promise<AuthUser | null> {
+export async function getCurrentUser(token?: string): Promise<AuthUser | null> {
   try {
     const { data } = await apiClient.get<{ user: import('../types').UserDTO }>(
       API_ENDPOINTS.auth.me,
+      { headers: token ? { Authorization: `Bearer ${token}` } : undefined },
     )
     return toAuthUser(data.user)
   } catch {

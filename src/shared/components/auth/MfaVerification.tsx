@@ -4,6 +4,7 @@ import { useAuthStore } from '@/shared/stores/useAuthStore'
 import { getCurrentUser, verifyMfa } from '@/modules/auth'
 import type { MfaPending } from '@/modules/auth'
 import { roleHome } from '@/shared/utils/routes'
+import { MFA_SESSION_KEY, removeSession } from '@/shared/lib/sessionStorage'
 
 interface MfaVerificationSectionProps {
   mfa: MfaPending
@@ -26,11 +27,11 @@ export function MfaVerification({ mfa, onBack }: MfaVerificationSectionProps) {
         sessionId: mfa.sessionId,
         code,
       })
-      setAuth({ id: '', role: 'ADMINISTRATOR' }, token)
-      const user = await getCurrentUser()
+      const user = await getCurrentUser(token)
       if (!user) {
         throw new Error('Unable to load user session.')
       }
+      removeSession(MFA_SESSION_KEY)
       setAuth(user, token)
       navigate(roleHome(user.role), { replace: true })
     } catch {
