@@ -4,3 +4,5 @@ export {
   voterLoginSchema,
 } from './login.schema'
 export type { LoginFormData } from './login.schema'
+export { recoverSchema } from './recover.schema'
+export type { RecoverFormData } from './recover.schema'

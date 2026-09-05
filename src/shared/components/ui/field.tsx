@@ -2,7 +2,7 @@ import { cn } from '@/shared/utils/cn'
 import type { ReactNode } from 'react'
 
 export interface FieldProps {
-  id: string
+  id?: string
   label?: ReactNode
   htmlFor?: string
   helper?: ReactNode
@@ -13,7 +13,7 @@ export interface FieldProps {
 }
 
 export interface BaseFieldProps {
-  id: string
+  id?: string
   label?: ReactNode
   helper?: ReactNode
   error?: ReactNode
@@ -48,7 +48,7 @@ export function Field({
       )}
       {children}
       {helper && !error && (
-        <p id={`${id}-helper`} className="text-sm text-neutral-500">
+        <p id={`${id}-helper`} className="text-sm text-neutral-600">
           {helper}
         </p>
       )}

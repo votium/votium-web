@@ -19,7 +19,7 @@ export function LoadingFallback() {
       aria-live="polite"
       className="flex min-h-[40vh] items-center justify-center"
     >
-      <span className="text-sm text-neutral-500">Loading…</span>
+      <span className="text-sm text-neutral-600">Loading…</span>
     </div>
   )
 }

@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
+import { usePage } from '@/shared/hooks/usePage'
 
 interface PagePlaceholderProps {
   title: string
@@ -11,9 +12,12 @@ export function PagePlaceholder({
   description,
   children,
 }: PagePlaceholderProps) {
+  const titleId = useId()
+  usePage(title)
+
   return (
-    <section aria-labelledby="page-title" className="space-y-4">
-      <h1 id="page-title" className="text-2xl font-semibold text-neutral-900">
+    <section aria-labelledby={titleId} className="space-y-4">
+      <h1 id={titleId} className="text-2xl font-semibold text-neutral-900">
         {title}
       </h1>
       {description && <p className="text-neutral-600">{description}</p>}

@@ -14,3 +14,22 @@ export function roleLogin(role: UserRole): string {
   }
   return ROUTES.public.managementLogin
 }
+
+/**
+ * Determines whether a nav item matches the current route for
+ * `aria-current="page"`. Uses prefix matching so listing pages remain
+ * active on their detail routes; pass `exact` for index/landing items.
+ */
+export function isRouteActive(
+  pathname: string,
+  to: string,
+  opts: { exact?: boolean } = {},
+): boolean {
+  if (pathname === to) {
+    return true
+  }
+  if (opts.exact) {
+    return false
+  }
+  return pathname.startsWith(`${to}/`)
+}

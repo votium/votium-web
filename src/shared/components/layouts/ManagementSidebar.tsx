@@ -1,10 +1,11 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
   ADMIN_ONLY_MANAGEMENT_PAGES,
   ROUTES,
   USER_ROLES,
 } from '@/shared/config/constants'
 import { useAuth } from '@/shared/hooks/useAuth'
+import { isRouteActive } from '@/shared/utils/routes'
 
 interface NavItem {
   label: string
@@ -23,9 +24,13 @@ const adminOnlyNav: NavItem[] = [
   { label: 'Settings', to: ROUTES.protected.management.settings },
 ]
 
+const navLinkClasses =
+  'block rounded-md px-3 py-2 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none hover:bg-neutral-100 hover:text-primary-500'
+
 export function ManagementSidebar() {
   const { user } = useAuth()
   const role = user?.role
+  const location = useLocation()
   const isAdmin = role === USER_ROLES.ADMINISTRATOR
 
   const nav = managementNav.filter((item) => {
@@ -42,7 +47,14 @@ export function ManagementSidebar() {
         <Link
           key={item.to}
           to={item.to}
-          className="hover:text-primary-500 block rounded-md px-3 py-2 hover:bg-neutral-100"
+          aria-current={
+            isRouteActive(location.pathname, item.to, {
+              exact: item.to === ROUTES.protected.management.dashboard,
+            })
+              ? 'page'
+              : undefined
+          }
+          className={navLinkClasses}
         >
           {item.label}
         </Link>
@@ -52,7 +64,10 @@ export function ManagementSidebar() {
           <Link
             key={item.to}
             to={item.to}
-            className="hover:text-primary-500 block rounded-md px-3 py-2 hover:bg-neutral-100"
+            aria-current={
+              isRouteActive(location.pathname, item.to) ? 'page' : undefined
+            }
+            className={navLinkClasses}
           >
             {item.label}
           </Link>

@@ -2,6 +2,7 @@ import { cn } from '@/shared/utils/cn'
 import { useClickOutside } from '@/shared/hooks/useClickOutside'
 import { Check } from 'lucide-react'
 import {
+  useEffect,
   useId,
   useMemo,
   useRef,
@@ -56,11 +57,13 @@ export function SearchableSelect({
 }: SearchableSelectProps) {
   const autoId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
+  const activeOptionRef = useRef<HTMLLIElement>(null)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(-1)
 
   const listboxId = `searchable-listbox-${autoId}`
+  const labelId = `searchable-label-${autoId}`
   const inputId = `searchable-input-${autoId}`
   const describedById = error
     ? `${inputId}-error`
@@ -149,10 +152,17 @@ export function SearchableSelect({
       ? `searchable-option-${autoId}-${activeIndex}`
       : undefined
 
+  useEffect(() => {
+    if (open && activeIndex >= 0) {
+      activeOptionRef.current?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [open, activeIndex])
+
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label && (
         <label
+          id={labelId}
           htmlFor={inputId}
           className="text-sm font-medium text-neutral-700"
         >
@@ -191,7 +201,7 @@ export function SearchableSelect({
             }}
             onKeyDown={handleKeyDown}
             className={cn(
-              'focus-visible:border-primary-500 focus-visible:ring-primary-500/30 h-11 w-full rounded-md border bg-white px-3 text-sm text-neutral-900 transition-[border-color,box-shadow] duration-200 ease-out placeholder:text-neutral-400 focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500 disabled:opacity-60',
+              'focus-visible:border-primary-500 focus-visible:ring-primary-500 h-11 w-full rounded-md border bg-white px-3 text-sm text-neutral-900 transition-[border-color,box-shadow] duration-200 ease-out placeholder:text-neutral-600 focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:opacity-60',
               error &&
                 'border-error-500 focus-visible:border-error-500 focus-visible:ring-error-500',
             )}
@@ -210,7 +220,7 @@ export function SearchableSelect({
           <ul
             id={listboxId}
             role="listbox"
-            aria-labelledby={label ? undefined : inputId}
+            aria-labelledby={label ? labelId : inputId}
             className={cn(
               'absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-md border border-neutral-200 bg-white p-1 shadow-md',
             )}
@@ -222,7 +232,7 @@ export function SearchableSelect({
                 </li>
               ))
             ) : filteredOptions.length === 0 ? (
-              <li role="status" className="px-3 py-2 text-sm text-neutral-500">
+              <li role="status" className="px-3 py-2 text-sm text-neutral-600">
                 {emptyText}
               </li>
             ) : (
@@ -231,9 +241,13 @@ export function SearchableSelect({
                 const isActive = index === activeIndex
                 const isSelected = option.value === value
                 return (
+                  // Keyboard selection is handled by the combobox input
+                  // per the WAI-ARIA combobox pattern.
+                  // eslint-disable-next-line jsx-a11y/click-events-have-key-events
                   <li
                     key={option.value}
                     id={optionId}
+                    ref={isActive ? activeOptionRef : undefined}
                     role="option"
                     aria-selected={isSelected}
                     aria-disabled={option.disabled || undefined}
@@ -266,7 +280,7 @@ export function SearchableSelect({
         )}
       </div>
       {helper && !error && (
-        <p id={`${inputId}-helper`} className="text-sm text-neutral-500">
+        <p id={`${inputId}-helper`} className="text-sm text-neutral-600">
           {helper}
         </p>
       )}

@@ -1,6 +1,7 @@
 import { Outlet, useNavigate } from 'react-router-dom'
 import { AuthGuard } from '@/shared/components/auth'
 import { PageHeader } from '@/shared/components/PageHeader'
+import { SkipLink } from '@/shared/components/SkipLink'
 import { ROUTES, USER_ROLES } from '@/shared/config/constants'
 import { useAuth } from '@/shared/hooks/useAuth'
 import { useAuthStore } from '@/shared/stores/useAuthStore'
@@ -26,13 +27,14 @@ export function ManagementLayout() {
       redirectTo={ROUTES.public.managementLogin}
     >
       <div className="min-h-screen bg-neutral-50 text-neutral-900">
+        <SkipLink />
         <PageHeader>
           <div className="flex items-center gap-4">
             <UserMenu />
             <button
               type="button"
               onClick={handleLogout}
-              className="text-sm font-medium text-neutral-500 hover:text-red-600"
+              className="focus-visible:ring-primary-500 rounded-sm text-sm font-medium text-neutral-600 hover:text-red-600 focus-visible:ring-2 focus-visible:outline-none"
             >
               Logout
             </button>
@@ -40,7 +42,7 @@ export function ManagementLayout() {
         </PageHeader>
         <div className="mx-auto flex max-w-6xl gap-8 px-6 py-8">
           <ManagementSidebar />
-          <main className="min-w-0 flex-1">
+          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">
             <Outlet />
           </main>
         </div>

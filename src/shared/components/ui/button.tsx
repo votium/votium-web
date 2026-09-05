@@ -24,7 +24,7 @@ const variantClasses: Record<ButtonVariant, string> = {
     'border border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-100 active:bg-neutral-200',
   ghost:
     'bg-transparent text-neutral-700 hover:bg-neutral-100 active:bg-neutral-200',
-  destructive: 'bg-error-500 text-white hover:bg-error-600 active:bg-error-700',
+  destructive: 'bg-error-600 text-white hover:bg-error-700 active:bg-error-700',
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -72,7 +72,10 @@ export function Button({
     >
       {isLoading ? (
         <>
-          <Spinner size={size === 'lg' ? 'md' : 'sm'} />
+          <Spinner
+            size={size === 'lg' ? 'md' : 'sm'}
+            className={variant === 'primary' ? 'text-white' : undefined}
+          />
           {loadingText && <span>{loadingText}</span>}
         </>
       ) : (

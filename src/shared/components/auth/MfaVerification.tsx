@@ -1,10 +1,13 @@
 import { useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuthStore } from '@/shared/stores/useAuthStore'
+import { Button, Input } from '@/shared/components/ui'
+import { CenteredPage } from '@/shared/components/CenteredPage'
 import { getCurrentUser, verifyMfa } from '@/modules/auth'
 import type { MfaPending } from '@/modules/auth'
 import { roleHome } from '@/shared/utils/routes'
 import { MFA_SESSION_KEY, removeSession } from '@/shared/lib/sessionStorage'
+import { useAuthStore } from '@/shared/stores/useAuthStore'
 
 interface MfaVerificationSectionProps {
   mfa: MfaPending
@@ -17,6 +20,11 @@ export function MfaVerification({ mfa, onBack }: MfaVerificationSectionProps) {
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
   const setAuth = useAuthStore((s) => s.setAuth)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true })
+  }, [])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -42,43 +50,47 @@ export function MfaVerification({ mfa, onBack }: MfaVerificationSectionProps) {
   }
 
   return (
-    <div className="mx-auto max-w-md px-6 py-16">
-      <h1 className="text-3xl font-bold text-neutral-900">Verification code</h1>
+    <CenteredPage>
+      <h1
+        ref={headingRef}
+        tabIndex={-1}
+        className="text-3xl font-bold text-neutral-900 focus:outline-none"
+      >
+        Verification code
+      </h1>
       <p className="mt-2 text-neutral-600">{mfa.message}</p>
-      <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
-        {error && (
-          <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
-            {error}
-          </p>
-        )}
-        <label className="block text-sm font-medium text-neutral-700">
-          Code
-          <input
-            type="text"
-            required
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2"
-            placeholder="Enter the code sent to your email"
-          />
-        </label>
-        <button
+      <form className="mt-8 space-y-4" noValidate onSubmit={handleSubmit}>
+        <Input
+          id="mfa-code"
+          label="Code"
+          type="text"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          required
+          placeholder="Enter the code sent to your email"
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          error={error ?? undefined}
+        />
+        <Button
           type="submit"
+          className="w-full"
           disabled={loading}
-          className="bg-primary-500 hover:bg-primary-600 w-full rounded-md px-4 py-2 font-medium text-white disabled:opacity-50"
+          isLoading={loading}
+          loadingText="Verifying…"
         >
-          {loading ? 'Verifying…' : 'Verify'}
-        </button>
+          Verify
+        </Button>
       </form>
-      <p className="mt-4 text-sm text-neutral-500">
+      <p className="mt-4 text-sm text-neutral-600">
         <button
           type="button"
           onClick={onBack}
-          className="text-primary-500 hover:underline"
+          className="focus-visible:ring-primary-500 text-primary-500 rounded-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
         >
           Back to login
         </button>
       </p>
-    </div>
+    </CenteredPage>
   )
 }

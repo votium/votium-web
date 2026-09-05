@@ -34,7 +34,7 @@ export function EmptyState({
       <div className="space-y-1">
         <p className="text-base font-semibold text-neutral-900">{title}</p>
         {description && (
-          <div className="mx-auto max-w-md text-sm leading-relaxed text-neutral-500">
+          <div className="mx-auto max-w-md text-sm leading-relaxed text-neutral-600">
             {description}
           </div>
         )}

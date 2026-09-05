@@ -24,6 +24,7 @@ import {
   notify,
 } from '@/shared/components/ui'
 import { AppLogo } from '@/shared/components/AppLogo'
+import { usePage } from '@/shared/hooks/usePage'
 import { Link } from 'react-router-dom'
 import { ROUTES } from '@/shared/config/constants'
 
@@ -62,6 +63,8 @@ function DemoCard({ children }: { children: React.ReactNode }) {
 }
 
 export default function ComponentsShowcasePage() {
+  usePage('Component showcase')
+
   const [toastMessage, setToastMessage] = useState('Hello from Sonner')
   const [toastDescription, setToastDescription] = useState('')
   const [inputValue, setInputValue] = useState('')
@@ -110,7 +113,11 @@ export default function ComponentsShowcasePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-10 px-6 py-10">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-5xl space-y-10 px-6 py-10"
+      >
         <div>
           <h1 className="text-3xl font-bold text-neutral-900">
             Reusable UI Component Showcase
@@ -556,7 +563,7 @@ export default function ComponentsShowcasePage() {
       </main>
 
       <footer className="border-t border-neutral-200 bg-white">
-        <div className="mx-auto max-w-5xl px-6 py-6 text-sm text-neutral-500">
+        <div className="mx-auto max-w-5xl px-6 py-6 text-sm text-neutral-600">
           Votium — reusable UI component foundation
         </div>
       </footer>

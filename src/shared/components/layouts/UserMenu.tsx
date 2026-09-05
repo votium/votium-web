@@ -15,10 +15,12 @@ export function UserMenu() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         onMouseEnter={() => setOpen(true)}
-        className="flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-neutral-100"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="focus-visible:ring-ring flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-neutral-100 focus-visible:ring-2 focus-visible:outline-none"
       >
         <span className="font-medium text-neutral-800">{displayName}</span>
-        <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-500 uppercase">
+        <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600 uppercase">
           {user.role}
         </span>
       </button>

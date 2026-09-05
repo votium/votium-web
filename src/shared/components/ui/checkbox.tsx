@@ -42,7 +42,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             disabled={disabled}
             aria-invalid={error || undefined}
             className={cn(
-              'peer focus-visible:ring-primary-500/30 h-5 w-5 cursor-pointer appearance-none rounded-sm border transition-[border-color,box-shadow,background-color] duration-200 ease-out focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed',
+              'peer focus-visible:ring-primary-500 h-5 w-5 cursor-pointer appearance-none rounded-sm border transition-[border-color,box-shadow,background-color] duration-200 ease-out focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed',
               indeterminate || rest.checked
                 ? 'border-primary-500 bg-primary-500'
                 : 'border-neutral-300 bg-white',
