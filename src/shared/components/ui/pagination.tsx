@@ -106,7 +106,7 @@ export function Pagination({
       <span
         role="status"
         aria-live="polite"
-        className="ml-2 text-sm text-neutral-500"
+        className="ml-2 text-sm text-neutral-600"
       >
         {labels?.of ?? 'Page'} {currentPage} {labels?.of ?? 'of'} {totalPages}
       </span>

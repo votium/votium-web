@@ -37,10 +37,11 @@ export function Modal({
   closeOnBackdrop = true,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const titleId = useId()
   const descriptionId = useId()
 
-  useFocusTrap(dialogRef, open)
+  useFocusTrap(dialogRef, open, titleRef)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -73,21 +74,31 @@ export function Modal({
     }
   }, [open])
 
-  const handleClick = (event: React.MouseEvent<HTMLDialogElement>) => {
-    if (!closeOnBackdrop) return
-    if (event.target === event.currentTarget) {
-      onOpenChange(false)
+  useEffect(() => {
+    if (!open || !closeOnBackdrop) return
+
+    const handleMouseDown = (event: MouseEvent) => {
+      const dialog = dialogRef.current
+      if (!dialog) return
+      const rect = dialog.getBoundingClientRect()
+      const isInsideBox =
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom
+      if (!isInsideBox) onOpenChange(false)
     }
-  }
+
+    document.addEventListener('mousedown', handleMouseDown)
+    return () => document.removeEventListener('mousedown', handleMouseDown)
+  }, [open, closeOnBackdrop, onOpenChange])
 
   return (
     <dialog
       ref={dialogRef}
-      role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
-      onClick={handleClick}
       className={cn(
         'm-auto w-[calc(100%-2rem)] max-w-full rounded-lg border border-neutral-200 bg-white p-0 shadow-lg backdrop:bg-neutral-950/50 backdrop:backdrop-blur-sm',
         'hidden open:flex open:max-h-full open:flex-col',
@@ -96,11 +107,16 @@ export function Modal({
     >
       <div className="flex items-start justify-between gap-4 border-b border-neutral-200 px-6 py-4">
         <div className="min-w-0">
-          <h2 id={titleId} className="text-lg font-semibold text-neutral-900">
+          <h2
+            id={titleId}
+            ref={titleRef}
+            tabIndex={-1}
+            className="text-lg font-semibold text-neutral-900 focus:outline-none"
+          >
             {title}
           </h2>
           {description && (
-            <p id={descriptionId} className="mt-0.5 text-sm text-neutral-500">
+            <p id={descriptionId} className="mt-0.5 text-sm text-neutral-600">
               {description}
             </p>
           )}
@@ -109,7 +125,7 @@ export function Modal({
           type="button"
           onClick={() => onOpenChange(false)}
           aria-label="Close dialog"
-          className="focus-visible:ring-ring flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600 focus-visible:ring-2 focus-visible:outline-none"
+          className="focus-visible:ring-ring flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600 focus-visible:ring-2 focus-visible:outline-none"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
