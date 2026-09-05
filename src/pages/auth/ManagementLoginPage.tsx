@@ -6,17 +6,31 @@ import type { MfaPending } from '@/modules/auth'
 import type { LoginFormData } from '@/modules/auth/schemas'
 import { MfaVerification } from '@/shared/components/auth'
 import { LoginForm } from '@/modules/auth/components'
+import {
+  MFA_SESSION_KEY,
+  readSession,
+  removeSession,
+  writeSession,
+} from '@/shared/lib/sessionStorage'
 
 export function ManagementLoginPage() {
-  const [mfa, setMfa] = useState<MfaPending | null>(null)
+  const [mfa, setMfa] = useState<MfaPending | null>(() =>
+    readSession<MfaPending>(MFA_SESSION_KEY),
+  )
 
   async function handleCredentials(data: LoginFormData): Promise<void> {
     const pending = await managementLogin(data)
+    writeSession(MFA_SESSION_KEY, pending)
     setMfa(pending)
   }
 
+  function handleBack() {
+    removeSession(MFA_SESSION_KEY)
+    setMfa(null)
+  }
+
   if (mfa) {
-    return <MfaVerification mfa={mfa} onBack={() => setMfa(null)} />
+    return <MfaVerification mfa={mfa} onBack={handleBack} />
   }
 
   return (
@@ -35,7 +49,7 @@ export function ManagementLoginPage() {
           Recover it
         </Link>
       </p>
-      <p className="mt-2 text-sm text-neutral-500">
+      <p className="mt-2 text-neutral-500">
         Voter access?{' '}
         <Link
           className="text-primary-500 hover:underline"
