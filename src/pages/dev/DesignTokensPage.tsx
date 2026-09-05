@@ -1,3 +1,5 @@
+import { usePage } from '@/shared/hooks/usePage'
+
 function Swatch({ name, className }: { name: string; className: string }) {
   return (
     <div className="flex flex-col items-center gap-2">
@@ -8,26 +10,25 @@ function Swatch({ name, className }: { name: string; className: string }) {
 }
 
 export default function DesignTokensPage() {
+  usePage('Design tokens')
   return (
     <div className="min-h-screen bg-neutral-50 text-neutral-900">
       <header className="border-b border-neutral-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
           <span className="text-primary-500 text-lg font-semibold">Votium</span>
-          <nav className="flex items-center gap-6 text-sm font-medium text-neutral-600">
-            <a href="#" className="text-primary-500">
-              Colors
-            </a>
-            <a href="#" className="hover:text-primary-500">
-              Typography
-            </a>
-            <a href="#" className="hover:text-primary-500">
-              Components
-            </a>
-          </nav>
+          <div className="flex items-center gap-6 text-sm font-medium text-neutral-600">
+            <span className="text-primary-500">Colors</span>
+            <span>Typography</span>
+            <span>Components</span>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-12 px-6 py-12">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-5xl space-y-12 px-6 py-12"
+      >
         <section>
           <h1 className="text-4xl font-bold text-neutral-900">Design tokens</h1>
           <p className="mt-2 text-lg text-neutral-600">
@@ -144,7 +145,7 @@ export default function DesignTokensPage() {
             <p className="text-lg text-neutral-800">Body Large</p>
             <p className="text-base text-neutral-800">Body</p>
             <p className="text-sm text-neutral-600">Body Small</p>
-            <p className="text-xs text-neutral-500">Caption</p>
+            <p className="text-xs text-neutral-600">Caption</p>
           </div>
           <p className="pt-2 text-neutral-600">
             All text uses the{' '}
@@ -205,7 +206,7 @@ export default function DesignTokensPage() {
             </button>
             <button
               type="button"
-              className="bg-error-500 hover:bg-error-600 rounded-md px-4 py-2 font-medium text-white"
+              className="bg-error-600 hover:bg-error-700 rounded-md px-4 py-2 font-medium text-white"
             >
               Destructive
             </button>
@@ -305,7 +306,7 @@ export default function DesignTokensPage() {
       </main>
 
       <footer className="border-t border-neutral-200 bg-white">
-        <div className="mx-auto max-w-5xl px-6 py-6 text-sm text-neutral-500">
+        <div className="mx-auto max-w-5xl px-6 py-6 text-sm text-neutral-600">
           Votium — design system tokens
         </div>
       </footer>
