@@ -4,5 +4,6 @@ export type {
   MfaRequiredResponseDTO,
   MfaVerifyRequestDTO,
   MfaVerifyResponseDTO,
+  MfaResendRequestDTO,
   UserDTO,
 } from './auth.dto'

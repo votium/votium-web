@@ -46,6 +46,12 @@ export const API_ENDPOINTS = {
   },
 } as const
 
+export const MFA_CODE_LENGTH = 6 as const
+
+export const MFA_CODE_TTL_SECONDS = 5 * 60
+
+export const MFA_RESEND_COOLDOWN_MS = 3 * 60 * 1000
+
 export const ADMIN_ONLY_MANAGEMENT_PAGES: readonly string[] = [
   ROUTES.protected.management.settings,
 ]

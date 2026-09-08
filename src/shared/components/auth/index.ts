@@ -1,3 +1,4 @@
 export { AuthGuard, PublicOnlyGuard } from './AuthGuard'
 export { SessionRestorer } from './SessionRestorer'
-export { MfaVerification } from './MfaVerification'
+export { AuthShell } from './AuthShell'
+export type { AuthShellProps } from './AuthShell'

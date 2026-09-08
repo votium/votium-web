@@ -16,8 +16,8 @@ interface LoginFormProps {
 
 export function LoginForm({
   onSubmit,
-  submitLabel = 'Sign in',
-  submittingLabel = 'Signing in…',
+  submitLabel = 'Iniciar sesión',
+  submittingLabel = 'Iniciando sesión…',
 }: LoginFormProps) {
   const {
     register,
@@ -44,17 +44,21 @@ export function LoginForm({
       )}
       <Input
         id="email"
-        label="Email"
+        label="Correo electrónico"
         type="email"
         autoComplete="email"
         error={errors.email?.message}
+        placeholder="Correo electrónico"
+        required
         {...register('email')}
       />
       <PasswordInput
         id="password"
-        label="Password"
+        label="Contraseña"
         autoComplete="current-password"
         error={errors.password?.message}
+        placeholder="Contraseña"
+        required
         {...register('password')}
       />
       <Button

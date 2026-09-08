@@ -1,10 +1,11 @@
-import { apiClient } from '@/shared/lib/api'
-import { API_ENDPOINTS } from '@/shared/config/constants'
+import { apiClient, buildError } from '@/shared/lib/api'
+import { API_ENDPOINTS, MFA_CODE_TTL_SECONDS } from '@/shared/config/constants'
 import { toAuthUser } from '../mappers'
 import type { AuthUser } from '@/shared/types/auth.types'
 import type {
   LoginRequestDTO,
   LoginResponseDTO,
+  MfaResendRequestDTO,
   MfaVerifyRequestDTO,
   MfaVerifyResponseDTO,
 } from '../types'
@@ -12,7 +13,9 @@ export interface MfaPending {
   mfaRequired: true
   sessionId: string
   expiresIn: number
+  expiresAt: number
   message: string
+  resendCooldownUntil?: number
 }
 
 export async function managementLogin(
@@ -23,12 +26,14 @@ export async function managementLogin(
     credentials,
   )
   if (!data.mfaRequired) {
-    throw new Error('MFA is required for management login.')
+    throw buildError('business', 'MFA is required for management login.')
   }
+  const expiresIn = data.expiresIn ?? MFA_CODE_TTL_SECONDS
   return {
     mfaRequired: true,
     sessionId: data.sessionId!,
-    expiresIn: data.expiresIn!,
+    expiresIn,
+    expiresAt: Date.now() + expiresIn * 1000,
     message: data.message ?? 'Verification code sent.',
   }
 }
@@ -39,6 +44,15 @@ export async function verifyMfa(payload: MfaVerifyRequestDTO): Promise<string> {
     payload,
   )
   return data.accessToken
+}
+
+export async function resendMfaCode(sessionId: string): Promise<string | null> {
+  const payload: MfaResendRequestDTO = { sessionId }
+  const { data } = await apiClient.post<{ message?: string }>(
+    API_ENDPOINTS.auth.mfaResend,
+    payload,
+  )
+  return typeof data?.message === 'string' ? data.message : null
 }
 
 export async function logout(): Promise<void> {

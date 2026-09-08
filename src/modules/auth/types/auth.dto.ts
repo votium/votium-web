@@ -17,6 +17,10 @@ export interface MfaVerifyRequestDTO {
   code: string
 }
 
+export interface MfaResendRequestDTO {
+  sessionId: string
+}
+
 export interface MfaVerifyResponseDTO {
   accessToken: string
   expiresIn: number

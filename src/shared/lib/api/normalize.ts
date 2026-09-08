@@ -89,7 +89,7 @@ function resolveMessage(
   return ERROR_MESSAGES.unexpected
 }
 
-function buildError(
+export function buildError(
   type: ApiErrorType,
   message: string,
   extra: Partial<ApiError> = {},
