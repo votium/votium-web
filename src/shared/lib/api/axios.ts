@@ -8,6 +8,7 @@ import { handleUnauthorized } from './auth401'
 const AUTH_401_ENDPOINTS: readonly string[] = [
   API_ENDPOINTS.auth.login,
   API_ENDPOINTS.auth.mfaVerify,
+  API_ENDPOINTS.auth.mfaResend,
 ]
 
 function isAuthEndpoint(url: string | undefined): boolean {

@@ -14,8 +14,8 @@ interface RecoverFormProps {
 
 export function RecoverForm({
   onSubmit,
-  submitLabel = 'Send instructions',
-  submittingLabel = 'Sending…',
+  submitLabel = 'Enviar instrucciones',
+  submittingLabel = 'Enviando…',
 }: RecoverFormProps) {
   const [sent, setSent] = useState(false)
   const {
@@ -49,8 +49,8 @@ export function RecoverForm({
     return (
       <div className="mt-8">
         <Alert variant="success" role="status">
-          If an account exists for that email, recovery instructions are on
-          their way. Check your inbox.
+          Si existe una cuenta con ese correo, las instrucciones de recuperación
+          están en camino. Revisa tu bandeja de entrada.
         </Alert>
       </div>
     )
@@ -67,7 +67,7 @@ export function RecoverForm({
       )}
       <Input
         id="recover-email"
-        label="Email"
+        label="Correo electrónico"
         type="email"
         autoComplete="email"
         error={errors.email?.message}

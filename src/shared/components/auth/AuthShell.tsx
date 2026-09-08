@@ -1,0 +1,105 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { ShieldCheck } from 'lucide-react'
+import { cn } from '@/shared/utils/cn'
+import { AppLogo } from '@/shared/components/AppLogo'
+import { CenteredPage } from '@/shared/components/CenteredPage'
+import { Badge } from '@/shared/components/ui/badge'
+
+interface AuthShellProps {
+  badge?: string
+  links?: AuthShellLink[]
+  children: ReactNode
+}
+
+interface AuthShellLink {
+  variant?: 'text' | 'outline'
+  label: string
+  description?: string
+  href: string
+  icon?: ReactNode
+}
+
+const linkVariantClasses: Record<'text' | 'outline', string> = {
+  text: 'text-primary-500 hover:underline',
+  outline:
+    'inline-flex h-11 w-full items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-100 active:bg-neutral-200',
+}
+
+export function AuthShell({
+  badge = 'Portal de gestión',
+  links = [],
+  children,
+}: AuthShellProps) {
+  return (
+    <CenteredPage>
+      <div className="flex flex-col items-center">
+        <div className="bg-primary-50 flex h-20 w-20 items-center justify-center rounded-full shadow-md ring-1 ring-neutral-200">
+          <AppLogo variant="login" className="h-12 w-auto" />
+        </div>
+        {badge && (
+          <Badge
+            variant="primary"
+            icon={<ShieldCheck />}
+            size="md"
+            className="mt-5"
+          >
+            {badge}
+          </Badge>
+        )}
+        <div className="mt-5 w-full rounded-lg border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
+          {children}
+        </div>
+        {links.length > 0 && (
+          <nav aria-label="Enlaces" className="mt-6 flex w-full flex-col gap-4">
+            {links.map((link) => {
+              const variant = link.variant ?? 'text'
+              return (
+                <div
+                  key={link.href}
+                  className={
+                    variant === 'outline'
+                      ? 'flex flex-col gap-1.5'
+                      : 'flex flex-wrap items-center justify-center gap-1.5'
+                  }
+                >
+                  {variant === 'outline' ? (
+                    <Link
+                      to={link.href}
+                      className={cn(
+                        linkVariantClasses.outline,
+                        'focus-visible:ring-primary-500 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
+                      )}
+                    >
+                      {link.icon && <span aria-hidden="true">{link.icon}</span>}
+                      {link.label}
+                    </Link>
+                  ) : (
+                    <>
+                      {link.description && (
+                        <span className="text-neutral-600">
+                          {link.description}
+                        </span>
+                      )}
+                      <Link
+                        to={link.href}
+                        className={cn(
+                          linkVariantClasses.text,
+                          'focus-visible:ring-primary-500 rounded-sm px-1 py-2 font-medium focus-visible:ring-2 focus-visible:outline-none',
+                        )}
+                      >
+                        {link.label}
+                      </Link>
+                    </>
+                  )}
+                </div>
+              )
+            })}
+          </nav>
+        )}
+      </div>
+    </CenteredPage>
+  )
+}
+
+export type { AuthShellProps, AuthShellLink }
