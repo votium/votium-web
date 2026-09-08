@@ -23,7 +23,7 @@ const iconClasses: Record<NoteVariant, string> = {
   info: 'text-info-500',
   success: 'text-success-500',
   warning: 'text-warning-500',
-  error: 'text-error-500',
+  error: 'text-error-600',
 }
 
 export function Note({

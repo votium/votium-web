@@ -15,7 +15,7 @@ export function VotiumToaster({ position = 'top-right' }: VotiumToasterProps) {
         classNames: {
           toast: 'font-sans text-sm',
           title: 'font-medium text-neutral-900',
-          description: 'text-neutral-500',
+          description: 'text-neutral-600',
           success: '[&>svg]:text-success-500',
           error: '[&>svg]:text-error-500',
           warning: '[&>svg]:text-warning-500',

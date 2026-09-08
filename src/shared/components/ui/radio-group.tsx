@@ -37,22 +37,24 @@ export function RadioGroup({
   const groupId = `radio-group-${autoId}`
 
   return (
-    <fieldset className={cn('flex flex-col gap-1.5', className)}>
-      <legend className="text-sm font-medium text-neutral-700">
-        {label}
-        {required && (
-          <span className="text-error-600" aria-hidden="true">
-            {' '}
-            *
-          </span>
-        )}
-      </legend>
+    <fieldset
+      aria-describedby={
+        error ? `${groupId}-error` : helper ? `${groupId}-helper` : undefined
+      }
+      className={cn('flex flex-col gap-1.5', className)}
+    >
+      {label && (
+        <legend className="text-sm font-medium text-neutral-700">
+          {label}
+          {required && (
+            <span className="text-error-600" aria-hidden="true">
+              {' '}
+              *
+            </span>
+          )}
+        </legend>
+      )}
       <div
-        role="radiogroup"
-        aria-labelledby={label ? groupId : undefined}
-        aria-describedby={
-          error ? `${groupId}-error` : helper ? `${groupId}-helper` : undefined
-        }
         className={cn(
           'flex gap-3',
           direction === 'column' ? 'flex-col' : 'flex-row flex-wrap',
@@ -74,9 +76,8 @@ export function RadioGroup({
                 checked={value === option.value}
                 disabled={option.disabled}
                 onChange={() => onValueChange(option.value)}
-                aria-invalid={error ? true : undefined}
                 className={cn(
-                  'peer focus-visible:ring-primary-500/30 h-5 w-5 cursor-pointer appearance-none rounded-full border transition-[border-color,box-shadow,background-color] duration-200 ease-out focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed',
+                  'peer focus-visible:ring-primary-500 h-5 w-5 cursor-pointer appearance-none rounded-full border transition-[border-color,box-shadow,background-color] duration-200 ease-out focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed',
                   value === option.value
                     ? 'border-primary-500 bg-white'
                     : 'border-neutral-300 bg-white',
@@ -96,7 +97,7 @@ export function RadioGroup({
         ))}
       </div>
       {helper && !error && (
-        <p id={`${groupId}-helper`} className="text-sm text-neutral-500">
+        <p id={`${groupId}-helper`} className="text-sm text-neutral-600">
           {helper}
         </p>
       )}

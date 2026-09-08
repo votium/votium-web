@@ -62,7 +62,7 @@ export function Badge({
         />
       )}
       {icon && (
-        <span aria-hidden="true" className="h-3.5 w-3.5">
+        <span aria-hidden="true" className="h-auto w-auto">
           {icon}
         </span>
       )}

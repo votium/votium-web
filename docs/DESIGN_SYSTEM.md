@@ -1008,19 +1008,40 @@ It must consider:
 
 # 20. Accessibility
 
-The minimum goal is to meet **WCAG AA**.
+The minimum goal is to meet **WCAG 2.2 AA**.
+
+Accessibility is an ongoing development requirement: every new view and
+feature must apply this chapter while it is being implemented, never as
+a final audit.
 
 ## 20.1 Contrast
 
 Colors used for text, icons, and interactive elements must meet the
-necessary contrast levels.
+necessary contrast levels (text ≥ 4.5:1, large text and UI components
+≥ 3:1, WCAG 2.2 focus indicators ≥ 3:1).
 
 A visually attractive color must not be assumed to be accessible.
 
+The current verified token pairs are:
+
+| Pair                                         | Ratio         | Status                                      |
+| -------------------------------------------- | ------------- | ------------------------------------------- |
+| `primary-500` background + white text        | 11.5:1        | Pass                                        |
+| `primary-600` background + white text        | 13.2:1        | Pass                                        |
+| `error-600` background + white text          | 4.8:1         | Pass                                        |
+| `error-500` background + white text          | 3.8:1         | Fail — use `error-600`                      |
+| `accent-500` background + white text         | 4.2:1         | Fail — never use accent for actions         |
+| `neutral-600` text on white / `neutral-50`   | 5.9:1 / 5.5:1 | Pass                                        |
+| `neutral-500` text on white / `neutral-50`   | 4.1:1 / 3.8:1 | Fail — reserve for large text / icons ≥ 3:1 |
+| `neutral-400` text and placeholders on white | 2.6:1         | Fail — do not use for text or placeholders  |
+| Semantic `*-700` on `*-50` backgrounds       | ≥ 4.8:1       | Pass                                        |
+
+If design tokens change, this table must be recomputed and updated.
+
 ## 20.2 Keyboard navigation
 
-Interactive components must be usable with the keyboard when
-appropriate.
+Interactive components must be usable with the keyboard (Tab,
+Shift+Tab, Enter, Space, arrows, Alt+Down, Escape where applicable).
 
 Special attention to:
 
@@ -1031,9 +1052,11 @@ Special attention to:
 - Interactive tables.
 - Navigation.
 
+Every feature must be fully operable without a mouse.
+
 ## 20.3 Visible focus
 
-Focus must be clearly visible.
+Focus must be clearly visible on every interactive element.
 
 Must not be removed:
 
@@ -1042,6 +1065,11 @@ outline: none;
 ```
 
 without providing an accessible focus alternative.
+
+The focus indicator must meet WCAG 2.2 2.4.11: a change of at least
+**2px** in area with **≥ 3:1** contrast against the adjacent colors.
+Use a solid `ring-primary-500` on form controls; do not rely only on a
+30% opacity ring or a 1px border change.
 
 ## 20.4 HTML semantics
 
@@ -1066,6 +1094,135 @@ Use combinations of:
 - Icons.
 - Color.
 - Shape or context when necessary.
+
+## 20.6 Landmarks and heading hierarchy
+
+- Every page has exactly one `<main>` containing the page content.
+  Use `<header>`, `<nav>`, and `<footer>` for regions.
+- Every page has exactly one `h1`, and heading levels must not be
+  skipped (`h1 → h2 → h3`).
+- Public and error pages must expose their content inside a `<main>`
+  landmark as well.
+
+## 20.7 Skip links
+
+Keyboard users must be able to skip repetitive navigation.
+
+Each application layout must render a **skip to main content** link as
+its first focusable element. It targets `id="main-content"` on the
+`<main>` landmark and must become visible when it receives focus.
+
+## 20.8 Focus management
+
+- On client-side route navigation, move focus to the `<main>` landmark
+  and update `document.title` for the page. Do not steal focus on the
+  initial full-page load.
+- Dialogs: set initial focus inside the dialog (the title or the first
+  control), trap focus while open, close with Escape, and restore focus
+  to the trigger on close.
+- On form validation failure, move focus to the first invalid field.
+- Do not move focus or trigger `aria-live` announcements on every
+  render.
+
+## 20.9 ARIA and `aria-live` policy
+
+**Use native semantic HTML first. Use ARIA only when no native
+equivalent exists.** Do not add ARIA attributes that duplicate native
+behavior (for example, `role="dialog"` on a native `<dialog>`).
+
+Form errors and important validation feedback must be:
+
+- Rendered next to the field.
+- Programmatically associated with the control via
+  `aria-describedby`.
+- Announced via `role="alert"`.
+- Reflected on the control with `aria-invalid`.
+
+`aria-live` regions must be used sparingly and only where a dynamic
+change is genuinely important:
+
+- `role="status"` / `aria-live="polite"`: loading, page readiness,
+  status changes the user should wait for.
+- `role="alert"`: errors and validation failures.
+
+Do not announce every state change, toast, or animation. A transient
+toast must not be the only feedback channel for a critical action.
+
+## 20.10 Forms and validation
+
+Forms follow the pattern defined in `docs/ARCHITECTURE.md` (Forms):
+visible label with `htmlFor`, `aria-invalid`, `aria-required`, and
+`aria-describedby` pointing to the helper or error message. Errors
+appear next to the field, explain the problem, and how to fix it (see
+§11.1). The first invalid field receives focus on failed submit.
+
+## 20.11 Dialogs and confirmations
+
+Dialogs and confirmations (see §13) must:
+
+- Be labelled (`aria-labelledby` on the title) and optionally described.
+- Trap focus and close with Escape.
+- Restore focus to the element that opened them.
+- Use semantic, clearly labelled confirm/cancel actions.
+- Never communicate consequences by color alone.
+
+## 20.12 Interaction targets
+
+Important touch targets must approximate **44 × 44 px** (see §19.3);
+the absolute minimum is **24 × 24 px** (WCAG 2.2 2.5.8). Dense inline
+controls (small buttons, table actions) may be smaller than 44 px when
+justified, but the modal close button and primary voting actions must
+meet 44 px.
+
+## 20.13 Voting process accessibility
+
+The voting process (§17) must additionally comply with:
+
+- **Steps:** one clear question per step, each with a descriptive `h1`.
+- **Selection:** native radio-group semantics — one tab stop per
+  group, arrow-key movement, selection state announced by the native
+  input; never conveyed by color alone.
+- **Focus:** logical progression through steps; after confirmation,
+  focus moves to the confirmation/result heading; no focus traps.
+- **Confirmation:** an explicit confirmation step restates the
+  selection in text before submission; confirm/cancel are clearly
+  labelled, ≥ 44 px, and the confirm result is announced.
+- **Progress:** announced once per step change (`aria-live="polite"`),
+  not per animation; loading states use `role="status"`.
+- **Errors/feedback:** inline, associated with the field, focus moves
+  to the first invalid field; expired sessions are announced with a
+  recovery action.
+- **Results:** the "vote recorded" state is communicated in text
+  immediately and must not depend on a transient toast.
+
+## 20.14 Accessibility verification in development
+
+Every new view or feature must verify, before being considered
+complete, the 10-point checklist below and must run `npm run lint`
+(which includes `eslint-plugin-jsx-a11y`). Reusable components carry
+their label/error/role behavior in one place so that consumers do not
+repeat accessibility fixes.
+
+## 20.15 Pre-delivery checklist
+
+Every new view or feature must pass the following 10 checks before it
+counts as done:
+
+1. **Keyboard**: every interactive element is reachable and operable
+   with the keyboard alone (Tab, Enter, Space, arrows, Escape).
+2. **Focus**: focus is clearly visible everywhere, never removed.
+3. **Skip link**: a working "skip to main content" link (layouts).
+4. **Landmark**: exactly one `<main>` per page; semantic regions.
+5. **Headings**: one `h1`, no skipped levels.
+6. **Labels**: every form control has a programmatically associated
+   label and an accessible name.
+7. **Contrast**: content and controls pass AA; no `outline: none`.
+8. **Screen reader**: no unlabelled controls; errors announced with
+   `role="alert"`, loading with `role="status"`; no empty
+   interactive elements.
+9. **Touch**: targets ≥ 44 px (main actions); minimum 24 px.
+10. **Lint**: `npm run lint` passes with `eslint-plugin-jsx-a11y`
+    enabled.
 
 ---
 

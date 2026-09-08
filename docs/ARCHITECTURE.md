@@ -541,4 +541,28 @@ MainLayout
 10. **Add the query keys** in `QUERY_KEYS` (`@/shared/config/constants.ts`).
 11. **Add the endpoints** in `API_ENDPOINTS` and the routes in `ROUTES` if applicable.
 12. **Re-export** from the barrels (`index.ts`).
-13. **Verify** with `npm run format && npm run lint && npm run build`.
+13. **Apply accessibility**: add the `usePage` call with the page title,
+    keep a single `h1` with no skipped heading levels, ensure every
+    interactive element has an accessible name and visible focus, and
+    pass the 10-point checklist in `docs/DESIGN_SYSTEM.md` §20.15.
+14. **Verify** with `npm run format && npm run lint && npm run build`
+    (`npm run lint` includes `eslint-plugin-jsx-a11y`).
+
+---
+
+## Testing
+
+The project currently has **no automated test runner** (no Jest/Vitest).
+Verification of new code relies on:
+
+- `npm run format` — Prettier formatting.
+- `npm run lint` — ESLint, which includes `eslint-plugin-jsx-a11y` for
+  accessibility rules.
+- `npm run build` — TypeScript type-checking (`tsc`) + Vite production
+  build.
+- Manual checks of keyboard navigation, screen reader behavior, and the
+  focus flows described in `docs/DESIGN_SYSTEM.md` §20.
+
+If a runner is introduced later, focus flows (route focus on
+navigation, modal focus trap and restore, first-invalid-field focus on
+form failures) are the highest-value behaviors to cover.

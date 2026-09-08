@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom'
+import { CenteredPage } from '@/shared/components/CenteredPage'
+import { usePage } from '@/shared/hooks/usePage'
 import { ROUTES, USER_ROLES } from '@/shared/config/constants'
 import { useAuth } from '@/shared/hooks/useAuth'
 
 export function NotFoundPage() {
   const { user } = useAuth()
   const role = user?.role
+  usePage('Page not found')
 
   const homeTarget =
     role === USER_ROLES.VOTER
@@ -21,7 +24,7 @@ export function NotFoundPage() {
         : 'Go to login'
 
   return (
-    <div className="mx-auto max-w-md px-6 py-24 text-center">
+    <CenteredPage className="text-center">
       <p className="text-primary-500 text-sm font-semibold tracking-wide uppercase">
         404
       </p>
@@ -33,10 +36,10 @@ export function NotFoundPage() {
       </p>
       <Link
         to={homeTarget}
-        className="bg-primary-500 hover:bg-primary-600 mt-8 inline-block rounded-md px-5 py-2.5 font-medium text-white"
+        className="focus-visible:ring-ring bg-primary-500 hover:bg-primary-600 mt-8 inline-block rounded-md px-5 py-2.5 font-medium text-white focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       >
         {homeLabel}
       </Link>
-    </div>
+    </CenteredPage>
   )
 }

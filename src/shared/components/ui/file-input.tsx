@@ -1,6 +1,7 @@
 import { cn } from '@/shared/utils/cn'
 import { FileUp } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
+import { Field } from './field'
 
 interface FileInputProps extends Omit<
   React.ComponentPropsWithoutRef<'input'>,
@@ -63,25 +64,18 @@ export function FileInput({
   }
 
   return (
-    <div className={cn('flex flex-col gap-1.5', containerClassName)}>
-      {label && (
-        <label
-          htmlFor={inputId}
-          className="text-sm font-medium text-neutral-700"
-        >
-          {label}
-          {required && (
-            <span className="text-error-600" aria-hidden="true">
-              {' '}
-              *
-            </span>
-          )}
-        </label>
-      )}
+    <Field
+      id={inputId}
+      label={label}
+      helper={helper}
+      error={error ?? sizeError}
+      required={required}
+      className={containerClassName}
+    >
       <div
         className={cn(
           'flex items-center justify-center rounded-md border border-dashed border-neutral-300 bg-neutral-50 p-6 text-center transition-[border-color,box-shadow] duration-200 ease-out',
-          'focus-within:border-primary-500 focus-within:ring-primary-500/30 focus-within:ring-2',
+          'focus-within:border-primary-500 focus-within:ring-primary-500 focus-within:ring-2',
           disabled && 'cursor-not-allowed opacity-60',
           (error ?? sizeError) &&
             'border-error-500 focus-within:border-error-500 focus-within:ring-error-500',
@@ -99,7 +93,7 @@ export function FileInput({
             <span className="text-primary-500 font-medium">Choose files</span>
             {' or drag and drop'}
           </label>
-          <span className="text-xs text-neutral-500">
+          <span className="text-xs text-neutral-600">
             {accept ? `Accepted: ${accept}` : 'Any file type'}
           </span>
         </div>
@@ -117,30 +111,7 @@ export function FileInput({
           {...rest}
         />
       </div>
-      {helper && !error && !sizeError && (
-        <p id={`${inputId}-helper`} className="text-sm text-neutral-500">
-          {helper}
-        </p>
-      )}
-      {error && (
-        <p
-          id={`${inputId}-error`}
-          role="alert"
-          className="text-error-600 flex items-start gap-1.5 text-sm"
-        >
-          {error}
-        </p>
-      )}
-      {!error && sizeError && (
-        <p
-          id={`${inputId}-error`}
-          role="alert"
-          className="text-error-600 flex items-start gap-1.5 text-sm"
-        >
-          {sizeError}
-        </p>
-      )}
-    </div>
+    </Field>
   )
 }
 
