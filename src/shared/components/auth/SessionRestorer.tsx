@@ -1,6 +1,14 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { useAuthStore } from '@/shared/stores/useAuthStore'
-import { getCurrentUser } from '@/modules/auth'
+import { getCurrentUser, electorGetCurrentUser } from '@/modules/auth'
+import { USER_ROLES } from '@/shared/config/constants'
+import { AUTH_SESSION_KEY, readSession } from '@/shared/lib/sessionStorage'
+import type { AuthUser } from '@/shared/types/auth.types'
+
+interface StoredSession {
+  user: AuthUser
+  token: string
+}
 
 interface SessionRestorerProps {
   children: ReactNode
@@ -11,7 +19,12 @@ export function SessionRestorer({ children }: SessionRestorerProps) {
 
   useEffect(() => {
     let cancelled = false
-    getCurrentUser().then((user) => {
+    const stored = readSession<StoredSession>(AUTH_SESSION_KEY)
+    const restore =
+      stored?.user?.role === USER_ROLES.ELECTOR
+        ? electorGetCurrentUser
+        : getCurrentUser
+    restore().then((user) => {
       if (cancelled) return
       const { token } = useAuthStore.getState()
       if (user) {

@@ -8,15 +8,15 @@ import { useAuthStore } from '@/shared/stores/useAuthStore'
 import { logout } from '@/modules/auth'
 import { isRouteActive, roleLogin } from '@/shared/utils/routes'
 
-const voterNav = [
-  { label: 'Landing', to: ROUTES.protected.voter.index },
-  { label: 'History', to: ROUTES.protected.voter.history },
-  { label: 'Guide', to: ROUTES.protected.voter.guide },
-  { label: 'Process', to: ROUTES.protected.voter.process },
-  { label: 'Results', to: ROUTES.protected.voter.results },
+const electorNav = [
+  { label: 'Landing', to: ROUTES.protected.elector.index },
+  { label: 'History', to: ROUTES.protected.elector.history },
+  { label: 'Guide', to: ROUTES.protected.elector.guide },
+  { label: 'Process', to: ROUTES.protected.elector.process },
+  { label: 'Results', to: ROUTES.protected.elector.results },
 ]
 
-export function VoterLayout() {
+export function ElectorLayout() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -26,22 +26,22 @@ export function VoterLayout() {
     const role = user?.role
     await logout()
     clearAuth()
-    navigate(roleLogin(role ?? USER_ROLES.VOTER), { replace: true })
+    navigate(roleLogin(role ?? USER_ROLES.ELECTOR), { replace: true })
   }
 
   return (
     <AuthGuard
-      allowedRoles={[USER_ROLES.VOTER]}
-      redirectTo={ROUTES.public.voterLogin}
+      allowedRoles={[USER_ROLES.ELECTOR]}
+      redirectTo={ROUTES.public.electorLogin}
     >
       <div className="min-h-screen bg-neutral-50 text-neutral-900">
         <SkipLink />
         <PageHeader>
           <nav
-            aria-label="Voter navigation"
+            aria-label="Elector navigation"
             className="flex items-center gap-6 text-sm font-medium text-neutral-600"
           >
-            {voterNav.map((item) => (
+            {electorNav.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}

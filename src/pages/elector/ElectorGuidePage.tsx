@@ -1,6 +1,6 @@
 import { PagePlaceholder } from '@/shared/components/PagePlaceholder'
 
-export function VoterGuidePage() {
+export function ElectorGuidePage() {
   return (
     <PagePlaceholder
       title="Voting guide"

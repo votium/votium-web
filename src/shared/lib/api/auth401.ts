@@ -13,7 +13,7 @@ export function handleUnauthorized(): boolean {
   }
   handling = true
   useAuthStore.getState().clearAuth()
-  const target = roleLogin(user?.role ?? USER_ROLES.VOTER)
+  const target = roleLogin(user?.role ?? USER_ROLES.ELECTOR)
   window.location.assign(target)
   return true
 }

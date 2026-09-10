@@ -1,5 +1,6 @@
 export const AUTH_SESSION_KEY = 'votium.auth'
 export const MFA_SESSION_KEY = 'votium.mfa'
+export const ELECTOR_MFA_SESSION_KEY = 'votium.elector.mfa'
 
 export function readSession<T>(key: string): T | null {
   try {

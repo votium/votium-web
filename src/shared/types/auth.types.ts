@@ -1,4 +1,4 @@
-export type UserRole = 'ADMINISTRATOR' | 'AUDITOR' | 'VOTER'
+export type UserRole = 'ADMINISTRATOR' | 'AUDITOR' | 'ELECTOR'
 
 export interface AuthUser {
   id: string

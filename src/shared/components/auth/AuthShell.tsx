@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import type { LucideIcon } from 'lucide-react'
 import { ShieldCheck } from 'lucide-react'
 import { cn } from '@/shared/utils/cn'
 import { AppLogo } from '@/shared/components/AppLogo'
@@ -8,6 +9,7 @@ import { Badge } from '@/shared/components/ui/badge'
 
 interface AuthShellProps {
   badge?: string
+  icon?: LucideIcon
   links?: AuthShellLink[]
   children: ReactNode
 }
@@ -28,6 +30,7 @@ const linkVariantClasses: Record<'text' | 'outline', string> = {
 
 export function AuthShell({
   badge = 'Portal de gestión',
+  icon: BadgeIcon = ShieldCheck,
   links = [],
   children,
 }: AuthShellProps) {
@@ -40,7 +43,7 @@ export function AuthShell({
         {badge && (
           <Badge
             variant="primary"
-            icon={<ShieldCheck />}
+            icon={<BadgeIcon />}
             size="md"
             className="mt-5"
           >

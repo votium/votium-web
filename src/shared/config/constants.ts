@@ -1,12 +1,12 @@
 export const ROUTES = {
   public: {
-    voterLogin: '/login',
-    voterRecover: '/login/recover',
+    electorLogin: '/login',
+    electorRecover: '/login/recover',
     managementLogin: '/management/login',
     managementRecover: '/management/login/recover',
   },
   protected: {
-    voter: {
+    elector: {
       index: '/portal',
       election: '/portal/elections/:id',
       history: '/portal/history',
@@ -22,7 +22,7 @@ export const ROUTES = {
       electionCreate: '/management/elections/new',
       electionEdit: '/management/elections/:id/edit',
       candidates: '/management/candidates',
-      voters: '/management/voters',
+      electors: '/management/electors',
       logs: '/management/logs',
       settings: '/management/settings',
     },
@@ -31,7 +31,7 @@ export const ROUTES = {
 } as const
 
 export const USER_ROLES = {
-  VOTER: 'VOTER',
+  ELECTOR: 'ELECTOR',
   ADMINISTRATOR: 'ADMINISTRATOR',
   AUDITOR: 'AUDITOR',
 } as const
@@ -43,6 +43,12 @@ export const API_ENDPOINTS = {
     mfaResend: '/api/v1/auth/mfa/resend',
     logout: '/api/v1/auth/logout',
     me: '/api/v1/users/me',
+  },
+  electorAuth: {
+    login: '/api/v1/electors/auth/login',
+    mfaVerify: '/api/v1/electors/auth/mfa/verify',
+    mfaResend: '/api/v1/electors/auth/mfa/resend',
+    me: '/api/v1/electors/me',
   },
 } as const
 

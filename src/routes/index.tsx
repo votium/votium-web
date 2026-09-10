@@ -1,19 +1,19 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { PublicOnlyGuard } from '@/shared/components/auth'
-import { ManagementLayout, VoterLayout } from '@/shared/components/layouts'
+import { ElectorLayout, ManagementLayout } from '@/shared/components/layouts'
 import { ROUTES } from '@/shared/config/constants'
 import { lazyImport } from './helpers/lazy'
 import { LazilyLoaded } from './helpers/LazilyLoaded'
 import { RootRedirect } from './helpers/RootRedirect'
 
-const VoterLoginPage = lazyImport(() =>
-  import('@/pages/auth/VoterLoginPage').then((m) => ({
-    default: m.VoterLoginPage,
+const ElectorLoginPage = lazyImport(() =>
+  import('@/pages/auth/ElectorLoginPage').then((m) => ({
+    default: m.ElectorLoginPage,
   })),
 )
-const VoterRecoverPage = lazyImport(() =>
-  import('@/pages/auth/VoterRecoverPage').then((m) => ({
-    default: m.VoterRecoverPage,
+const ElectorRecoverPage = lazyImport(() =>
+  import('@/pages/auth/ElectorRecoverPage').then((m) => ({
+    default: m.ElectorRecoverPage,
   })),
 )
 const ManagementLoginPage = lazyImport(() =>
@@ -27,34 +27,34 @@ const ManagementRecoverPage = lazyImport(() =>
   })),
 )
 
-const VoterLandingPage = lazyImport(() =>
-  import('@/pages/voter/VoterLandingPage').then((m) => ({
-    default: m.VoterLandingPage,
+const ElectorLandingPage = lazyImport(() =>
+  import('@/pages/elector/ElectorLandingPage').then((m) => ({
+    default: m.ElectorLandingPage,
   })),
 )
-const VoterElectionPage = lazyImport(() =>
-  import('@/pages/voter/VoterElectionPage').then((m) => ({
-    default: m.VoterElectionPage,
+const ElectorElectionPage = lazyImport(() =>
+  import('@/pages/elector/ElectorElectionPage').then((m) => ({
+    default: m.ElectorElectionPage,
   })),
 )
-const VoterHistoryPage = lazyImport(() =>
-  import('@/pages/voter/VoterHistoryPage').then((m) => ({
-    default: m.VoterHistoryPage,
+const ElectorHistoryPage = lazyImport(() =>
+  import('@/pages/elector/ElectorHistoryPage').then((m) => ({
+    default: m.ElectorHistoryPage,
   })),
 )
-const VoterGuidePage = lazyImport(() =>
-  import('@/pages/voter/VoterGuidePage').then((m) => ({
-    default: m.VoterGuidePage,
+const ElectorGuidePage = lazyImport(() =>
+  import('@/pages/elector/ElectorGuidePage').then((m) => ({
+    default: m.ElectorGuidePage,
   })),
 )
-const VoterProcessPage = lazyImport(() =>
-  import('@/pages/voter/VoterProcessPage').then((m) => ({
-    default: m.VoterProcessPage,
+const ElectorProcessPage = lazyImport(() =>
+  import('@/pages/elector/ElectorProcessPage').then((m) => ({
+    default: m.ElectorProcessPage,
   })),
 )
-const VoterResultsPage = lazyImport(() =>
-  import('@/pages/voter/VoterResultsPage').then((m) => ({
-    default: m.VoterResultsPage,
+const ElectorResultsPage = lazyImport(() =>
+  import('@/pages/elector/ElectorResultsPage').then((m) => ({
+    default: m.ElectorResultsPage,
   })),
 )
 
@@ -88,9 +88,9 @@ const CandidatesPage = lazyImport(() =>
     default: m.CandidatesPage,
   })),
 )
-const VotersPage = lazyImport(() =>
-  import('@/pages/management/VotersPage').then((m) => ({
-    default: m.VotersPage,
+const ElectorsPage = lazyImport(() =>
+  import('@/pages/management/ElectorsPage').then((m) => ({
+    default: m.ElectorsPage,
   })),
 )
 const LogsPage = lazyImport(() =>
@@ -123,18 +123,18 @@ export const router = createBrowserRouter([
     element: <RootRedirect />,
   },
   {
-    path: ROUTES.public.voterLogin,
+    path: ROUTES.public.electorLogin,
     element: (
       <PublicOnlyGuard>
-        <LazilyLoaded component={VoterLoginPage} />
+        <LazilyLoaded component={ElectorLoginPage} />
       </PublicOnlyGuard>
     ),
   },
   {
-    path: ROUTES.public.voterRecover,
+    path: ROUTES.public.electorRecover,
     element: (
       <PublicOnlyGuard>
-        <LazilyLoaded component={VoterRecoverPage} />
+        <LazilyLoaded component={ElectorRecoverPage} />
       </PublicOnlyGuard>
     ),
   },
@@ -163,26 +163,26 @@ export const router = createBrowserRouter([
     element: <LazilyLoaded component={ComponentsShowcasePage} />,
   },
   {
-    path: ROUTES.protected.voter.index,
-    element: <VoterLayout />,
+    path: ROUTES.protected.elector.index,
+    element: <ElectorLayout />,
     children: [
-      { index: true, element: <LazilyLoaded component={VoterLandingPage} /> },
+      { index: true, element: <LazilyLoaded component={ElectorLandingPage} /> },
       {
         path: 'elections/:id',
-        element: <LazilyLoaded component={VoterElectionPage} />,
+        element: <LazilyLoaded component={ElectorElectionPage} />,
       },
       {
         path: 'history',
-        element: <LazilyLoaded component={VoterHistoryPage} />,
+        element: <LazilyLoaded component={ElectorHistoryPage} />,
       },
-      { path: 'guide', element: <LazilyLoaded component={VoterGuidePage} /> },
+      { path: 'guide', element: <LazilyLoaded component={ElectorGuidePage} /> },
       {
         path: 'process',
-        element: <LazilyLoaded component={VoterProcessPage} />,
+        element: <LazilyLoaded component={ElectorProcessPage} />,
       },
       {
         path: 'results',
-        element: <LazilyLoaded component={VoterResultsPage} />,
+        element: <LazilyLoaded component={ElectorResultsPage} />,
       },
     ],
   },
@@ -211,7 +211,7 @@ export const router = createBrowserRouter([
         path: 'candidates',
         element: <LazilyLoaded component={CandidatesPage} />,
       },
-      { path: 'voters', element: <LazilyLoaded component={VotersPage} /> },
+      { path: 'electors', element: <LazilyLoaded component={ElectorsPage} /> },
       { path: 'logs', element: <LazilyLoaded component={LogsPage} /> },
       { path: 'settings', element: <LazilyLoaded component={SettingsPage} /> },
     ],

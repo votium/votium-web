@@ -6,12 +6,18 @@ export {
   resendMfaCode,
 } from './services'
 export type { MfaPending } from './services'
+export {
+  electorLogin,
+  electorVerifyMfa,
+  electorResendMfaCode,
+  electorGetCurrentUser,
+} from './services'
 export { LoginForm, MfaVerification } from './components'
 export type { LoginFormProps, MfaVerificationProps } from './components'
 export {
   loginSchema,
   managementLoginSchema,
-  voterLoginSchema,
+  electorLoginSchema,
   mfaCodeSchema,
 } from './schemas'
 export type { LoginFormData, MfaCodeFormData } from './schemas'
