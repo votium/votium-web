@@ -4,16 +4,32 @@ import { forwardRef, useId, type ReactNode } from 'react'
 
 interface CheckboxProps extends Omit<
   React.ComponentPropsWithoutRef<'input'>,
-  'type' | 'children'
+  'type' | 'children' | 'size'
 > {
   label?: ReactNode
   indeterminate?: boolean
   error?: boolean
+  /** Compact variant for dense layouts (e.g. table cells). Default `md`. */
+  size?: 'md' | 'sm'
+}
+
+const sizeLabelClasses: Record<NonNullable<CheckboxProps['size']>, string> = {
+  md: 'min-h-[44px] gap-3 py-1',
+  sm: 'min-h-6 min-w-6 justify-center gap-0 py-0',
 }
 
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   function Checkbox(
-    { id, label, indeterminate = false, error, className, disabled, ...rest },
+    {
+      id,
+      label,
+      indeterminate = false,
+      error,
+      size = 'md',
+      className,
+      disabled,
+      ...rest
+    },
     ref,
   ) {
     const autoId = useId()
@@ -29,7 +45,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       <label
         htmlFor={checkboxId}
         className={cn(
-          'inline-flex min-h-[44px] cursor-pointer items-center gap-3 py-1',
+          'inline-flex cursor-pointer items-center',
+          sizeLabelClasses[size],
           disabled && 'cursor-not-allowed opacity-60',
           className,
         )}
