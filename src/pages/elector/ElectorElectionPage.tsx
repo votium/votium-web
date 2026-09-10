@@ -1,12 +1,12 @@
 import { useParams } from 'react-router-dom'
 import { PagePlaceholder } from '@/shared/components/PagePlaceholder'
 
-export function VoterElectionPage() {
+export function ElectorElectionPage() {
   const { id } = useParams<{ id: string }>()
   return (
     <PagePlaceholder
       title="Election detail"
-      description={`Voter view of election ${id}.`}
+      description={`Elector view of election ${id}.`}
     />
   )
 }

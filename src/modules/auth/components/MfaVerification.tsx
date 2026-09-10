@@ -49,6 +49,10 @@ interface MfaVerificationProps {
   mfa: MfaPending
   onBack: () => void
   onExpired?: (message?: string) => void
+  verifyFn?: typeof verifyMfa
+  resendFn?: typeof resendMfaCode
+  meFn?: typeof getCurrentUser
+  sessionKey?: string
 }
 
 function classifyMfaError(error: ApiError): {
@@ -76,6 +80,10 @@ export function MfaVerification({
   mfa,
   onBack,
   onExpired,
+  verifyFn = verifyMfa,
+  resendFn = resendMfaCode,
+  meFn = getCurrentUser,
+  sessionKey = MFA_SESSION_KEY,
 }: MfaVerificationProps) {
   const navigate = useNavigate()
   const setAuth = useAuthStore((s) => s.setAuth)
@@ -159,15 +167,15 @@ export function MfaVerification({
   )
 
   async function completeVerification(data: MfaCodeFormData): Promise<void> {
-    const token = await verifyMfa({
+    const token = await verifyFn({
       sessionId: mfa.sessionId,
       code: data.code,
     })
-    const user = await getCurrentUser(token)
+    const user = await meFn(token)
     if (!user) {
       throw buildError('business', 'No se pudo cargar tu sesión.')
     }
-    removeSession(MFA_SESSION_KEY)
+    removeSession(sessionKey)
     setAuth(user, token)
     navigate(roleHome(user.role), { replace: true })
   }
@@ -195,16 +203,21 @@ export function MfaVerification({
     resolver: zodResolver(mfaCodeSchema),
   })
 
-  const onSubmit = handleSubmit((data) => {
-    setServerError(null)
-    void run(data)
-  })
+  const onSubmit = handleSubmit(
+    (data) => {
+      setServerError(null)
+      void run(data)
+    },
+    () => {
+      document.getElementById('mfa-code')?.focus({ preventScroll: true })
+    },
+  )
 
   function startCooldown(): void {
     const until = Date.now() + MFA_RESEND_COOLDOWN_MS
     cooldownUntilRef.current = until
     setCooldown(Math.ceil(MFA_RESEND_COOLDOWN_MS / 1000))
-    writeSession(MFA_SESSION_KEY, {
+    writeSession(sessionKey, {
       ...mfa,
       expiresAt: expiresAtRef.current,
       resendCooldownUntil: until,
@@ -229,7 +242,7 @@ export function MfaVerification({
     setResendStatus('sending')
     setResendError(null)
     try {
-      await resendMfaCode(mfa.sessionId)
+      await resendFn(mfa.sessionId)
       setResendStatus('idle')
       notify.success('Se envió un nuevo código a tu correo.')
       expiresAtRef.current = Date.now() + MFA_CODE_TTL_SECONDS * 1000

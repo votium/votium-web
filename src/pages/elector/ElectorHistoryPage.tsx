@@ -1,6 +1,6 @@
 import { PagePlaceholder } from '@/shared/components/PagePlaceholder'
 
-export function VoterHistoryPage() {
+export function ElectorHistoryPage() {
   return (
     <PagePlaceholder
       title="Voting history"

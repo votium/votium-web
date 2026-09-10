@@ -1,7 +1,7 @@
 export {
   loginSchema,
   managementLoginSchema,
-  voterLoginSchema,
+  electorLoginSchema,
 } from './login.schema'
 export type { LoginFormData } from './login.schema'
 export { recoverSchema } from './recover.schema'

@@ -1,10 +1,10 @@
 import { PagePlaceholder } from '@/shared/components/PagePlaceholder'
 
-export function VoterResultsPage() {
+export function ElectorsPage() {
   return (
     <PagePlaceholder
-      title="Results"
-      description="Election results for your elections."
+      title="Electors"
+      description="Manage registered electors."
     />
   )
 }

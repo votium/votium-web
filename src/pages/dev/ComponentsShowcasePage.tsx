@@ -98,10 +98,10 @@ export default function ComponentsShowcasePage() {
           <AppLogo />
           <nav className="flex items-center gap-4 text-sm text-neutral-600">
             <Link
-              to={ROUTES.public.voterLogin}
+              to={ROUTES.public.electorLogin}
               className="hover:text-primary-500"
             >
-              Voter login
+              Elector login
             </Link>
             <Link
               to={ROUTES.public.managementLogin}

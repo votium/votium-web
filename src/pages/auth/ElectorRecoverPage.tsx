@@ -4,7 +4,7 @@ import { usePage } from '@/shared/hooks/usePage'
 import { ROUTES } from '@/shared/config/constants'
 import { RecoverForm } from '@/modules/auth/components'
 
-export function VoterRecoverPage() {
+export function ElectorRecoverPage() {
   usePage('Recuperar contraseña de elector')
 
   return (
@@ -20,7 +20,7 @@ export function VoterRecoverPage() {
         ¿Recordaste tu contraseña?{' '}
         <Link
           className="focus-visible:ring-primary-500 text-primary-500 rounded-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
-          to={ROUTES.public.voterLogin}
+          to={ROUTES.public.electorLogin}
         >
           Volver al inicio de sesión
         </Link>
