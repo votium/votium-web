@@ -27,6 +27,14 @@ export default defineConfig([
           depth: 3,
         },
       ],
+      'jsx-a11y/no-noninteractive-tabindex': [
+        'error',
+        {
+          tags: [],
+          roles: ['tabpanel', 'region'],
+          allowExpressionValues: true,
+        },
+      ],
     },
   },
 ])
