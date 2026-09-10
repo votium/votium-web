@@ -32,12 +32,22 @@ export function LoginForm({
     onError: (err) => applyServerErrors(err, setError, LOGIN_FIELDS),
   })
 
+  const handleSubmitForm = handleSubmit(
+    (data) => run(data),
+    (validationErrors) => {
+      const firstField = LOGIN_FIELDS.find((field) => validationErrors[field])
+      if (firstField) {
+        document.getElementById(firstField)?.focus({ preventScroll: true })
+      }
+    },
+  )
+
   return (
     <form
       className="mt-8 space-y-4"
       autoComplete="on"
       noValidate
-      onSubmit={handleSubmit((data) => run(data))}
+      onSubmit={handleSubmitForm}
     >
       {errors.root?.serverError?.message && (
         <Alert variant="error">{errors.root.serverError.message}</Alert>

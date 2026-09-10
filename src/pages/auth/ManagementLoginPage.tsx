@@ -60,7 +60,7 @@ export function ManagementLoginPage() {
                 variant: 'outline',
                 description: '¿Eres elector?',
                 label: 'Ir al portal electoral',
-                href: ROUTES.public.voterLogin,
+                href: ROUTES.public.electorLogin,
                 icon: <ArrowRight />,
               },
             ]

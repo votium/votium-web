@@ -8,7 +8,7 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'La contraseña es obligatoria'),
 })
 
-export const voterLoginSchema = loginSchema
+export const electorLoginSchema = loginSchema
 
 export const managementLoginSchema = loginSchema
 

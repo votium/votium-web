@@ -1,9 +1,9 @@
 import { PagePlaceholder } from '@/shared/components/PagePlaceholder'
 
-export function VoterLandingPage() {
+export function ElectorLandingPage() {
   return (
     <PagePlaceholder
-      title="Voter landing"
+      title="Elector landing"
       description="Overview of your upcoming elections."
     />
   )

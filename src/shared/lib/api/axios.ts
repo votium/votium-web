@@ -9,6 +9,9 @@ const AUTH_401_ENDPOINTS: readonly string[] = [
   API_ENDPOINTS.auth.login,
   API_ENDPOINTS.auth.mfaVerify,
   API_ENDPOINTS.auth.mfaResend,
+  API_ENDPOINTS.electorAuth.login,
+  API_ENDPOINTS.electorAuth.mfaVerify,
+  API_ENDPOINTS.electorAuth.mfaResend,
 ]
 
 function isAuthEndpoint(url: string | undefined): boolean {

@@ -10,15 +10,15 @@ export function NotFoundPage() {
   usePage('Page not found')
 
   const homeTarget =
-    role === USER_ROLES.VOTER
-      ? ROUTES.protected.voter.index
+    role === USER_ROLES.ELECTOR
+      ? ROUTES.protected.elector.index
       : role === USER_ROLES.ADMINISTRATOR || role === USER_ROLES.AUDITOR
         ? ROUTES.protected.management.dashboard
-        : ROUTES.public.voterLogin
+        : ROUTES.public.electorLogin
 
   const homeLabel =
-    role === USER_ROLES.VOTER
-      ? 'Go to your voter portal'
+    role === USER_ROLES.ELECTOR
+      ? 'Go to your elector portal'
       : role === USER_ROLES.ADMINISTRATOR || role === USER_ROLES.AUDITOR
         ? 'Go to the management portal'
         : 'Go to login'

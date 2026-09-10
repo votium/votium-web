@@ -16,7 +16,7 @@ const managementNav: NavItem[] = [
   { label: 'Dashboard', to: ROUTES.protected.management.dashboard },
   { label: 'Elections', to: ROUTES.protected.management.elections },
   { label: 'Candidates', to: ROUTES.protected.management.candidates },
-  { label: 'Voters', to: ROUTES.protected.management.voters },
+  { label: 'Electors', to: ROUTES.protected.management.electors },
   { label: 'Logs', to: ROUTES.protected.management.logs },
 ]
 

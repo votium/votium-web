@@ -2,15 +2,15 @@ import { USER_ROLES, ROUTES } from '@/shared/config/constants'
 import type { UserRole } from '@/shared/types/auth.types'
 
 export function roleHome(role: UserRole): string {
-  if (role === USER_ROLES.VOTER) {
-    return ROUTES.protected.voter.index
+  if (role === USER_ROLES.ELECTOR) {
+    return ROUTES.protected.elector.index
   }
   return ROUTES.protected.management.dashboard
 }
 
 export function roleLogin(role: UserRole): string {
-  if (role === USER_ROLES.VOTER) {
-    return ROUTES.public.voterLogin
+  if (role === USER_ROLES.ELECTOR) {
+    return ROUTES.public.electorLogin
   }
   return ROUTES.public.managementLogin
 }
