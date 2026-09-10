@@ -1,11 +1,12 @@
-import { useState } from 'react'
-import { Search } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Eye, Search } from 'lucide-react'
 import {
   Alert,
   Badge,
   Button,
   Checkbox,
   ConfirmDialog,
+  DataTable,
   EmptyState,
   FileInput,
   Input,
@@ -36,6 +37,22 @@ const searchableOptions = [
   { value: 'elena', label: 'Elena Rossi' },
   { value: 'franco', label: 'Franco Bianchi' },
 ].map((option) => ({ ...option }))
+
+interface DemoCandidate {
+  id: number
+  name: string
+  email: string
+  status: 'Activo' | 'Pendiente' | 'Cerrado'
+  votes: number
+}
+
+const DEMO_CANDIDATES: DemoCandidate[] = Array.from({ length: 87 }, (_, i) => ({
+  id: i + 1,
+  name: `Candidato ${i + 1}`,
+  email: `candidato${i + 1}@votium.app`,
+  status: i % 3 === 0 ? 'Activo' : i % 3 === 1 ? 'Pendiente' : 'Cerrado',
+  votes: 1200 - i * 7,
+}))
 
 function Section({
   title,
@@ -81,6 +98,56 @@ export default function ComponentsShowcasePage() {
   const [confirmed, setConfirmed] = useState<string | null>(null)
   const [confirmLoading, setConfirmLoading] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
+  const [tablePage, setTablePage] = useState(1)
+  const [tablePageSize, setTablePageSize] = useState(10)
+  const [tableName, setTableName] = useState('')
+  const [tableStatus, setTableStatus] = useState('')
+  const [tableSelected, setTableSelected] = useState<(string | number)[]>([])
+  const [tableRows, setTableRows] = useState<DemoCandidate[]>([])
+  const [tableLoading, setTableLoading] = useState(true)
+  const [tableError, setTableError] = useState<string | null>(null)
+  const [tableTotal, setTableTotal] = useState(0)
+
+  useEffect(() => {
+    const nameQuery = tableName.trim().toLowerCase()
+    const filtered = DEMO_CANDIDATES.filter(
+      (candidate) =>
+        (nameQuery === '' ||
+          candidate.name.toLowerCase().includes(nameQuery) ||
+          candidate.email.toLowerCase().includes(nameQuery)) &&
+        (tableStatus === '' || candidate.status === tableStatus),
+    )
+    const timer = setTimeout(() => {
+      const start = (tablePage - 1) * tablePageSize
+      setTableTotal(filtered.length)
+      setTableRows(filtered.slice(start, start + tablePageSize))
+      setTableLoading(false)
+    }, 500)
+    return () => clearTimeout(timer)
+  }, [tablePage, tablePageSize, tableName, tableStatus])
+
+  const changeTablePage = (page: number) => {
+    setTableLoading(true)
+    setTablePage(page)
+  }
+
+  const changeTablePageSize = (pageSize: number) => {
+    setTableLoading(true)
+    setTablePageSize(pageSize)
+    setTablePage(1)
+  }
+
+  const changeTableName = (value: string) => {
+    setTableLoading(true)
+    setTableName(value)
+    setTablePage(1)
+  }
+
+  const changeTableStatus = (value: string) => {
+    setTableLoading(true)
+    setTableStatus(value)
+    setTablePage(1)
+  }
 
   const runAsyncConfirm = () => {
     setConfirmLoading(true)
@@ -366,7 +433,7 @@ export default function ComponentsShowcasePage() {
                 placeholder="Loading options..."
                 options={[]}
                 value={null}
-                onValueChange={() => {}}
+                onValueChange={() => { }}
               />
             </div>
           </DemoCard>
@@ -559,6 +626,140 @@ export default function ComponentsShowcasePage() {
               />
             </div>
           </DemoCard>
+        </Section>
+
+        <Section title="DataTable">
+          <div className="w-full">
+            <DataTable<DemoCandidate>
+              columns={[
+                {
+                  id: 'name',
+                  header: 'Candidato',
+                  cell: (candidate) => (
+                    <span className="font-medium text-neutral-900">
+                      {candidate.name}
+                    </span>
+                  ),
+                },
+                { id: 'email', header: 'Correo' },
+                {
+                  id: 'status',
+                  header: 'Estado',
+                  cell: (candidate) => (
+                    <Badge
+                      variant={
+                        candidate.status === 'Activo'
+                          ? 'success'
+                          : candidate.status === 'Pendiente'
+                            ? 'warning'
+                            : 'neutral'
+                      }
+                    >
+                      {candidate.status}
+                    </Badge>
+                  ),
+                },
+                { id: 'votes', header: 'Votos', numeric: true },
+                {
+                  id: 'actions',
+                  header: 'Acciones',
+                  align: 'end',
+                  cell: (candidate) => (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      iconOnly
+                      aria-label={`Ver ${candidate.name}`}
+                      icon={<Eye className="h-4 w-4" />}
+                      onClick={() => notify.info(`Viendo ${candidate.name}`)}
+                    />
+                  ),
+                },
+              ]}
+              rows={tableRows}
+              total={tableTotal}
+              page={tablePage}
+              pageSize={tablePageSize}
+              onPageChange={changeTablePage}
+              onPageSizeChange={changeTablePageSize}
+              // pageSizeOptions={[10, 25, 50]}
+              rowKey={(candidate) => candidate.id}
+              isLoading={tableLoading}
+              error={tableError}
+              onRetry={() => setTableError(null)}
+              itemLabel="candidatos"
+              filters={[
+                {
+                  id: 'name',
+                  label: 'Buscar',
+                  type: 'search',
+                  value: tableName,
+                  onChange: changeTableName,
+                  placeholder: 'Buscar por nombre o correo…',
+                },
+                {
+                  id: 'status',
+                  label: 'Estado',
+                  type: 'select',
+                  value: tableStatus,
+                  onChange: changeTableStatus,
+                  placeholder: 'Todos los estados',
+                  options: [
+                    { value: 'Activo', label: 'Activo' },
+                    { value: 'Pendiente', label: 'Pendiente' },
+                    { value: 'Cerrado', label: 'Cerrado' },
+                  ],
+                },
+              ]}
+              toolbarActions={
+                <>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() =>
+                      setTableError(
+                        'El servidor tardó demasiado en responder. Inténtalo de nuevo en un momento.',
+                      )
+                    }
+                  >
+                    Simular error
+                  </Button>
+                  <Button
+                    size="sm"
+                    disabled={tableSelected.length === 0}
+                    onClick={() =>
+                      notify.success(
+                        `${tableSelected.length} candidato(s) seleccionado(s)`,
+                      )
+                    }
+                  >
+                    Exportar seleccionados
+                  </Button>
+                </>
+              }
+              selection={{
+                selectedKeys: tableSelected,
+                onSelectionChange: setTableSelected,
+              }}
+              empty={{
+                title: 'No se encontraron candidatos',
+                description:
+                  'Ningún candidato coincide con los filtros actuales. Limpia los filtros para ver todos los resultados.',
+                action: (
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setTableName('')
+                      setTableStatus('')
+                      setTablePage(1)
+                    }}
+                  >
+                    Limpiar filtros
+                  </Button>
+                ),
+              }}
+            />
+          </div>
         </Section>
       </main>
 

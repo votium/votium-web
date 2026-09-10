@@ -8,6 +8,16 @@ export { Checkbox } from './checkbox'
 export type { CheckboxProps } from './checkbox'
 export { ConfirmDialog } from './confirm-dialog'
 export type { ConfirmDialogProps } from './confirm-dialog'
+export { DataTable } from './data-table'
+export type {
+  DataTableColumn,
+  DataTableEmpty,
+  DataTableFilter,
+  DataTableFilterOption,
+  DataTableLabels,
+  DataTableProps,
+  DataTableSelection,
+} from './data-table'
 export { EmptyState } from './empty-state'
 export type { EmptyStateProps } from './empty-state'
 export { Field } from './field'
