@@ -22,6 +22,7 @@ export const ROUTES = {
       electionCreate: '/management/elections/new',
       electionEdit: '/management/elections/:id/edit',
       candidates: '/management/candidates',
+      candidateShow: '/management/candidates/:id',
       electors: '/management/electors',
       logs: '/management/logs',
       settings: '/management/settings',
@@ -49,6 +50,9 @@ export const API_ENDPOINTS = {
     mfaVerify: '/api/v1/electors/auth/mfa/verify',
     mfaResend: '/api/v1/electors/auth/mfa/resend',
     me: '/api/v1/electors/me',
+  },
+  candidates: {
+    root: '/api/v1/candidates',
   },
 } as const
 

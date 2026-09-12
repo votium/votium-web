@@ -7,6 +7,8 @@ interface InputProps extends React.ComponentPropsWithoutRef<'input'> {
   helper?: ReactNode
   error?: ReactNode
   required?: boolean
+  /** Renders the label in a visually-hidden (sr-only) state to save space. */
+  hideLabel?: boolean
   leadingIcon?: ReactNode
   trailingIcon?: ReactNode
   containerClassName?: string
@@ -21,6 +23,7 @@ export function Input({
   helper,
   error,
   required,
+  hideLabel,
   leadingIcon,
   trailingIcon,
   className,
@@ -41,6 +44,7 @@ export function Input({
       helper={helper}
       error={error}
       required={required}
+      labelClassName={hideLabel ? 'sr-only' : undefined}
       className={containerClassName}
     >
       <div className="relative">

@@ -14,6 +14,8 @@ interface SelectProps extends React.ComponentPropsWithoutRef<'select'> {
   helper?: ReactNode
   error?: ReactNode
   required?: boolean
+  /** Renders the label in a visually-hidden (sr-only) state to save space. */
+  hideLabel?: boolean
   placeholder?: string
   options?: Option[]
   children?: ReactNode
@@ -26,6 +28,7 @@ export function Select({
   helper,
   error,
   required,
+  hideLabel,
   placeholder,
   options,
   children,
@@ -46,6 +49,7 @@ export function Select({
       helper={helper}
       error={error}
       required={required}
+      labelClassName={hideLabel ? 'sr-only' : undefined}
       className={containerClassName}
     >
       <div className="relative">
