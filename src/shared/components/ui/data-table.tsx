@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Filter } from 'lucide-react'
 import { Alert } from './alert'
 import { Button } from './button'
 import { Checkbox } from './checkbox'
 import { EmptyState } from './empty-state'
-import { Input } from './input'
+import { FilterInput } from './filter-input'
 import { Pagination } from './pagination'
 import { Select } from './select'
 import { Skeleton } from './skeleton'
@@ -74,6 +74,8 @@ export interface DataTableProps<TData> {
   onPageChange: (page: number) => void
   onPageSizeChange?: (pageSize: number) => void
   pageSizeOptions?: number[]
+  /** Hides the pagination nav and the page-size selector (single-page lists). */
+  hidePagination?: boolean
   rowKey: (row: TData) => string | number
   isLoading?: boolean
   error?: string | null
@@ -150,6 +152,7 @@ export function DataTable<TData>({
   onPageChange,
   onPageSizeChange,
   pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
+  hidePagination = false,
   rowKey,
   isLoading = false,
   error = null,
@@ -166,6 +169,7 @@ export function DataTable<TData>({
   const uid = useId()
   const scrollRef = useRef<HTMLDivElement>(null)
   const [canScrollRight, setCanScrollRight] = useState(false)
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
 
   const noun = itemLabel ?? 'registros'
   const tableLabel =
@@ -173,7 +177,38 @@ export function DataTable<TData>({
     (itemLabel ? `Tabla de ${itemLabel}` : 'Tabla de datos')
 
   const pageSizeId = `${uid}-page-size`
+  const filtersPanelId = `${uid}-filters`
   const selectedSet = new Set(selection?.selectedKeys ?? [])
+
+  const renderFilter = (filter: DataTableFilter, suffix: string) => {
+    const id = `${filter.id}-${uid}${suffix}`
+    if (filter.type === 'select') {
+      return (
+        <Select
+          key={`${filter.id}${suffix}`}
+          id={id}
+          label={filter.label}
+          hideLabel
+          value={filter.value}
+          onChange={(event) => filter.onChange(event.target.value)}
+          placeholder={filter.placeholder}
+          options={filter.options}
+          containerClassName="w-full sm:min-w-40 sm:max-w-xs sm:flex-1 lg:flex-none lg:w-48"
+        />
+      )
+    }
+    return (
+      <FilterInput
+        key={`${filter.id}${suffix}`}
+        id={id}
+        label={filter.label}
+        value={filter.value}
+        onChange={(event) => filter.onChange(event.target.value)}
+        placeholder={filter.placeholder}
+        containerClassName="w-full sm:min-w-44 sm:max-w-sm sm:flex-1 lg:flex-none lg:w-64"
+      />
+    )
+  }
 
   const selectableKeys = rows
     .filter((row) => !isRowSelectable || isRowSelectable(row))
@@ -239,41 +274,47 @@ export function DataTable<TData>({
       )}
     >
       {showToolbar && (
-        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-neutral-200 p-4">
-          <div className="flex flex-wrap items-end gap-3">
-            {filters?.map((filter) => {
-              const id = `${filter.id}-${uid}`
-              if (filter.type === 'select') {
-                return (
-                  <Select
-                    key={filter.id}
-                    id={id}
-                    label={filter.label}
-                    value={filter.value}
-                    onChange={(event) => filter.onChange(event.target.value)}
-                    placeholder={filter.placeholder}
-                    options={filter.options}
-                    containerClassName="w-full sm:w-48"
+        <div className="border-b border-neutral-200 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              {filters && filters.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setMobileFiltersOpen((open) => !open)}
+                  aria-expanded={mobileFiltersOpen}
+                  aria-controls={filtersPanelId}
+                  className="focus-visible:ring-primary-500 inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-700 transition-colors duration-200 hover:bg-neutral-50 focus-visible:ring-2 focus-visible:outline-none sm:hidden"
+                >
+                  <Filter aria-hidden="true" className="h-4 w-4" />
+                  Filtros
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={cn(
+                      'h-4 w-4 transition-transform duration-200',
+                      mobileFiltersOpen && 'rotate-180',
+                    )}
                   />
-                )
-              }
-              return (
-                <Input
-                  key={filter.id}
-                  id={id}
-                  type="search"
-                  label={filter.label}
-                  value={filter.value}
-                  onChange={(event) => filter.onChange(event.target.value)}
-                  placeholder={filter.placeholder}
-                  containerClassName="w-full sm:w-64"
-                />
-              )
-            })}
+                </button>
+              )}
+              <div className="hidden sm:flex sm:flex-wrap sm:items-end sm:gap-3">
+                {filters?.map((filter) => renderFilter(filter, '-desktop'))}
+              </div>
+            </div>
+            {toolbarActions != null && (
+              <div className="flex flex-wrap items-center gap-2">
+                {toolbarActions}
+              </div>
+            )}
           </div>
-          {toolbarActions != null && (
-            <div className="flex flex-wrap items-center gap-2">
-              {toolbarActions}
+          {filters && filters.length > 0 && (
+            <div
+              id={filtersPanelId}
+              className={cn(
+                'mt-3 flex-col gap-3 sm:hidden',
+                mobileFiltersOpen ? 'flex' : 'hidden',
+              )}
+            >
+              {filters.map((filter) => renderFilter(filter, '-mobile'))}
             </div>
           )}
         </div>
@@ -309,7 +350,7 @@ export function DataTable<TData>({
               tabIndex={0}
               className="focus-visible:ring-primary-500 overflow-x-auto focus-visible:ring-2 focus-visible:outline-none"
             >
-              <table className="w-full text-left text-sm">
+              <table className="hidden w-full text-left text-sm sm:table">
                 <caption className="sr-only">{tableLabel}</caption>
                 <thead className="bg-neutral-50 text-neutral-600">
                   <tr>
@@ -404,6 +445,63 @@ export function DataTable<TData>({
                   )}
                 </tbody>
               </table>
+              <ul className="divide-y divide-neutral-100 sm:hidden">
+                {isLoading
+                  ? Array.from({
+                      length: Math.min(
+                        Math.max(pageSize, 1),
+                        MAX_SKELETON_ROWS,
+                      ),
+                    }).map((_, rowIndex) => (
+                      <li
+                        key={rowIndex}
+                        aria-hidden="true"
+                        className="space-y-3 p-4"
+                      >
+                        <Skeleton variant="text" height={16} width="60%" />
+                        <Skeleton variant="text" height={14} width="80%" />
+                        <Skeleton variant="text" height={14} width="45%" />
+                      </li>
+                    ))
+                  : rows.map((row) => {
+                      const key = rowKey(row)
+                      const isSelected = selectedSet.has(key)
+                      const selectable =
+                        !isRowSelectable || isRowSelectable(row)
+                      return (
+                        <li key={key} className="p-4">
+                          <dl className="divide-y divide-neutral-100">
+                            {columns.map((column) => (
+                              <div
+                                key={column.id}
+                                className="py-2.5 first:pt-0 last:pb-0"
+                              >
+                                <dt className="text-[11px] font-semibold tracking-wide text-neutral-500 uppercase">
+                                  {column.header}
+                                </dt>
+                                <dd className="mt-1 text-sm text-neutral-900">
+                                  {column.cell
+                                    ? column.cell(row)
+                                    : defaultCellValue(row, column.id)}
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+                          {selection && (
+                            <div className="mt-3">
+                              <Checkbox
+                                size="sm"
+                                checked={isSelected}
+                                disabled={isLoading || !selectable}
+                                aria-label={`Seleccionar fila ${key}`}
+                                onChange={() => toggleRow(key)}
+                              />
+                            </div>
+                          )}
+                        </li>
+                      )
+                    })}
+              </ul>
             </div>
             {canScrollRight && (
               <span
@@ -418,7 +516,7 @@ export function DataTable<TData>({
               <p role="status" className="text-sm text-neutral-600">
                 {summary}
               </p>
-              {onPageSizeChange && (
+              {!hidePagination && onPageSizeChange && (
                 <label
                   htmlFor={pageSizeId}
                   className="flex cursor-pointer items-center gap-2 text-sm text-neutral-600"
@@ -450,7 +548,7 @@ export function DataTable<TData>({
                 </label>
               )}
             </div>
-            {total > 0 && (
+            {!hidePagination && total > 0 && (
               <Pagination
                 currentPage={page}
                 totalPages={totalPages}

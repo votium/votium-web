@@ -8,6 +8,7 @@ export interface FieldProps {
   helper?: ReactNode
   error?: ReactNode
   required?: boolean
+  labelClassName?: string
   className?: string
   children: ReactNode
 }
@@ -27,6 +28,7 @@ export function Field({
   helper,
   error,
   required,
+  labelClassName,
   className,
   children,
 }: FieldProps) {
@@ -35,7 +37,7 @@ export function Field({
       {label && (
         <label
           htmlFor={htmlFor}
-          className="text-sm font-medium text-neutral-700"
+          className={cn('text-sm font-medium text-neutral-700', labelClassName)}
         >
           {label}
           {required && (
