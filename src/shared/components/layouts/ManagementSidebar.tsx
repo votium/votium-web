@@ -41,7 +41,7 @@ export function ManagementSidebar() {
   return (
     <nav
       aria-label="Management navigation"
-      className="w-48 shrink-0 space-y-1 text-sm font-medium text-neutral-600"
+      className="flex shrink-0 flex-wrap gap-1 text-sm font-medium text-neutral-600 lg:w-48 lg:flex-col"
     >
       {nav.map((item) => (
         <Link

@@ -1,0 +1,190 @@
+import { Badge, Button, DataTable, Tooltip } from '@/shared/components/ui'
+import type { DataTableColumn, DataTableFilter } from '@/shared/components/ui'
+import { USER_ROLES } from '@/shared/config/constants'
+import { useAuth } from '@/shared/hooks/useAuth'
+import { Eye, Pencil, Plus, Power } from 'lucide-react'
+import { useCandidates } from '../hooks'
+import type { Candidate } from '../types'
+
+const STATUS_OPTIONS = [
+  { value: '', label: 'Todos los estados' },
+  { value: 'ACTIVE', label: 'Activo' },
+  { value: 'INACTIVE', label: 'Inactivo' },
+]
+
+function fullName(candidate: Candidate): string {
+  return `${candidate.firstName} ${candidate.lastName}`.trim()
+}
+
+interface RowActionsProps {
+  candidate: Candidate
+  canManage: boolean
+}
+
+function RowActions({ candidate, canManage }: RowActionsProps) {
+  const name = fullName(candidate)
+  const isActive = candidate.status === 'ACTIVE'
+
+  return (
+    <div className="flex items-center justify-end gap-1">
+      <Tooltip label="Ver detalle (Tarea 34)" side="top">
+        <Button
+          size="sm"
+          variant="ghost"
+          iconOnly
+          disabled
+          aria-label={`Ver detalle de ${name}`}
+          icon={<Eye className="h-4 w-4" />}
+        />
+      </Tooltip>
+      {canManage && (
+        <>
+          <Tooltip label="Editar candidato (Tarea 33)" side="top">
+            <Button
+              size="sm"
+              variant="ghost"
+              iconOnly
+              disabled
+              aria-label={`Editar ${name}`}
+              icon={<Pencil className="h-4 w-4" />}
+            />
+          </Tooltip>
+          <Tooltip
+            label={
+              isActive
+                ? 'Inactivar candidato (pendiente de integración)'
+                : 'Activar candidato (pendiente de integración)'
+            }
+            side="top"
+          >
+            <Button
+              size="sm"
+              variant="ghost"
+              iconOnly
+              disabled
+              aria-label={`${isActive ? 'Inactivar' : 'Activar'} ${name}`}
+              icon={<Power className="h-4 w-4" />}
+            />
+          </Tooltip>
+        </>
+      )}
+    </div>
+  )
+}
+
+export function CandidatesTable() {
+  const { user } = useAuth()
+  const canManage = user?.role === USER_ROLES.ADMINISTRATOR
+  const {
+    candidates,
+    total,
+    isLoading,
+    error,
+    reload,
+    filters,
+    updateStudentCode,
+    updateProgramCode,
+    updateStatus,
+    clearFilters,
+  } = useCandidates()
+
+  const columns: DataTableColumn<Candidate>[] = [
+    {
+      id: 'fullName',
+      header: 'Nombre completo',
+      cell: (candidate) => (
+        <span className="font-medium text-neutral-900">
+          {fullName(candidate)}
+        </span>
+      ),
+    },
+    { id: 'studentCode', header: 'Código' },
+    { id: 'programCode', header: 'Código de programa' },
+    { id: 'identificationNumber', header: 'Número de identificación' },
+    {
+      id: 'status',
+      header: 'Estado',
+      cell: (candidate) => (
+        <Badge variant={candidate.status === 'ACTIVE' ? 'success' : 'neutral'}>
+          {candidate.status === 'ACTIVE' ? 'Activo' : 'Inactivo'}
+        </Badge>
+      ),
+    },
+    {
+      id: 'actions',
+      header: 'Acciones',
+      align: 'end',
+      cell: (candidate) => (
+        <RowActions candidate={candidate} canManage={canManage} />
+      ),
+    },
+  ]
+
+  const filtersDefinition: DataTableFilter[] = [
+    {
+      id: 'studentCode',
+      label: 'Código de estudiante',
+      type: 'search',
+      value: filters.studentCode,
+      onChange: updateStudentCode,
+      placeholder: 'Buscar por código de estudiante…',
+    },
+    {
+      id: 'programCode',
+      label: 'Código de programa',
+      type: 'search',
+      value: filters.programCode,
+      onChange: updateProgramCode,
+      placeholder: 'Buscar por código de programa…',
+    },
+    {
+      id: 'status',
+      label: 'Estado',
+      type: 'select',
+      value: filters.status,
+      onChange: updateStatus,
+      options: STATUS_OPTIONS,
+    },
+  ]
+
+  return (
+    <DataTable<Candidate>
+      columns={columns}
+      rows={candidates}
+      total={total}
+      page={1}
+      pageSize={Math.max(total, 1)}
+      onPageChange={() => {}}
+      hidePagination
+      rowKey={(candidate) => candidate.id}
+      isLoading={isLoading}
+      error={error?.message ?? null}
+      onRetry={reload}
+      itemLabel="candidatos"
+      filters={filtersDefinition}
+      toolbarActions={
+        canManage ? (
+          <Tooltip label="Formulario de creación (Tarea 33)">
+            <Button
+              size="sm"
+              icon={<Plus className="h-4 w-4" />}
+              onClick={() => {}}
+            >
+              Crear candidato
+            </Button>
+          </Tooltip>
+        ) : undefined
+      }
+      empty={{
+        title: 'No se encontraron candidatos',
+        description:
+          'Ningún candidato coincide con los filtros actuales. Limpia los filtros para ver todos los resultados.',
+        action: (
+          <Button size="sm" variant="secondary" onClick={clearFilters}>
+            Limpiar filtros
+          </Button>
+        ),
+      }}
+    />
+  )
+}
