@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import { Badge, Button, DataTable, Tooltip } from '@/shared/components/ui'
 import type { DataTableColumn, DataTableFilter } from '@/shared/components/ui'
 import { USER_ROLES } from '@/shared/config/constants'
 import { useAuth } from '@/shared/hooks/useAuth'
 import { Eye, Pencil, Plus, Power } from 'lucide-react'
 import { useCandidates } from '../hooks'
-import type { Candidate } from '../types'
+import { CandidateFormModal } from './CandidateFormModal'
+import type { Candidate, CandidateFormMode } from '../types'
 
 const STATUS_OPTIONS = [
   { value: '', label: 'Todos los estados' },
@@ -19,9 +21,10 @@ function fullName(candidate: Candidate): string {
 interface RowActionsProps {
   candidate: Candidate
   canManage: boolean
+  onEdit: (candidate: Candidate) => void
 }
 
-function RowActions({ candidate, canManage }: RowActionsProps) {
+function RowActions({ candidate, canManage, onEdit }: RowActionsProps) {
   const name = fullName(candidate)
   const isActive = candidate.status === 'ACTIVE'
 
@@ -39,13 +42,13 @@ function RowActions({ candidate, canManage }: RowActionsProps) {
       </Tooltip>
       {canManage && (
         <>
-          <Tooltip label="Editar candidato (Tarea 33)" side="top">
+          <Tooltip label="Editar candidato" side="top">
             <Button
               size="sm"
               variant="ghost"
               iconOnly
-              disabled
               aria-label={`Editar ${name}`}
+              onClick={() => onEdit(candidate)}
               icon={<Pencil className="h-4 w-4" />}
             />
           </Tooltip>
@@ -87,6 +90,23 @@ export function CandidatesTable() {
     updateStatus,
     clearFilters,
   } = useCandidates()
+  const [modalOpen, setModalOpen] = useState(false)
+  const [modalMode, setModalMode] = useState<CandidateFormMode>('create')
+  const [editingCandidate, setEditingCandidate] = useState<Candidate | null>(
+    null,
+  )
+
+  const openCreateModal = () => {
+    setModalMode('create')
+    setEditingCandidate(null)
+    setModalOpen(true)
+  }
+
+  const openEditModal = (candidate: Candidate) => {
+    setModalMode('edit')
+    setEditingCandidate(candidate)
+    setModalOpen(true)
+  }
 
   const columns: DataTableColumn<Candidate>[] = [
     {
@@ -115,7 +135,11 @@ export function CandidatesTable() {
       header: 'Acciones',
       align: 'end',
       cell: (candidate) => (
-        <RowActions candidate={candidate} canManage={canManage} />
+        <RowActions
+          candidate={candidate}
+          canManage={canManage}
+          onEdit={openEditModal}
+        />
       ),
     },
   ]
@@ -148,43 +172,55 @@ export function CandidatesTable() {
   ]
 
   return (
-    <DataTable<Candidate>
-      columns={columns}
-      rows={candidates}
-      total={total}
-      page={1}
-      pageSize={Math.max(total, 1)}
-      onPageChange={() => {}}
-      hidePagination
-      rowKey={(candidate) => candidate.id}
-      isLoading={isLoading}
-      error={error?.message ?? null}
-      onRetry={reload}
-      itemLabel="candidatos"
-      filters={filtersDefinition}
-      toolbarActions={
-        canManage ? (
-          <Tooltip label="Formulario de creación (Tarea 33)">
-            <Button
-              size="sm"
-              icon={<Plus className="h-4 w-4" />}
-              onClick={() => {}}
-            >
-              Crear candidato
+    <>
+      <DataTable<Candidate>
+        columns={columns}
+        rows={candidates}
+        total={total}
+        page={1}
+        pageSize={Math.max(total, 1)}
+        onPageChange={() => {}}
+        hidePagination
+        rowKey={(candidate) => candidate.id}
+        isLoading={isLoading}
+        error={error?.message ?? null}
+        onRetry={reload}
+        itemLabel="candidatos"
+        filters={filtersDefinition}
+        toolbarActions={
+          canManage ? (
+            <Tooltip label="Nuevo candidato">
+              <Button
+                size="sm"
+                icon={<Plus className="h-4 w-4" />}
+                onClick={openCreateModal}
+              >
+                Crear candidato
+              </Button>
+            </Tooltip>
+          ) : undefined
+        }
+        empty={{
+          title: 'No se encontraron candidatos',
+          description:
+            'Ningún candidato coincide con los filtros actuales. Limpia los filtros para ver todos los resultados.',
+          action: (
+            <Button size="sm" variant="secondary" onClick={clearFilters}>
+              Limpiar filtros
             </Button>
-          </Tooltip>
-        ) : undefined
-      }
-      empty={{
-        title: 'No se encontraron candidatos',
-        description:
-          'Ningún candidato coincide con los filtros actuales. Limpia los filtros para ver todos los resultados.',
-        action: (
-          <Button size="sm" variant="secondary" onClick={clearFilters}>
-            Limpiar filtros
-          </Button>
-        ),
-      }}
-    />
+          ),
+        }}
+      />
+      {modalOpen && (
+        <CandidateFormModal
+          key={editingCandidate?.id ?? 'create'}
+          open={modalOpen}
+          onOpenChange={setModalOpen}
+          mode={modalMode}
+          candidate={editingCandidate ?? undefined}
+          onSuccess={reload}
+        />
+      )}
+    </>
   )
 }

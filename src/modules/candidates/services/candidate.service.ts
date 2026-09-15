@@ -6,7 +6,11 @@ import type {
   CandidateFilters,
   CandidateQueryParams,
 } from '../types'
-import type { CandidateDTO } from '../types'
+import type {
+  CandidateDTO,
+  CreateCandidatePayload,
+  UpdateCandidatePayload,
+} from '../types'
 
 function toQueryParams(filters: CandidateFilters): CandidateQueryParams {
   const studentCode = filters.studentCode.trim()
@@ -36,4 +40,17 @@ export async function getCandidates(
     { params: toQueryParams(filters) },
   )
   return candidateMapper.toDomainList(toDtoList(data))
+}
+
+export async function createCandidate(
+  payload: CreateCandidatePayload,
+): Promise<void> {
+  await apiClient.post(API_ENDPOINTS.candidates.root, payload)
+}
+
+export async function updateCandidate(
+  id: string,
+  payload: UpdateCandidatePayload,
+): Promise<void> {
+  await apiClient.patch(`${API_ENDPOINTS.candidates.root}/${id}`, payload)
 }

@@ -1,5 +1,7 @@
 export type CandidateStatus = 'ACTIVE' | 'INACTIVE'
 
+export type CandidateFormMode = 'create' | 'edit'
+
 export interface Candidate {
   id: string
   firstName: string

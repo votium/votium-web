@@ -72,6 +72,7 @@ function genericMessageForStatus(status: number): string {
   if (status === 401) return 'Your session has expired. Please sign in again.'
   if (status === 403) return ERROR_MESSAGES.forbidden
   if (status === 404) return ERROR_MESSAGES.notFound
+  if (status === 409) return ERROR_MESSAGES.conflict
   if (status === 429) return ERROR_MESSAGES.tooManyRequests
   if (status === 422)
     return 'Please review the highlighted fields and try again.'
