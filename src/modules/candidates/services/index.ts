@@ -1,1 +1,5 @@
-export { getCandidates } from './candidate.service'
+export {
+  createCandidate,
+  getCandidates,
+  updateCandidate,
+} from './candidate.service'

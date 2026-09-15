@@ -18,10 +18,10 @@ interface ModalProps {
 }
 
 const sizeClasses: Record<ModalSize, string> = {
-  sm: 'sm:max-w-sm',
-  md: 'sm:max-w-md',
-  lg: 'sm:max-w-lg',
-  xl: 'sm:max-w-2xl',
+  sm: 'sm:max-w-[24rem]',
+  md: 'sm:max-w-[28rem]',
+  lg: 'sm:max-w-[32rem]',
+  xl: 'sm:max-w-[42rem]',
   auto: 'w-auto sm:max-w-none',
 }
 
@@ -100,7 +100,7 @@ export function Modal({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       className={cn(
-        'm-auto w-[calc(100%-2rem)] max-w-full rounded-lg border border-neutral-200 bg-white p-0 shadow-lg backdrop:bg-neutral-950/50 backdrop:backdrop-blur-sm',
+        'm-auto w-[calc(100%_-_2rem)] max-w-full rounded-lg border border-neutral-200 bg-white p-0 shadow-lg backdrop:bg-neutral-950/50 backdrop:backdrop-blur-sm',
         'hidden open:flex open:max-h-full open:flex-col',
         sizeClasses[size],
       )}

@@ -10,3 +10,18 @@ export interface CandidateDTO {
   status: CandidateStatus
   createdAt: string
 }
+
+export interface CreateCandidatePayload {
+  firstName: string
+  lastName: string
+  studentCode: string
+  programCode: string
+  identificationNumber: string
+}
+
+export interface UpdateCandidatePayload {
+  firstName: string
+  lastName: string
+  programCode: string
+  identificationNumber: string
+}
