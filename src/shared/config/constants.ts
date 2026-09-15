@@ -77,6 +77,8 @@ export const ERROR_MESSAGES = {
   timeout: 'The request timed out. Please try again.',
   forbidden: 'You do not have permission to perform this action.',
   notFound: 'The requested resource was not found.',
+  conflict:
+    'Ya existe un registro con ese código de estudiante o número de identificación.',
   tooManyRequests: 'Too many requests. Please try again shortly.',
   server: 'Something went wrong. Please try again.',
   unexpected: 'An unexpected error occurred. Please try again.',
