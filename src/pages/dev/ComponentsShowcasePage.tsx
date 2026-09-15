@@ -433,7 +433,7 @@ export default function ComponentsShowcasePage() {
                 placeholder="Loading options..."
                 options={[]}
                 value={null}
-                onValueChange={() => { }}
+                onValueChange={() => {}}
               />
             </div>
           </DemoCard>
