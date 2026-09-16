@@ -6,6 +6,7 @@ import { useAuth } from '@/shared/hooks/useAuth'
 import { Eye, Pencil, Plus, Power } from 'lucide-react'
 import { useCandidates } from '../hooks'
 import { CandidateFormModal } from './CandidateFormModal'
+import { CandidateStatusConfirmDialog } from './CandidateStatusConfirmDialog'
 import type { Candidate, CandidateFormMode } from '../types'
 
 const STATUS_OPTIONS = [
@@ -22,9 +23,15 @@ interface RowActionsProps {
   candidate: Candidate
   canManage: boolean
   onEdit: (candidate: Candidate) => void
+  onToggleStatus: (candidate: Candidate) => void
 }
 
-function RowActions({ candidate, canManage, onEdit }: RowActionsProps) {
+function RowActions({
+  candidate,
+  canManage,
+  onEdit,
+  onToggleStatus,
+}: RowActionsProps) {
   const name = fullName(candidate)
   const isActive = candidate.status === 'ACTIVE'
 
@@ -53,19 +60,15 @@ function RowActions({ candidate, canManage, onEdit }: RowActionsProps) {
             />
           </Tooltip>
           <Tooltip
-            label={
-              isActive
-                ? 'Inactivar candidato (pendiente de integración)'
-                : 'Activar candidato (pendiente de integración)'
-            }
+            label={isActive ? 'Desactivar candidato' : 'Activar candidato'}
             side="top"
           >
             <Button
               size="sm"
               variant="ghost"
               iconOnly
-              disabled
-              aria-label={`${isActive ? 'Inactivar' : 'Activar'} ${name}`}
+              aria-label={`${isActive ? 'Desactivar' : 'Activar'} ${name}`}
+              onClick={() => onToggleStatus(candidate)}
               icon={<Power className="h-4 w-4" />}
             />
           </Tooltip>
@@ -95,6 +98,7 @@ export function CandidatesTable() {
   const [editingCandidate, setEditingCandidate] = useState<Candidate | null>(
     null,
   )
+  const [statusTarget, setStatusTarget] = useState<Candidate | null>(null)
 
   const openCreateModal = () => {
     setModalMode('create')
@@ -139,6 +143,7 @@ export function CandidatesTable() {
           candidate={candidate}
           canManage={canManage}
           onEdit={openEditModal}
+          onToggleStatus={setStatusTarget}
         />
       ),
     },
@@ -218,6 +223,17 @@ export function CandidatesTable() {
           onOpenChange={setModalOpen}
           mode={modalMode}
           candidate={editingCandidate ?? undefined}
+          onSuccess={reload}
+        />
+      )}
+      {statusTarget && (
+        <CandidateStatusConfirmDialog
+          key={statusTarget.id}
+          candidate={statusTarget}
+          open
+          onOpenChange={(open) => {
+            if (!open) setStatusTarget(null)
+          }}
           onSuccess={reload}
         />
       )}

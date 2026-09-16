@@ -79,6 +79,9 @@ export const ERROR_MESSAGES = {
   notFound: 'The requested resource was not found.',
   conflict:
     'Ya existe un registro con ese código de estudiante o número de identificación.',
+  candidateAlreadyActive: 'El candidato ya se encuentra activo.',
+  candidateInActiveElection:
+    'No se puede desactivar el candidato porque está asociado a una elección activa.',
   tooManyRequests: 'Too many requests. Please try again shortly.',
   server: 'Something went wrong. Please try again.',
   unexpected: 'An unexpected error occurred. Please try again.',
