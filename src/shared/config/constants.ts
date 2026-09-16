@@ -54,6 +54,9 @@ export const API_ENDPOINTS = {
   candidates: {
     root: '/api/v1/candidates',
   },
+  electors: {
+    root: '/api/v1/electors',
+  },
 } as const
 
 export const MFA_CODE_LENGTH = 6 as const
