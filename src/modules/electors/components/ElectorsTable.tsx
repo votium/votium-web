@@ -1,0 +1,210 @@
+import { Badge, Button, DataTable, Tooltip } from '@/shared/components/ui'
+import type { DataTableColumn, DataTableFilter } from '@/shared/components/ui'
+import { USER_ROLES } from '@/shared/config/constants'
+import { useAuth } from '@/shared/hooks/useAuth'
+import { formatDate } from '@/shared/utils/formatters'
+import { Eye, Pencil, Power, Upload } from 'lucide-react'
+import { PAGE_SIZE_OPTIONS, useElectors } from '../hooks'
+import type { Elector } from '../types'
+
+const STATUS_OPTIONS = [
+  { value: '', label: 'Todos los estados' },
+  { value: 'ACTIVE', label: 'Activo' },
+  { value: 'INACTIVE', label: 'Inactivo' },
+]
+
+function fullName(elector: Elector): string {
+  return `${elector.firstName} ${elector.lastName}`.trim()
+}
+
+function RowActions({ elector }: { elector: Elector }) {
+  const { user } = useAuth()
+  const canManage = user?.role === USER_ROLES.ADMINISTRATOR
+  const name = fullName(elector)
+  const isActive = elector.status === 'ACTIVE'
+
+  return (
+    <div className="flex items-center justify-end gap-1">
+      <Tooltip label="Ver detalle (tarea futura)" side="top">
+        <Button
+          size="sm"
+          variant="ghost"
+          iconOnly
+          disabled
+          aria-label={`Ver detalle de ${name}`}
+          icon={<Eye className="h-4 w-4" />}
+        />
+      </Tooltip>
+      {canManage && (
+        <>
+          <Tooltip label="Editar votante (tarea futura)" side="top">
+            <Button
+              size="sm"
+              variant="ghost"
+              iconOnly
+              disabled
+              aria-label={`Editar ${name}`}
+              icon={<Pencil className="h-4 w-4" />}
+            />
+          </Tooltip>
+          <Tooltip
+            label={
+              isActive
+                ? 'Desactivar votante (tarea futura)'
+                : 'Reactivar votante (tarea futura)'
+            }
+            side="top"
+          >
+            <Button
+              size="sm"
+              variant="ghost"
+              iconOnly
+              disabled
+              aria-label={`${isActive ? 'Desactivar' : 'Reactivar'} ${name}`}
+              icon={<Power className="h-4 w-4" />}
+            />
+          </Tooltip>
+        </>
+      )}
+    </div>
+  )
+}
+
+export function ElectorsTable() {
+  const { user } = useAuth()
+  const canManage = user?.role === USER_ROLES.ADMINISTRATOR
+  const {
+    electors,
+    total,
+    page,
+    limit,
+    isLoading,
+    error,
+    reload,
+    filters,
+    updateName,
+    updateStudentCode,
+    updateProgramCode,
+    updateStatus,
+    setPage,
+    setPageSize,
+    clearFilters,
+    hasActiveFilters,
+  } = useElectors()
+
+  const columns: DataTableColumn<Elector>[] = [
+    {
+      id: 'fullName',
+      header: 'Nombre completo',
+      cell: (elector) => (
+        <span className="font-medium text-neutral-900">
+          {fullName(elector)}
+        </span>
+      ),
+    },
+    { id: 'studentCode', header: 'Código de estudiante' },
+    { id: 'programCode', header: 'Código de programa' },
+    { id: 'email', header: 'Correo' },
+    {
+      id: 'status',
+      header: 'Estado',
+      cell: (elector) => (
+        <Badge variant={elector.status === 'ACTIVE' ? 'success' : 'neutral'}>
+          {elector.status === 'ACTIVE' ? 'Activo' : 'Inactivo'}
+        </Badge>
+      ),
+    },
+    {
+      id: 'createdAt',
+      header: 'Fecha de creación',
+      cell: (elector) => formatDate(elector.createdAt),
+    },
+    {
+      id: 'actions',
+      header: 'Acciones',
+      align: 'end',
+      cell: (elector) => <RowActions elector={elector} />,
+    },
+  ]
+
+  const filtersDefinition: DataTableFilter[] = [
+    {
+      id: 'name',
+      label: 'Nombre',
+      type: 'search',
+      value: filters.name,
+      onChange: updateName,
+      placeholder: 'Buscar por nombre…',
+    },
+    {
+      id: 'studentCode',
+      label: 'Código de estudiante',
+      type: 'search',
+      value: filters.studentCode,
+      onChange: updateStudentCode,
+      placeholder: 'Buscar por código de estudiante…',
+    },
+    {
+      id: 'programCode',
+      label: 'Código de programa',
+      type: 'search',
+      value: filters.programCode,
+      onChange: updateProgramCode,
+      placeholder: 'Buscar por código de programa…',
+    },
+    {
+      id: 'status',
+      label: 'Estado',
+      type: 'select',
+      value: filters.status,
+      onChange: updateStatus,
+      options: STATUS_OPTIONS,
+    },
+  ]
+
+  return (
+    <DataTable<Elector>
+      columns={columns}
+      rows={electors}
+      total={total}
+      page={page}
+      pageSize={limit}
+      onPageChange={setPage}
+      onPageSizeChange={setPageSize}
+      pageSizeOptions={PAGE_SIZE_OPTIONS}
+      rowKey={(elector) => elector.id}
+      isLoading={isLoading}
+      error={error?.message ?? null}
+      onRetry={reload}
+      itemLabel="votantes"
+      filters={filtersDefinition}
+      toolbarActions={
+        canManage ? (
+          <Tooltip label="Disponible próximamente (Tarea 37)">
+            <Button size="sm" disabled icon={<Upload className="h-4 w-4" />}>
+              Cargar votantes
+            </Button>
+          </Tooltip>
+        ) : undefined
+      }
+      empty={
+        hasActiveFilters
+          ? {
+              title: 'No se encontraron votantes',
+              description:
+                'Ningún votante coincide con los filtros actuales. Limpia los filtros para ver todos los resultados.',
+              action: (
+                <Button size="sm" variant="secondary" onClick={clearFilters}>
+                  Limpiar filtros
+                </Button>
+              ),
+            }
+          : {
+              title: 'No hay votantes registrados',
+              description:
+                'Los votantes se incorporan mediante la carga masiva, disponible próximamente en el módulo de administración.',
+            }
+      }
+    />
+  )
+}

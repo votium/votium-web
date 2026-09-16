@@ -1,0 +1,1 @@
+export { ElectorsTable } from './ElectorsTable'
