@@ -1,7 +1,20 @@
-export { CandidateFormModal, CandidatesTable } from './components'
-export type { CandidateFormModalProps } from './components'
+export {
+  CandidateFormModal,
+  CandidateStatusConfirmDialog,
+  CandidatesTable,
+} from './components'
+export type {
+  CandidateFormModalProps,
+  CandidateStatusConfirmDialogProps,
+} from './components'
 export { useCandidates } from './hooks'
-export { createCandidate, getCandidates, updateCandidate } from './services'
+export {
+  createCandidate,
+  deactivateCandidate,
+  getCandidates,
+  reactivateCandidate,
+  updateCandidate,
+} from './services'
 export {
   candidateFormSchema,
   createCandidateSchema,

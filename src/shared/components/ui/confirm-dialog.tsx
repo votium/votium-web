@@ -13,6 +13,7 @@ interface ConfirmDialogProps {
   cancelLabel?: string
   destructive?: boolean
   isLoading?: boolean
+  loadingText?: string
   onConfirm: () => void | Promise<void>
   onCancel?: () => void
   size?: 'sm' | 'md' | 'lg'
@@ -27,6 +28,7 @@ export function ConfirmDialog({
   cancelLabel = 'Cancel',
   destructive = false,
   isLoading = false,
+  loadingText = 'Working...',
   onConfirm,
   onCancel,
   size = 'md',
@@ -61,7 +63,7 @@ export function ConfirmDialog({
             variant={destructive ? 'destructive' : 'primary'}
             onClick={() => void onConfirm()}
             isLoading={isLoading}
-            loadingText="Working..."
+            loadingText={loadingText}
           >
             {confirmLabel}
           </Button>

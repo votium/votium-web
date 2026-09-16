@@ -54,3 +54,11 @@ export async function updateCandidate(
 ): Promise<void> {
   await apiClient.patch(`${API_ENDPOINTS.candidates.root}/${id}`, payload)
 }
+
+export async function deactivateCandidate(id: string): Promise<void> {
+  await apiClient.delete(`${API_ENDPOINTS.candidates.root}/${id}`)
+}
+
+export async function reactivateCandidate(id: string): Promise<void> {
+  await apiClient.patch(`${API_ENDPOINTS.candidates.root}/${id}/reactivate`)
+}

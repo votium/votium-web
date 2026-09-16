@@ -1,3 +1,5 @@
 export { CandidateFormModal } from './CandidateFormModal'
 export type { CandidateFormModalProps } from './CandidateFormModal'
+export { CandidateStatusConfirmDialog } from './CandidateStatusConfirmDialog'
+export type { CandidateStatusConfirmDialogProps } from './CandidateStatusConfirmDialog'
 export { CandidatesTable } from './CandidatesTable'
