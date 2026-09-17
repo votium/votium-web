@@ -17,3 +17,18 @@ export interface ElectorFilters {
   programCode: string
   status: ElectorStatus | ''
 }
+
+export interface ElectorImportRowError {
+  row: number
+  field?: string
+  message: string
+}
+
+export interface ElectorImportSummary {
+  message: string
+  processed: number
+  created: number
+  failed: number
+  errors?: ElectorImportRowError[]
+  failedRowsUrl?: string
+}

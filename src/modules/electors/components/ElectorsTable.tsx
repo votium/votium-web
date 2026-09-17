@@ -1,9 +1,10 @@
 import { Badge, Button, DataTable, Tooltip } from '@/shared/components/ui'
 import type { DataTableColumn, DataTableFilter } from '@/shared/components/ui'
-import { USER_ROLES } from '@/shared/config/constants'
+import { ROUTES, USER_ROLES } from '@/shared/config/constants'
 import { useAuth } from '@/shared/hooks/useAuth'
 import { formatDate } from '@/shared/utils/formatters'
 import { Eye, Pencil, Power, Upload } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { PAGE_SIZE_OPTIONS, useElectors } from '../hooks'
 import type { Elector } from '../types'
 
@@ -72,6 +73,7 @@ function RowActions({ elector }: { elector: Elector }) {
 
 export function ElectorsTable() {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const canManage = user?.role === USER_ROLES.ADMINISTRATOR
   const {
     electors,
@@ -180,8 +182,17 @@ export function ElectorsTable() {
       filters={filtersDefinition}
       toolbarActions={
         canManage ? (
-          <Tooltip label="Disponible próximamente (Tarea 37)">
-            <Button size="sm" disabled icon={<Upload className="h-4 w-4" />}>
+          <Tooltip
+            label="Importar votantes masivamente desde un archivo CSV"
+            side="top"
+          >
+            <Button
+              size="sm"
+              icon={<Upload className="h-4 w-4" />}
+              onClick={() =>
+                navigate(ROUTES.protected.management.electorsImport)
+              }
+            >
               Cargar votantes
             </Button>
           </Tooltip>

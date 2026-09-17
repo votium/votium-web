@@ -31,3 +31,18 @@ export interface ElectorQueryParams {
   page: number
   limit: number
 }
+
+export interface ElectorImportRowErrorDTO {
+  row: number
+  field?: string
+  message: string
+}
+
+export interface ElectorImportResponse {
+  message: string
+  processed: number
+  created: number
+  failed: number
+  errors?: ElectorImportRowErrorDTO[]
+  failedRowsUrl?: string
+}
