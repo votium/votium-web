@@ -1,4 +1,6 @@
 export { ElectorLayout } from './ElectorLayout'
 export { ManagementLayout } from './ManagementLayout'
 export { ManagementSidebar } from './ManagementSidebar'
+export { ManagementDrawer } from './ManagementDrawer'
+export { SidebarNav } from './SidebarNav'
 export { UserMenu } from './UserMenu'
