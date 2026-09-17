@@ -21,6 +21,7 @@ export {
   updateCandidateSchema,
 } from './schemas'
 export type {
+  CandidateCompanionFormData,
   CandidateFormData,
   CreateCandidateFormData,
   UpdateCandidateFormData,

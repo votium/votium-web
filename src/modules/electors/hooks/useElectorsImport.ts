@@ -4,11 +4,7 @@ import { importElectors } from '../services'
 import type { ElectorImportSummary } from '../types'
 
 export type ElectorsImportPhase =
-  | 'idle'
-  | 'uploading'
-  | 'processing'
-  | 'success'
-  | 'error'
+  'idle' | 'uploading' | 'processing' | 'success' | 'error'
 
 interface ElectorsImportState {
   phase: ElectorsImportPhase
