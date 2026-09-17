@@ -41,8 +41,7 @@ export function ElectorImportForm() {
     setTypeError(null)
   }
 
-  const loadingText =
-    phase === 'uploading' ? 'Subiendo…' : 'Procesando…'
+  const loadingText = phase === 'uploading' ? 'Subiendo…' : 'Procesando…'
 
   if (phase === 'success' && result) {
     return (

@@ -7,6 +7,11 @@ export interface CandidateDTO {
   studentCode: string
   programCode: string
   identificationNumber: string
+  companionFirstName: string
+  companionLastName: string
+  companionStudentCode: string
+  companionProgramCode: string
+  companionIdentification: string
   status: CandidateStatus
   createdAt: string
 }
@@ -17,6 +22,11 @@ export interface CreateCandidatePayload {
   studentCode: string
   programCode: string
   identificationNumber: string
+  companionFirstName: string
+  companionLastName: string
+  companionStudentCode: string
+  companionProgramCode: string
+  companionIdentification: string
 }
 
 export interface UpdateCandidatePayload {
@@ -24,4 +34,9 @@ export interface UpdateCandidatePayload {
   lastName: string
   programCode: string
   identificationNumber: string
+  companionFirstName: string
+  companionLastName: string
+  companionStudentCode: string
+  companionProgramCode: string
+  companionIdentification: string
 }

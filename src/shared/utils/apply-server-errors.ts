@@ -5,13 +5,15 @@ import type { ApiError } from '@/shared/types/api.types'
 export function applyServerErrors<T extends FieldValues>(
   err: ApiError,
   setError: UseFormSetError<T>,
-  formFields: readonly (keyof T)[],
+  formFields: readonly Path<T>[],
+  fieldMap?: Partial<Record<string, Path<T>>>,
 ): void {
   const { fields, root } = mapApiValidationErrors(err)
   let fallbackRoot = root
   for (const [name, message] of Object.entries(fields)) {
-    if ((formFields as readonly string[]).includes(name)) {
-      setError(name as Path<T>, { type: 'server', message })
+    const target = fieldMap?.[name] ?? (name as Path<T>)
+    if ((formFields as readonly string[]).includes(target as string)) {
+      setError(target, { type: 'server', message })
     } else {
       fallbackRoot = fallbackRoot ?? message
     }
