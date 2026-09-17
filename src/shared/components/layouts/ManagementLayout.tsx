@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { Menu, X } from 'lucide-react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import { AuthGuard } from '@/shared/components/auth'
 import { PageHeader } from '@/shared/components/PageHeader'
@@ -7,12 +9,13 @@ import { useAuth } from '@/shared/hooks/useAuth'
 import { useAuthStore } from '@/shared/stores/useAuthStore'
 import { logout } from '@/modules/auth'
 import { roleLogin } from '@/shared/utils/routes'
-import { ManagementSidebar, UserMenu } from './index'
+import { ManagementDrawer, ManagementSidebar, UserMenu } from './index'
 
 export function ManagementLayout() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const clearAuth = useAuthStore((s) => s.clearAuth)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
 
   async function handleLogout() {
     const role = user?.role
@@ -28,24 +31,41 @@ export function ManagementLayout() {
     >
       <div className="min-h-screen bg-neutral-50 text-neutral-900">
         <SkipLink />
-        <PageHeader>
-          <div className="flex items-center gap-4">
-            <UserMenu />
+        <PageHeader
+          leading={
             <button
               type="button"
-              onClick={handleLogout}
-              className="focus-visible:ring-primary-500 rounded-sm text-sm font-medium text-neutral-600 hover:text-red-600 focus-visible:ring-2 focus-visible:outline-none"
+              onClick={() => setSidebarOpen((v) => !v)}
+              aria-expanded={sidebarOpen}
+              aria-controls="management-drawer"
+              aria-label={
+                sidebarOpen
+                  ? 'Cerrar menú de navegación'
+                  : 'Abrir menú de navegación'
+              }
+              className="focus-visible:ring-primary-500 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:outline-none lg:hidden"
             >
-              Logout
+              {sidebarOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              )}
             </button>
-          </div>
+          }
+        >
+          <UserMenu onLogout={handleLogout} />
         </PageHeader>
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-8 lg:flex-row lg:gap-8">
-          <ManagementSidebar />
-          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">
+        <div className="mx-auto flex w-full max-w-7xl flex-col lg:flex-row lg:items-start">
+          <ManagementSidebar onLogout={handleLogout} />
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="min-w-0 flex-1 px-6 py-8"
+          >
             <Outlet />
           </main>
         </div>
+        <ManagementDrawer open={sidebarOpen} onOpenChange={setSidebarOpen} />
       </div>
     </AuthGuard>
   )

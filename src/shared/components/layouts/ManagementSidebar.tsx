@@ -1,77 +1,44 @@
-import { Link, useLocation } from 'react-router-dom'
-import {
-  ADMIN_ONLY_MANAGEMENT_PAGES,
-  ROUTES,
-  USER_ROLES,
-} from '@/shared/config/constants'
+import { LogOut } from 'lucide-react'
 import { useAuth } from '@/shared/hooks/useAuth'
-import { isRouteActive } from '@/shared/utils/routes'
+import { roleLabel } from '@/shared/utils/roles'
+import { getManagementNav } from './management-nav'
+import { SidebarNav } from './SidebarNav'
 
-interface NavItem {
-  label: string
-  to: string
+interface ManagementSidebarProps {
+  onLogout: () => void
 }
 
-const managementNav: NavItem[] = [
-  { label: 'Dashboard', to: ROUTES.protected.management.dashboard },
-  { label: 'Elections', to: ROUTES.protected.management.elections },
-  { label: 'Candidates', to: ROUTES.protected.management.candidates },
-  { label: 'Electors', to: ROUTES.protected.management.electors },
-  { label: 'Logs', to: ROUTES.protected.management.logs },
-]
-
-const adminOnlyNav: NavItem[] = [
-  { label: 'Settings', to: ROUTES.protected.management.settings },
-]
-
-const navLinkClasses =
-  'block rounded-md px-3 py-2 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none hover:bg-neutral-100 hover:text-primary-500'
-
-export function ManagementSidebar() {
+export function ManagementSidebar({ onLogout }: ManagementSidebarProps) {
   const { user } = useAuth()
-  const role = user?.role
-  const location = useLocation()
-  const isAdmin = role === USER_ROLES.ADMINISTRATOR
-
-  const nav = managementNav.filter((item) => {
-    if (role !== USER_ROLES.ADMINISTRATOR) return true
-    return !ADMIN_ONLY_MANAGEMENT_PAGES.includes(item.to)
-  })
 
   return (
-    <nav
-      aria-label="Management navigation"
-      className="flex shrink-0 flex-wrap gap-1 text-sm font-medium text-neutral-600 lg:w-48 lg:flex-col"
-    >
-      {nav.map((item) => (
-        <Link
-          key={item.to}
-          to={item.to}
-          aria-current={
-            isRouteActive(location.pathname, item.to, {
-              exact: item.to === ROUTES.protected.management.dashboard,
-            })
-              ? 'page'
-              : undefined
-          }
-          className={navLinkClasses}
+    <div className="hidden w-60 shrink-0 flex-col bg-white lg:sticky lg:top-16 lg:flex lg:h-[calc(100vh-4rem)] lg:overflow-hidden lg:border-r lg:border-neutral-200">
+      <div className="p-3">
+        <SidebarNav nav={getManagementNav(user?.role)} />
+      </div>
+      <div className="mt-auto shrink-0 border-t border-neutral-200 p-3">
+        <div className="px-2 pb-2">
+          <p className="truncate text-sm font-semibold text-neutral-900">
+            {user?.name ?? 'Usuario'}
+          </p>
+          <p className="text-primary-600 mt-0.5 truncate text-xs font-medium">
+            {user ? roleLabel(user.role) : ''}
+          </p>
+          {user?.email && (
+            <p className="mt-1 truncate text-xs text-neutral-600">
+              {user.email}
+            </p>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={onLogout}
+          className="hover:bg-error-50 hover:text-error-700 focus-visible:ring-primary-500 flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:outline-none"
         >
-          {item.label}
-        </Link>
-      ))}
-      {isAdmin &&
-        adminOnlyNav.map((item) => (
-          <Link
-            key={item.to}
-            to={item.to}
-            aria-current={
-              isRouteActive(location.pathname, item.to) ? 'page' : undefined
-            }
-            className={navLinkClasses}
-          >
-            {item.label}
-          </Link>
-        ))}
-    </nav>
+          <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
   )
 }
