@@ -88,12 +88,8 @@ export function MfaVerification({
   const navigate = useNavigate()
   const setAuth = useAuthStore((s) => s.setAuth)
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const cooldownTimerRef = useRef<ReturnType<typeof window.setInterval> | null>(
-    null,
-  )
-  const expiryTimerRef = useRef<ReturnType<typeof window.setInterval> | null>(
-    null,
-  )
+  const cooldownTimerRef = useRef<number | null>(null)
+  const expiryTimerRef = useRef<number | null>(null)
   const expiresAtRef = useRef<number>(
     mfa.expiresAt && mfa.expiresAt > 0 ? mfa.expiresAt : 0,
   )
