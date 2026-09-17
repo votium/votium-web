@@ -42,18 +42,65 @@ const candidateBaseFields = {
     ),
 }
 
+const companionFields = {
+  firstName: z
+    .string()
+    .trim()
+    .min(1, 'El nombre del acompañante es obligatorio')
+    .max(
+      NAME_MAX_LENGTH,
+      `El nombre del acompañante no puede superar los ${NAME_MAX_LENGTH} caracteres`,
+    ),
+  lastName: z
+    .string()
+    .trim()
+    .min(1, 'El apellido del acompañante es obligatorio')
+    .max(
+      NAME_MAX_LENGTH,
+      `El apellido del acompañante no puede superar los ${NAME_MAX_LENGTH} caracteres`,
+    ),
+  studentCode: codeField(
+    /^\d{9}$/,
+    'El código de estudiante del acompañante debe tener exactamente 9 dígitos (solo números)',
+  ),
+  programCode: codeField(
+    /^\d{4}$/,
+    'El código de programa del acompañante debe tener exactamente 4 dígitos (solo números)',
+  ),
+  identification: z
+    .string()
+    .regex(
+      /^\d+$/,
+      'El número de identificación del acompañante solo debe contener dígitos (sin letras ni puntos)',
+    )
+    .max(
+      IDENTIFICATION_NUMBER_MAX_LENGTH,
+      `El número de identificación del acompañante no puede superar los ${IDENTIFICATION_NUMBER_MAX_LENGTH} caracteres`,
+    ),
+}
+
 export const createCandidateSchema = z.object({
   ...candidateBaseFields,
   studentCode: codeField(
     /^\d{9}$/,
     'El código de estudiante debe tener exactamente 9 dígitos (solo números)',
   ),
+  companion: z.object(companionFields),
 })
 
 export const updateCandidateSchema = z.object({
   ...candidateBaseFields,
   studentCode: z.string().optional(),
+  companion: z.object(companionFields),
 })
+
+export interface CandidateCompanionFormData {
+  firstName: string
+  lastName: string
+  studentCode: string
+  programCode: string
+  identification: string
+}
 
 export interface CandidateFormData {
   firstName: string
@@ -61,6 +108,7 @@ export interface CandidateFormData {
   studentCode?: string
   programCode: string
   identificationNumber: string
+  companion: CandidateCompanionFormData
 }
 
 export type CreateCandidateFormData = z.infer<typeof createCandidateSchema>

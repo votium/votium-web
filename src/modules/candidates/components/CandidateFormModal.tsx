@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
+import type { FieldErrors, FieldValues, Path } from 'react-hook-form'
 import { Alert, Button, Input, Modal, notify } from '@/shared/components/ui'
 import { useAsyncAction } from '@/shared/hooks/useAsyncAction'
 import { applyServerErrors } from '@/shared/utils/apply-server-errors'
@@ -8,28 +9,84 @@ import {
   candidateFormSchema,
   IDENTIFICATION_NUMBER_MAX_LENGTH,
 } from '../schemas'
-import type { CandidateFormData } from '../schemas'
+import type { CandidateCompanionFormData, CandidateFormData } from '../schemas'
 import { createCandidate, updateCandidate } from '../services'
 import type {
   Candidate,
   CandidateFormMode,
   CreateCandidatePayload,
+  UpdateCandidatePayload,
 } from '../types'
 
-const CREATE_FIELDS = [
-  'firstName',
-  'lastName',
-  'studentCode',
-  'programCode',
-  'identificationNumber',
-] as const
+interface FieldRef {
+  path: Path<CandidateFormData>
+  id: string
+}
 
-const EDIT_FIELDS = [
-  'firstName',
-  'lastName',
-  'programCode',
-  'identificationNumber',
-] as const
+const CANDIDATE_CREATE_FIELDS: readonly FieldRef[] = [
+  { path: 'firstName', id: 'firstName' },
+  { path: 'lastName', id: 'lastName' },
+  { path: 'studentCode', id: 'studentCode' },
+  { path: 'programCode', id: 'programCode' },
+  { path: 'identificationNumber', id: 'identificationNumber' },
+]
+
+const CANDIDATE_EDIT_FIELDS: readonly FieldRef[] = [
+  { path: 'firstName', id: 'firstName' },
+  { path: 'lastName', id: 'lastName' },
+  { path: 'programCode', id: 'programCode' },
+  { path: 'identificationNumber', id: 'identificationNumber' },
+]
+
+const COMPANION_FIELDS: readonly FieldRef[] = [
+  { path: 'companion.firstName', id: 'companionFirstName' },
+  { path: 'companion.lastName', id: 'companionLastName' },
+  { path: 'companion.studentCode', id: 'companionStudentCode' },
+  { path: 'companion.programCode', id: 'companionProgramCode' },
+  { path: 'companion.identification', id: 'companionIdentification' },
+]
+
+const COMPANION_SERVER_FIELD_MAP: Partial<
+  Record<string, Path<CandidateFormData>>
+> = {
+  companionFirstName: 'companion.firstName',
+  companionLastName: 'companion.lastName',
+  companionStudentCode: 'companion.studentCode',
+  companionProgramCode: 'companion.programCode',
+  companionIdentification: 'companion.identification',
+}
+
+function flattenCompanion(
+  companion: CandidateCompanionFormData,
+): Pick<
+  CreateCandidatePayload,
+  | 'companionFirstName'
+  | 'companionLastName'
+  | 'companionStudentCode'
+  | 'companionProgramCode'
+  | 'companionIdentification'
+> {
+  return {
+    companionFirstName: companion.firstName,
+    companionLastName: companion.lastName,
+    companionStudentCode: companion.studentCode,
+    companionProgramCode: companion.programCode,
+    companionIdentification: companion.identification,
+  }
+}
+
+function hasErrorAtPath<T extends FieldValues>(
+  errors: FieldErrors<T>,
+  path: Path<T>,
+): boolean {
+  const parts = path.split('.')
+  let node: unknown = errors
+  for (const part of parts) {
+    if (!node || typeof node !== 'object') return false
+    node = (node as Record<string, unknown>)[part]
+  }
+  return Boolean(node)
+}
 
 interface CandidateFormModalProps {
   open: boolean
@@ -48,9 +105,9 @@ export function CandidateFormModal({
 }: CandidateFormModalProps) {
   const isCreate = mode === 'create'
   const studentCodeDisabled = !isCreate
-  const formFields: readonly (keyof CandidateFormData)[] = isCreate
-    ? CREATE_FIELDS
-    : EDIT_FIELDS
+  const formFields: readonly FieldRef[] = isCreate
+    ? [...CANDIDATE_CREATE_FIELDS, ...COMPANION_FIELDS]
+    : [...CANDIDATE_EDIT_FIELDS, ...COMPANION_FIELDS]
 
   const defaultValues = useMemo<CandidateFormData>(
     () =>
@@ -61,6 +118,13 @@ export function CandidateFormModal({
             studentCode: candidate.studentCode,
             programCode: candidate.programCode,
             identificationNumber: candidate.identificationNumber,
+            companion: {
+              firstName: candidate.companionFirstName,
+              lastName: candidate.companionLastName,
+              studentCode: candidate.companionStudentCode,
+              programCode: candidate.companionProgramCode,
+              identification: candidate.companionIdentification,
+            },
           }
         : {
             firstName: '',
@@ -68,6 +132,13 @@ export function CandidateFormModal({
             studentCode: '',
             programCode: '',
             identificationNumber: '',
+            companion: {
+              firstName: '',
+              lastName: '',
+              studentCode: '',
+              programCode: '',
+              identification: '',
+            },
           },
     [candidate],
   )
@@ -84,6 +155,7 @@ export function CandidateFormModal({
 
   const { run, isLoading } = useAsyncAction(
     async (data: CandidateFormData) => {
+      const companion = flattenCompanion(data.companion)
       if (isCreate) {
         const payload: CreateCandidatePayload = {
           firstName: data.firstName,
@@ -91,17 +163,20 @@ export function CandidateFormModal({
           studentCode: data.studentCode ?? '',
           programCode: data.programCode,
           identificationNumber: data.identificationNumber,
+          ...companion,
         }
         await createCandidate(payload)
         return
       }
       if (!candidate) return
-      await updateCandidate(candidate.id, {
+      const payload: UpdateCandidatePayload = {
         firstName: data.firstName,
         lastName: data.lastName,
         programCode: data.programCode,
         identificationNumber: data.identificationNumber,
-      })
+        ...companion,
+      }
+      await updateCandidate(candidate.id, payload)
     },
     {
       onSuccess: () => {
@@ -114,7 +189,12 @@ export function CandidateFormModal({
         onSuccess()
       },
       onError: (err) => {
-        applyServerErrors(err, setError, formFields)
+        applyServerErrors(
+          err,
+          setError,
+          formFields.map((field) => field.path),
+          COMPANION_SERVER_FIELD_MAP,
+        )
       },
     },
   )
@@ -122,9 +202,11 @@ export function CandidateFormModal({
   const handleSubmitForm = handleSubmit(
     (data) => void run(data),
     (validationErrors) => {
-      const firstField = formFields.find((field) => validationErrors[field])
+      const firstField = formFields.find((field) =>
+        hasErrorAtPath(validationErrors, field.path),
+      )
       if (firstField) {
-        document.getElementById(firstField)?.focus({ preventScroll: true })
+        document.getElementById(firstField.id)?.focus({ preventScroll: true })
       }
     },
   )
@@ -139,7 +221,7 @@ export function CandidateFormModal({
           ? 'Registra un nuevo candidato en el sistema.'
           : 'Actualiza la información del candidato.'
       }
-      size="lg"
+      size="xl"
       footer={
         <>
           <Button
@@ -167,57 +249,121 @@ export function CandidateFormModal({
         noValidate
         onSubmit={handleSubmitForm}
       >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Input
-            id="firstName"
-            label="Nombres"
-            placeholder="Nombres del candidato"
-            error={errors.firstName?.message}
-            required
-            autoComplete="given-name"
-            {...register('firstName')}
-          />
-          <Input
-            id="lastName"
-            label="Apellidos"
-            placeholder="Apellidos del candidato"
-            error={errors.lastName?.message}
-            required
-            autoComplete="family-name"
-            {...register('lastName')}
-          />
-          <Input
-            id="studentCode"
-            label="Código de estudiante"
-            placeholder="9 dígitos"
-            error={errors.studentCode?.message}
-            required={isCreate}
-            disabled={studentCodeDisabled}
-            inputMode="numeric"
-            maxLength={9}
-            {...register('studentCode', { disabled: studentCodeDisabled })}
-          />
-          <Input
-            id="programCode"
-            label="Código de programa"
-            placeholder="4 dígitos"
-            error={errors.programCode?.message}
-            required
-            inputMode="numeric"
-            maxLength={4}
-            {...register('programCode')}
-          />
-          <Input
-            id="identificationNumber"
-            label="Número de identificación"
-            placeholder="Solo números"
-            error={errors.identificationNumber?.message}
-            required
-            inputMode="numeric"
-            maxLength={IDENTIFICATION_NUMBER_MAX_LENGTH}
-            {...register('identificationNumber')}
-          />
-        </div>
+        <fieldset className="space-y-4">
+          <legend className="text-base font-semibold text-neutral-900">
+            Candidato
+          </legend>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input
+              id="firstName"
+              label="Nombres"
+              placeholder="Nombres del candidato"
+              error={errors.firstName?.message}
+              required
+              autoComplete="given-name"
+              {...register('firstName')}
+            />
+            <Input
+              id="lastName"
+              label="Apellidos"
+              placeholder="Apellidos del candidato"
+              error={errors.lastName?.message}
+              required
+              autoComplete="family-name"
+              {...register('lastName')}
+            />
+            <Input
+              id="studentCode"
+              label="Código de estudiante"
+              placeholder="9 dígitos"
+              error={errors.studentCode?.message}
+              required={isCreate}
+              disabled={studentCodeDisabled}
+              inputMode="numeric"
+              maxLength={9}
+              {...register('studentCode', { disabled: studentCodeDisabled })}
+            />
+            <Input
+              id="programCode"
+              label="Código de programa"
+              placeholder="4 dígitos"
+              error={errors.programCode?.message}
+              required
+              inputMode="numeric"
+              maxLength={4}
+              {...register('programCode')}
+            />
+            <Input
+              id="identificationNumber"
+              label="Número de identificación"
+              placeholder="Solo números"
+              error={errors.identificationNumber?.message}
+              required
+              inputMode="numeric"
+              maxLength={IDENTIFICATION_NUMBER_MAX_LENGTH}
+              {...register('identificationNumber')}
+            />
+          </div>
+        </fieldset>
+
+        <div aria-hidden="true" className="border-t border-neutral-200" />
+
+        <fieldset className="space-y-4">
+          <legend className="text-base font-semibold text-neutral-900">
+            Acompañante
+          </legend>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input
+              id="companionFirstName"
+              label="Nombres del acompañante"
+              placeholder="Nombres del acompañante"
+              error={errors.companion?.firstName?.message}
+              required
+              autoComplete="given-name"
+              {...register('companion.firstName')}
+            />
+            <Input
+              id="companionLastName"
+              label="Apellidos del acompañante"
+              placeholder="Apellidos del acompañante"
+              error={errors.companion?.lastName?.message}
+              required
+              autoComplete="family-name"
+              {...register('companion.lastName')}
+            />
+            <Input
+              id="companionStudentCode"
+              label="Código de estudiante del acompañante"
+              placeholder="9 dígitos"
+              error={errors.companion?.studentCode?.message}
+              required
+              inputMode="numeric"
+              maxLength={9}
+              {...register('companion.studentCode')}
+            />
+            <Input
+              id="companionProgramCode"
+              label="Código de programa del acompañante"
+              placeholder="4 dígitos"
+              error={errors.companion?.programCode?.message}
+              required
+              inputMode="numeric"
+              maxLength={4}
+              {...register('companion.programCode')}
+            />
+            <Input
+              id="companionIdentification"
+              label="Número de identificación del acompañante"
+              placeholder="Solo números"
+              error={errors.companion?.identification?.message}
+              required
+              inputMode="numeric"
+              maxLength={IDENTIFICATION_NUMBER_MAX_LENGTH}
+              {...register('companion.identification')}
+            />
+          </div>
+        </fieldset>
+
         {errors.root?.serverError?.message && (
           <Alert variant="error">{errors.root.serverError.message}</Alert>
         )}

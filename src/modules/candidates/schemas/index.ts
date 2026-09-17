@@ -7,6 +7,7 @@ export {
   IDENTIFICATION_NUMBER_MAX_LENGTH,
 } from './candidate-form.schema'
 export type {
+  CandidateCompanionFormData,
   CandidateFormData,
   CreateCandidateFormData,
   UpdateCandidateFormData,
