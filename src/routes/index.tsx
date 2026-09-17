@@ -1,7 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom'
-import { PublicOnlyGuard } from '@/shared/components/auth'
+import { AuthGuard, PublicOnlyGuard } from '@/shared/components/auth'
 import { ElectorLayout, ManagementLayout } from '@/shared/components/layouts'
-import { ROUTES } from '@/shared/config/constants'
+import { ROUTES, USER_ROLES } from '@/shared/config/constants'
 import { lazyImport } from './helpers/lazy'
 import { LazilyLoaded } from './helpers/LazilyLoaded'
 import { RootRedirect } from './helpers/RootRedirect'
@@ -91,6 +91,11 @@ const CandidatesPage = lazyImport(() =>
 const ElectorsPage = lazyImport(() =>
   import('@/pages/management/ElectorsPage').then((m) => ({
     default: m.ElectorsPage,
+  })),
+)
+const ElectorsImportPage = lazyImport(() =>
+  import('@/pages/management/ElectorsImportPage').then((m) => ({
+    default: m.ElectorsImportPage,
   })),
 )
 const LogsPage = lazyImport(() =>
@@ -212,6 +217,17 @@ export const router = createBrowserRouter([
         element: <LazilyLoaded component={CandidatesPage} />,
       },
       { path: 'electors', element: <LazilyLoaded component={ElectorsPage} /> },
+      {
+        path: 'electors/import',
+        element: (
+          <AuthGuard
+            allowedRoles={[USER_ROLES.ADMINISTRATOR]}
+            redirectTo={ROUTES.protected.management.electors}
+          >
+            <LazilyLoaded component={ElectorsImportPage} />
+          </AuthGuard>
+        ),
+      },
       { path: 'logs', element: <LazilyLoaded component={LogsPage} /> },
       { path: 'settings', element: <LazilyLoaded component={SettingsPage} /> },
     ],

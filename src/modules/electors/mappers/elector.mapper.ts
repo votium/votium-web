@@ -1,4 +1,5 @@
 import type { Elector } from '../types'
+import type { ElectorImportSummary } from '../types'
 import type { ElectorDTO, ElectorsListResponse } from '../types'
 
 export interface ElectorListResult {
@@ -22,6 +23,23 @@ export const electorMapper = {
       electors: electorMapper.toDomainList(response.data),
       total: response.meta.total,
       totalPages: response.meta.totalPages,
+    }
+  },
+  toImportSummary(response: {
+    message: string
+    processed: number
+    created: number
+    failed: number
+    errors?: ElectorImportSummary['errors']
+    failedRowsUrl?: string
+  }): ElectorImportSummary {
+    return {
+      message: response.message,
+      processed: response.processed,
+      created: response.created,
+      failed: response.failed,
+      errors: response.errors,
+      failedRowsUrl: response.failedRowsUrl,
     }
   },
 }
