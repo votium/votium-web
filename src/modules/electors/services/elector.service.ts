@@ -1,9 +1,17 @@
-import { API_ENDPOINTS } from '@/shared/config/constants'
+import {
+  API_ENDPOINTS,
+  ELECTOR_IMPORT_TIMEOUT_MS,
+} from '@/shared/config/constants'
 import { apiClient } from '@/shared/lib/api'
 import { electorMapper } from '../mappers'
 import type { ElectorListResult } from '../mappers'
 import type { ElectorFilters } from '../types'
-import type { ElectorQueryParams, ElectorsListResponse } from '../types'
+import type { ElectorImportSummary } from '../types'
+import type {
+  ElectorImportResponse,
+  ElectorQueryParams,
+  ElectorsListResponse,
+} from '../types'
 
 type ElectorFilterParams = Pick<
   ElectorQueryParams,
@@ -34,4 +42,28 @@ export async function getElectors(
     },
   )
   return electorMapper.toListResult(data)
+}
+
+export async function importElectors(
+  file: File,
+  onUploadProgress?: (percent: number) => void,
+): Promise<ElectorImportSummary> {
+  const formData = new FormData()
+  formData.append('file', file)
+  const { data } = await apiClient.post<ElectorImportResponse>(
+    API_ENDPOINTS.electors.import,
+    formData,
+    {
+      timeout: ELECTOR_IMPORT_TIMEOUT_MS,
+      onUploadProgress: (progressEvent) => {
+        if (!onUploadProgress || progressEvent.total === undefined) return
+        const percent =
+          progressEvent.total > 0
+            ? Math.round((progressEvent.loaded / progressEvent.total) * 100)
+            : 0
+        onUploadProgress(percent)
+      },
+    },
+  )
+  return electorMapper.toImportSummary(data)
 }

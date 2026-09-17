@@ -24,6 +24,7 @@ export const ROUTES = {
       candidates: '/management/candidates',
       candidateShow: '/management/candidates/:id',
       electors: '/management/electors',
+      electorsImport: '/management/electors/import',
       logs: '/management/logs',
       settings: '/management/settings',
     },
@@ -56,6 +57,7 @@ export const API_ENDPOINTS = {
   },
   electors: {
     root: '/api/v1/electors',
+    import: '/api/v1/electors/import',
   },
 } as const
 
@@ -68,6 +70,20 @@ export const MFA_RESEND_COOLDOWN_MS = 3 * 60 * 1000
 export const ADMIN_ONLY_MANAGEMENT_PAGES: readonly string[] = [
   ROUTES.protected.management.settings,
 ]
+
+export const ELECTOR_CSV_REQUIRED_COLUMNS: readonly string[] = [
+  'firstName',
+  'lastName',
+  'studentCode',
+  'programCode',
+  'email',
+] as const
+
+export const ELECTOR_CSV_MAX_SIZE_BYTES = 5 * 1024 * 1024
+
+export const ELECTOR_CSV_ACCEPT = '.csv, text/csv'
+
+export const ELECTOR_IMPORT_TIMEOUT_MS = 120_000
 
 export const SAFE_ERROR_CODES: readonly string[] = [
   'VALIDATION_ERROR',
