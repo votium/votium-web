@@ -9,10 +9,10 @@ export type {
 } from './components'
 export { useCandidates } from './hooks'
 export {
+  activateCandidate,
   createCandidate,
   deactivateCandidate,
   getCandidates,
-  reactivateCandidate,
   updateCandidate,
 } from './services'
 export {

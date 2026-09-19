@@ -3,10 +3,10 @@ import { ConfirmDialog, notify } from '@/shared/components/ui'
 import { ERROR_MESSAGES } from '@/shared/config/constants'
 import { useAsyncAction } from '@/shared/hooks/useAsyncAction'
 import type { ApiError } from '@/shared/types/api.types'
-import { deactivateCandidate, reactivateCandidate } from '../services'
+import { activateCandidate, deactivateCandidate } from '../services'
 import type { Candidate } from '../types'
 
-type StatusAction = 'deactivate' | 'reactivate'
+type StatusAction = 'deactivate' | 'activate'
 
 const CANDIDATE_STATUS_ERROR_MESSAGES: Record<string, string> = {}
 
@@ -19,10 +19,13 @@ function statusActionErrorMessage(
     if (mapped) return mapped
   }
   if (error.status === 409) {
-    return action === 'reactivate'
+    return action === 'activate'
       ? ERROR_MESSAGES.candidateAlreadyActive
       : ERROR_MESSAGES.candidateInActiveElection
   }
+  if (error.status === 400) return ERROR_MESSAGES.candidateInvalidIdFormat
+  if (error.status === 403) return ERROR_MESSAGES.candidateRequiresAdmin
+  if (error.status === 404) return ERROR_MESSAGES.candidateNotFound
   return error.message
 }
 
@@ -40,14 +43,14 @@ export function CandidateStatusConfirmDialog({
   onSuccess,
 }: CandidateStatusConfirmDialogProps) {
   const action: StatusAction =
-    candidate.status === 'ACTIVE' ? 'deactivate' : 'reactivate'
+    candidate.status === 'ACTIVE' ? 'deactivate' : 'activate'
 
   const { run, isLoading } = useAsyncAction(
     useCallback(async () => {
       if (action === 'deactivate') {
         await deactivateCandidate(candidate.id)
       } else {
-        await reactivateCandidate(candidate.id)
+        await activateCandidate(candidate.id)
       }
     }, [action, candidate.id]),
     {

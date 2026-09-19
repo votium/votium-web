@@ -101,6 +101,10 @@ export const ERROR_MESSAGES = {
   candidateAlreadyActive: 'El candidato ya se encuentra activo.',
   candidateInActiveElection:
     'No se puede desactivar el candidato porque está asociado a una elección activa.',
+  candidateInvalidIdFormat: 'Formato de identificador inválido.',
+  candidateNotFound: 'El candidato no fue encontrado.',
+  candidateRequiresAdmin:
+    'Debes tener rol de administrador para realizar esta acción.',
   tooManyRequests: 'Too many requests. Please try again shortly.',
   server: 'Something went wrong. Please try again.',
   unexpected: 'An unexpected error occurred. Please try again.',
