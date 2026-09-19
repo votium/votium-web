@@ -47,10 +47,10 @@ export const API_ENDPOINTS = {
     me: '/api/v1/users/me',
   },
   electorAuth: {
-    login: '/api/v1/electors/auth/login',
-    mfaVerify: '/api/v1/electors/auth/mfa/verify',
-    mfaResend: '/api/v1/electors/auth/mfa/resend',
-    me: '/api/v1/electors/me',
+    login: '/api/v1/auth/electors/login',
+    mfaVerify: '/api/v1/auth/electors/mfa/verify',
+    mfaResend: '/api/v1/auth/electors/mfa/resend',
+    me: '/api/v1/auth/electors/me',
   },
   candidates: {
     root: '/api/v1/candidates',
