@@ -55,10 +55,20 @@ export async function updateCandidate(
   await apiClient.put(`${API_ENDPOINTS.candidates.root}/${id}`, payload)
 }
 
-export async function deactivateCandidate(id: string): Promise<void> {
-  await apiClient.delete(`${API_ENDPOINTS.candidates.root}/${id}`)
+type CandidatePayload = CandidateDTO | { data?: CandidateDTO }
+
+function toDto(payload: CandidatePayload): CandidateDTO {
+  if (payload && 'data' in payload && payload.data) return payload.data
+  return payload as CandidateDTO
 }
 
-export async function reactivateCandidate(id: string): Promise<void> {
-  await apiClient.patch(`${API_ENDPOINTS.candidates.root}/${id}/reactivate`)
+export async function deactivateCandidate(id: string): Promise<void> {
+  await apiClient.patch(`${API_ENDPOINTS.candidates.root}/${id}/desactive`)
+}
+
+export async function activateCandidate(id: string): Promise<Candidate> {
+  const { data } = await apiClient.patch<CandidatePayload>(
+    `${API_ENDPOINTS.candidates.root}/${id}/active`,
+  )
+  return candidateMapper.toDomain(toDto(data))
 }
