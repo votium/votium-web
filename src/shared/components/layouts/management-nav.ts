@@ -6,21 +6,16 @@ import {
   Users,
   Vote,
 } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
 import { ROUTES, USER_ROLES } from '@/shared/config/constants'
 import type { UserRole } from '@/shared/types/auth.types'
+import type { NavItem } from './nav.types'
 
-export interface ManagementNavItem {
-  label: string
-  to: string
-  icon: LucideIcon
-}
-
-const baseManagementNav: ManagementNavItem[] = [
+const baseManagementNav: NavItem[] = [
   {
     label: 'Panel',
     to: ROUTES.protected.management.dashboard,
     icon: LayoutDashboard,
+    exact: true,
   },
   {
     label: 'Elecciones',
@@ -44,15 +39,13 @@ const baseManagementNav: ManagementNavItem[] = [
   },
 ]
 
-const settingsNavItem: ManagementNavItem = {
+const settingsNavItem: NavItem = {
   label: 'Configuración',
   to: ROUTES.protected.management.settings,
   icon: Settings,
 }
 
-export function getManagementNav(
-  role: UserRole | undefined,
-): ManagementNavItem[] {
+export function getManagementNav(role: UserRole | undefined): NavItem[] {
   if (role === USER_ROLES.ADMINISTRATOR) {
     return [...baseManagementNav, settingsNavItem]
   }

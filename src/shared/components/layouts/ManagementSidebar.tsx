@@ -14,7 +14,10 @@ export function ManagementSidebar({ onLogout }: ManagementSidebarProps) {
   return (
     <div className="hidden w-60 shrink-0 flex-col bg-white lg:sticky lg:top-16 lg:flex lg:h-[calc(100vh-4rem)] lg:overflow-hidden lg:border-r lg:border-neutral-200">
       <div className="p-3">
-        <SidebarNav nav={getManagementNav(user?.role)} />
+        <SidebarNav
+          nav={getManagementNav(user?.role)}
+          ariaLabel="Navegación de gestión"
+        />
       </div>
       <div className="mt-auto shrink-0 border-t border-neutral-200 p-3">
         <div className="px-2 pb-2">

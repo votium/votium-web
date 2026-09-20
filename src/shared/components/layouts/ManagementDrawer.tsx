@@ -134,6 +134,7 @@ export function ManagementDrawer({
       <div className="flex-1 overflow-y-auto p-3">
         <SidebarNav
           nav={getManagementNav(user?.role)}
+          ariaLabel="Navegación de gestión"
           onNavigate={() => {
             skipFocusRestore.current = true
             onOpenChange(false)
