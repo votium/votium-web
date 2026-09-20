@@ -54,6 +54,7 @@ export function ElectorLoginPage() {
     <AuthShell
       badge="Portal electoral"
       icon={Vote}
+      variant="primary"
       links={
         mfa
           ? []
