@@ -10,6 +10,7 @@ import { Badge } from '@/shared/components/ui/badge'
 interface AuthShellProps {
   badge?: string
   icon?: LucideIcon
+  variant?: 'light' | 'primary'
   links?: AuthShellLink[]
   children: ReactNode
 }
@@ -31,13 +32,29 @@ const linkVariantClasses: Record<'text' | 'outline', string> = {
 export function AuthShell({
   badge = 'Portal de gestión',
   icon: BadgeIcon = ShieldCheck,
+  variant = 'light',
   links = [],
   children,
 }: AuthShellProps) {
+  const isPrimary = variant === 'primary'
+
   return (
-    <CenteredPage>
+    <CenteredPage
+      backgroundClassName={
+        isPrimary
+          ? 'bg-gradient-to-b from-primary-600 via-primary-500 to-primary-400'
+          : undefined
+      }
+    >
       <div className="flex flex-col items-center">
-        <div className="bg-primary-50 flex h-20 w-20 items-center justify-center rounded-full shadow-md ring-1 ring-neutral-200">
+        <div
+          className={cn(
+            'flex h-20 w-20 items-center justify-center rounded-full shadow-md ring-1',
+            isPrimary
+              ? 'bg-white/15 ring-white/30'
+              : 'bg-primary-50 ring-neutral-200',
+          )}
+        >
           <AppLogo variant="login" className="h-12 w-auto" />
         </div>
         {badge && (
@@ -56,17 +73,17 @@ export function AuthShell({
         {links.length > 0 && (
           <nav aria-label="Enlaces" className="mt-6 flex w-full flex-col gap-4">
             {links.map((link) => {
-              const variant = link.variant ?? 'text'
+              const variantName = link.variant ?? 'text'
               return (
                 <div
                   key={link.href}
                   className={
-                    variant === 'outline'
+                    variantName === 'outline'
                       ? 'flex flex-col gap-1.5'
                       : 'flex flex-wrap items-center justify-center gap-1.5'
                   }
                 >
-                  {variant === 'outline' ? (
+                  {variantName === 'outline' ? (
                     <Link
                       to={link.href}
                       className={cn(
@@ -80,14 +97,20 @@ export function AuthShell({
                   ) : (
                     <>
                       {link.description && (
-                        <span className="text-neutral-600">
+                        <span
+                          className={cn(
+                            isPrimary ? 'text-primary-100' : 'text-neutral-600',
+                          )}
+                        >
                           {link.description}
                         </span>
                       )}
                       <Link
                         to={link.href}
                         className={cn(
-                          linkVariantClasses.text,
+                          isPrimary
+                            ? 'text-primary-100 hover:underline'
+                            : linkVariantClasses.text,
                           'focus-visible:ring-primary-500 rounded-sm px-1 py-2 font-medium focus-visible:ring-2 focus-visible:outline-none',
                         )}
                       >
@@ -106,3 +129,4 @@ export function AuthShell({
 }
 
 export type { AuthShellProps, AuthShellLink }
+export type AuthShellVariant = 'light' | 'primary'
