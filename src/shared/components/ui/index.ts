@@ -1,3 +1,10 @@
+export { Accordion } from './accordion'
+export type {
+  AccordionHeadingLevel,
+  AccordionItem,
+  AccordionProps,
+  AccordionType,
+} from './accordion'
 export { Alert } from './alert'
 export type { AlertProps, AlertVariant } from './alert'
 export { Badge } from './badge'
@@ -49,6 +56,8 @@ export type { Option, SelectProps } from './select'
 export { Skeleton, SkeletonText } from './skeleton'
 export type { SkeletonProps, SkeletonTextProps } from './skeleton'
 export { Spinner } from './spinner'
+export { Stepper } from './stepper'
+export type { StepperItem, StepperProps } from './stepper'
 export { Textarea } from './textarea'
 export type { TextareaProps } from './textarea'
 export { Tooltip } from './tooltip'
