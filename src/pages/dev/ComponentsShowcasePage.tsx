@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Eye, Search } from 'lucide-react'
 import {
+  Accordion,
   Alert,
   Badge,
   Button,
@@ -20,6 +21,7 @@ import {
   Skeleton,
   SkeletonText,
   Spinner,
+  Stepper,
   Textarea,
   Tooltip,
   notify,
@@ -265,6 +267,77 @@ export default function ComponentsShowcasePage() {
               )}
               <Note>This is a non-critical informational note.</Note>
               <Note variant="warning">A gentle warning note.</Note>
+            </div>
+          </DemoCard>
+        </Section>
+
+        <Section title="Accordion">
+          <DemoCard>
+            <div className="w-full">
+              <Accordion
+                type="single"
+                items={[
+                  {
+                    id: 'accordion-1',
+                    headingLevel: 'h3',
+                    header: (
+                      <span className="flex-1 p-3 text-sm font-medium text-neutral-900">
+                        ¿Qué es Votium?
+                      </span>
+                    ),
+                    panel: (
+                      <p className="px-3 pb-3 text-sm text-neutral-600">
+                        Votium es la plataforma de votación en línea. Aquí
+                        podrás consultar tus elecciones y emitir tu voto.
+                      </p>
+                    ),
+                  },
+                  {
+                    id: 'accordion-2',
+                    headingLevel: 'h3',
+                    header: (
+                      <span className="flex-1 p-3 text-sm font-medium text-neutral-900">
+                        ¿Puedo cambiar mi voto?
+                      </span>
+                    ),
+                    panel: (
+                      <p className="px-3 pb-3 text-sm text-neutral-600">
+                        No. Una vez confirmado, tu voto no se puede modificar.
+                        Revisa bien tu selección antes de aceptar.
+                      </p>
+                    ),
+                  },
+                ]}
+              />
+            </div>
+          </DemoCard>
+        </Section>
+
+        <Section title="Stepper">
+          <DemoCard>
+            <div className="w-full">
+              <Stepper
+                idPrefix="showcase-stepper"
+                items={[
+                  {
+                    id: 'stepper-1',
+                    title: 'Ingresa al portal',
+                    content: <p>Inicia sesión con tus credenciales.</p>,
+                  },
+                  {
+                    id: 'stepper-2',
+                    title: 'Elige una elección',
+                    content: (
+                      <p>Selecciona la elección activa de tu interés.</p>
+                    ),
+                  },
+                  {
+                    id: 'stepper-3',
+                    title: 'Confirma tu voto',
+                    content: <p>Revisa el resumen y confirma tu selección.</p>,
+                  },
+                ]}
+              />
             </div>
           </DemoCard>
         </Section>
