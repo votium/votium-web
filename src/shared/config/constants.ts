@@ -24,6 +24,7 @@ export const ROUTES = {
       candidates: '/management/candidates',
       candidateShow: '/management/candidates/:id',
       electors: '/management/electors',
+      electorShow: '/management/electors/:id',
       electorsImport: '/management/electors/import',
       logs: '/management/logs',
       settings: '/management/settings',

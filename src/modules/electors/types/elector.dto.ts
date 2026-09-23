@@ -11,6 +11,21 @@ export interface ElectorDTO {
   createdAt: string
 }
 
+export interface ElectorElectionDTO {
+  id: string
+  name: string
+  status: string
+  isEligible: boolean
+  hasVoted: boolean
+}
+
+export interface ElectorDetailDTO extends ElectorDTO {
+  identification: string | null
+  isActive: boolean
+  updatedAt: string
+  elections: ElectorElectionDTO[]
+}
+
 export interface ElectorsMeta {
   page: number
   limit: number

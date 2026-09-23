@@ -11,6 +11,20 @@ export interface Elector {
   createdAt: Date
 }
 
+export interface ElectorElection {
+  id: string
+  name: string
+  status: string
+  isEligible: boolean
+  hasVoted: boolean
+}
+
+export interface ElectorDetail extends Elector {
+  identification: string
+  updatedAt: Date
+  elections: ElectorElection[]
+}
+
 export interface ElectorFilters {
   name: string
   studentCode: string
