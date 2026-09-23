@@ -44,7 +44,7 @@ export const API_ENDPOINTS = {
     mfaVerify: '/api/v1/auth/mfa/verify',
     mfaResend: '/api/v1/auth/mfa/resend',
     logout: '/api/v1/auth/logout',
-    me: '/api/v1/users/me',
+    me: '/api/v1/auth/me',
   },
   electorAuth: {
     login: '/api/v1/auth/electors/login',
