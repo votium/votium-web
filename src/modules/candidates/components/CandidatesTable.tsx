@@ -6,7 +6,7 @@ import { ROUTES, USER_ROLES } from '@/shared/config/constants'
 import { useAuth } from '@/shared/hooks/useAuth'
 import { routeTo } from '@/shared/utils/routes'
 import { Eye, Pencil, Plus, Power } from 'lucide-react'
-import { useCandidates } from '../hooks'
+import { PAGE_SIZE_OPTIONS, useCandidates } from '../hooks'
 import { CandidateFormModal } from './CandidateFormModal'
 import { CandidateStatusConfirmDialog } from './CandidateStatusConfirmDialog'
 import type { Candidate, CandidateFormMode } from '../types'
@@ -93,6 +93,8 @@ export function CandidatesTable() {
   const {
     candidates,
     total,
+    page,
+    limit,
     isLoading,
     error,
     reload,
@@ -100,7 +102,10 @@ export function CandidatesTable() {
     updateStudentCode,
     updateProgramCode,
     updateStatus,
+    setPage,
+    setPageSize,
     clearFilters,
+    hasActiveFilters,
   } = useCandidates()
   const [modalOpen, setModalOpen] = useState(false)
   const [modalMode, setModalMode] = useState<CandidateFormMode>('create')
@@ -191,10 +196,11 @@ export function CandidatesTable() {
         columns={columns}
         rows={candidates}
         total={total}
-        page={1}
-        pageSize={Math.max(total, 1)}
-        onPageChange={() => {}}
-        hidePagination
+        page={page}
+        pageSize={limit}
+        onPageChange={setPage}
+        onPageSizeChange={setPageSize}
+        pageSizeOptions={PAGE_SIZE_OPTIONS}
         rowKey={(candidate) => candidate.id}
         isLoading={isLoading}
         error={error?.message ?? null}
@@ -214,16 +220,24 @@ export function CandidatesTable() {
             </Tooltip>
           ) : undefined
         }
-        empty={{
-          title: 'No se encontraron candidatos',
-          description:
-            'Ningún candidato coincide con los filtros actuales. Limpia los filtros para ver todos los resultados.',
-          action: (
-            <Button size="sm" variant="secondary" onClick={clearFilters}>
-              Limpiar filtros
-            </Button>
-          ),
-        }}
+        empty={
+          hasActiveFilters
+            ? {
+                title: 'No se encontraron candidatos',
+                description:
+                  'Ningún candidato coincide con los filtros actuales. Limpia los filtros para ver todos los resultados.',
+                action: (
+                  <Button size="sm" variant="secondary" onClick={clearFilters}>
+                    Limpiar filtros
+                  </Button>
+                ),
+              }
+            : {
+                title: 'No hay candidatos registrados',
+                description:
+                  'Los candidatos se crean desde el módulo de administración con el botón "Crear candidato".',
+              }
+        }
       />
       {modalOpen && (
         <CandidateFormModal
