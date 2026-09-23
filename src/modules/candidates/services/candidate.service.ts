@@ -3,10 +3,12 @@ import { apiClient } from '@/shared/lib/api'
 import { candidateMapper } from '../mappers'
 import type {
   Candidate,
+  CandidateDetail,
   CandidateFilters,
   CandidateQueryParams,
 } from '../types'
 import type {
+  CandidateDetailDTO,
   CandidateDTO,
   CreateCandidatePayload,
   UpdateCandidatePayload,
@@ -60,6 +62,20 @@ type CandidatePayload = CandidateDTO | { data?: CandidateDTO }
 function toDto(payload: CandidatePayload): CandidateDTO {
   if (payload && 'data' in payload && payload.data) return payload.data
   return payload as CandidateDTO
+}
+
+type CandidateDetailPayload = CandidateDetailDTO | { data?: CandidateDetailDTO }
+
+function toDetailDto(payload: CandidateDetailPayload): CandidateDetailDTO {
+  if (payload && 'data' in payload && payload.data) return payload.data
+  return payload as CandidateDetailDTO
+}
+
+export async function getCandidate(id: string): Promise<CandidateDetail> {
+  const { data } = await apiClient.get<CandidateDetailPayload>(
+    `${API_ENDPOINTS.candidates.root}/${id}`,
+  )
+  return candidateMapper.toDetailDomain(toDetailDto(data))
 }
 
 export async function deactivateCandidate(id: string): Promise<void> {

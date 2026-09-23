@@ -7,13 +7,24 @@ export interface CandidateDTO {
   studentCode: string
   programCode: string
   identificationNumber: string
-  companionFirstName: string
-  companionLastName: string
-  companionStudentCode: string
-  companionProgramCode: string
-  companionIdentification: string
+  companionFirstName: string | null
+  companionLastName: string | null
+  companionStudentCode: string | null
+  companionProgramCode: string | null
+  companionIdentification: string | null
   status: CandidateStatus
   createdAt: string
+}
+
+export interface CandidateElectionDTO {
+  id: string
+  name: string
+  status: string
+}
+
+export interface CandidateDetailDTO extends CandidateDTO {
+  elections: CandidateElectionDTO[]
+  isCurrentlyActive: boolean
 }
 
 export interface CreateCandidatePayload {

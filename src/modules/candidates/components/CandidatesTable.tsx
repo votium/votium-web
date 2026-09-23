@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Badge, Button, DataTable, Tooltip } from '@/shared/components/ui'
 import type { DataTableColumn, DataTableFilter } from '@/shared/components/ui'
-import { USER_ROLES } from '@/shared/config/constants'
+import { ROUTES, USER_ROLES } from '@/shared/config/constants'
 import { useAuth } from '@/shared/hooks/useAuth'
+import { routeTo } from '@/shared/utils/routes'
 import { Eye, Pencil, Plus, Power } from 'lucide-react'
 import { useCandidates } from '../hooks'
 import { CandidateFormModal } from './CandidateFormModal'
@@ -32,18 +34,25 @@ function RowActions({
   onEdit,
   onToggleStatus,
 }: RowActionsProps) {
+  const navigate = useNavigate()
   const name = fullName(candidate)
   const isActive = candidate.status === 'ACTIVE'
 
   return (
     <div className="flex items-center justify-end gap-1">
-      <Tooltip label="Ver detalle (Tarea 34)" side="top">
+      <Tooltip label="Ver detalle" side="top">
         <Button
           size="sm"
           variant="ghost"
           iconOnly
-          disabled
           aria-label={`Ver detalle de ${name}`}
+          onClick={() =>
+            navigate(
+              routeTo(ROUTES.protected.management.candidateShow, {
+                id: candidate.id,
+              }),
+            )
+          }
           icon={<Eye className="h-4 w-4" />}
         />
       </Tooltip>
