@@ -44,6 +44,8 @@ export type {
   CandidateFormMode,
   CandidateQueryParams,
   CandidateStatus,
+  CandidatesListResponse,
+  CandidatesMeta,
   CreateCandidatePayload,
   UpdateCandidatePayload,
 } from './types'

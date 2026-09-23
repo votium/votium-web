@@ -39,4 +39,6 @@ export interface CandidateQueryParams {
   studentCode?: string
   programCode?: string
   status?: CandidateStatus
+  page: number
+  limit: number
 }

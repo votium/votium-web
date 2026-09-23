@@ -1,5 +1,15 @@
 import type { Candidate, CandidateDetail } from '../types'
-import type { CandidateDetailDTO, CandidateDTO } from '../types'
+import type {
+  CandidateDetailDTO,
+  CandidateDTO,
+  CandidatesListResponse,
+} from '../types'
+
+export interface CandidateListResult {
+  candidates: Candidate[]
+  total: number
+  totalPages: number
+}
 
 export const candidateMapper = {
   toDomain(dto: CandidateDTO): Candidate {
@@ -15,6 +25,13 @@ export const candidateMapper = {
   },
   toDomainList(dtos: CandidateDTO[]): Candidate[] {
     return dtos.map((dto) => candidateMapper.toDomain(dto))
+  },
+  toListResult(response: CandidatesListResponse): CandidateListResult {
+    return {
+      candidates: candidateMapper.toDomainList(response.data),
+      total: response.meta.total,
+      totalPages: response.meta.totalPages,
+    }
   },
   toDetailDomain(dto: CandidateDetailDTO): CandidateDetail {
     return {

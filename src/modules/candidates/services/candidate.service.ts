@@ -1,6 +1,7 @@
 import { API_ENDPOINTS } from '@/shared/config/constants'
 import { apiClient } from '@/shared/lib/api'
 import { candidateMapper } from '../mappers'
+import type { CandidateListResult } from '../mappers'
 import type {
   Candidate,
   CandidateDetail,
@@ -10,11 +11,17 @@ import type {
 import type {
   CandidateDetailDTO,
   CandidateDTO,
+  CandidatesListResponse,
   CreateCandidatePayload,
   UpdateCandidatePayload,
 } from '../types'
 
-function toQueryParams(filters: CandidateFilters): CandidateQueryParams {
+type CandidateFilterParams = Pick<
+  CandidateQueryParams,
+  'studentCode' | 'programCode' | 'status'
+>
+
+function toQueryParams(filters: CandidateFilters): CandidateFilterParams {
   const studentCode = filters.studentCode.trim()
   const programCode = filters.programCode.trim()
   return {
@@ -24,24 +31,18 @@ function toQueryParams(filters: CandidateFilters): CandidateQueryParams {
   }
 }
 
-type CandidatesPayload = CandidateDTO[] | { data?: CandidateDTO[] }
-
-function toDtoList(
-  payload: CandidatesPayload | null | undefined,
-): CandidateDTO[] {
-  if (Array.isArray(payload)) return payload
-  if (payload && Array.isArray(payload.data)) return payload.data
-  return []
-}
-
 export async function getCandidates(
   filters: CandidateFilters,
-): Promise<Candidate[]> {
-  const { data } = await apiClient.get<CandidatesPayload>(
+  page: number,
+  limit: number,
+): Promise<CandidateListResult> {
+  const { data } = await apiClient.get<CandidatesListResponse>(
     API_ENDPOINTS.candidates.root,
-    { params: toQueryParams(filters) },
+    {
+      params: { ...toQueryParams(filters), page, limit },
+    },
   )
-  return candidateMapper.toDomainList(toDtoList(data))
+  return candidateMapper.toListResult(data)
 }
 
 export async function createCandidate(
@@ -79,12 +80,12 @@ export async function getCandidate(id: string): Promise<CandidateDetail> {
 }
 
 export async function deactivateCandidate(id: string): Promise<void> {
-  await apiClient.patch(`${API_ENDPOINTS.candidates.root}/${id}/desactive`)
+  await apiClient.patch(`${API_ENDPOINTS.candidates.root}/${id}/deactivate`)
 }
 
 export async function activateCandidate(id: string): Promise<Candidate> {
   const { data } = await apiClient.patch<CandidatePayload>(
-    `${API_ENDPOINTS.candidates.root}/${id}/active`,
+    `${API_ENDPOINTS.candidates.root}/${id}/activate`,
   )
   return candidateMapper.toDomain(toDto(data))
 }

@@ -16,6 +16,18 @@ export interface CandidateDTO {
   createdAt: string
 }
 
+export interface CandidatesMeta {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+}
+
+export interface CandidatesListResponse {
+  data: CandidateDTO[]
+  meta: CandidatesMeta
+}
+
 export interface CandidateElectionDTO {
   id: string
   name: string
