@@ -88,6 +88,11 @@ const CandidatesPage = lazyImport(() =>
     default: m.CandidatesPage,
   })),
 )
+const CandidateShowPage = lazyImport(() =>
+  import('@/pages/management/CandidateShowPage').then((m) => ({
+    default: m.CandidateShowPage,
+  })),
+)
 const ElectorsPage = lazyImport(() =>
   import('@/pages/management/ElectorsPage').then((m) => ({
     default: m.ElectorsPage,
@@ -215,6 +220,10 @@ export const router = createBrowserRouter([
       {
         path: 'candidates',
         element: <LazilyLoaded component={CandidatesPage} />,
+      },
+      {
+        path: 'candidates/:id',
+        element: <LazilyLoaded component={CandidateShowPage} />,
       },
       { path: 'electors', element: <LazilyLoaded component={ElectorsPage} /> },
       {
