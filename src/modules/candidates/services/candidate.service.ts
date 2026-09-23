@@ -79,12 +79,12 @@ export async function getCandidate(id: string): Promise<CandidateDetail> {
 }
 
 export async function deactivateCandidate(id: string): Promise<void> {
-  await apiClient.patch(`${API_ENDPOINTS.candidates.root}/${id}/desactive`)
+  await apiClient.patch(`${API_ENDPOINTS.candidates.root}/${id}/deactivate`)
 }
 
 export async function activateCandidate(id: string): Promise<Candidate> {
   const { data } = await apiClient.patch<CandidatePayload>(
-    `${API_ENDPOINTS.candidates.root}/${id}/active`,
+    `${API_ENDPOINTS.candidates.root}/${id}/activate`,
   )
   return candidateMapper.toDomain(toDto(data))
 }
