@@ -12,6 +12,7 @@ import type {
   ElectorImportResponse,
   ElectorQueryParams,
   ElectorsListResponse,
+  UpdateElectorPayload,
 } from '../types'
 
 type ElectorFilterParams = Pick<
@@ -57,6 +58,13 @@ export async function getElector(id: string): Promise<ElectorDetail> {
     `${API_ENDPOINTS.electors.root}/${id}`,
   )
   return electorMapper.toDetailDomain(toDetailDto(data))
+}
+
+export async function updateElector(
+  id: string,
+  payload: UpdateElectorPayload,
+): Promise<void> {
+  await apiClient.put(`${API_ENDPOINTS.electors.root}/${id}`, payload)
 }
 
 export async function importElectors(

@@ -16,4 +16,5 @@ export type {
   ElectorQueryParams,
   ElectorsListResponse,
   ElectorsMeta,
+  UpdateElectorPayload,
 } from './elector.dto'

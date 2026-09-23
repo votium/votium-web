@@ -2,6 +2,7 @@ export {
   ElectorDetailCard,
   ElectorDetailView,
   ElectorElections,
+  ElectorFormModal,
   ElectorImportForm,
   ElectorStatusConfirmDialog,
   ElectorsTable,
@@ -15,10 +16,13 @@ export {
   getElector,
   getElectors,
   importElectors,
+  updateElector,
   validateCsvSize,
   validateCsvStructure,
 } from './services'
 export type { CsvValidation } from './services'
+export { updateElectorSchema } from './schemas'
+export type { UpdateElectorFormData } from './schemas'
 export type {
   Elector,
   ElectorDetail,
@@ -37,4 +41,5 @@ export type {
   ElectorQueryParams,
   ElectorsListResponse,
   ElectorsMeta,
+  UpdateElectorPayload,
 } from './types'
