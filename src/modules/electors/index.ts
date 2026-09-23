@@ -1,7 +1,13 @@
-export { ElectorImportForm, ElectorsTable } from './components'
+export {
+  ElectorImportForm,
+  ElectorStatusConfirmDialog,
+  ElectorsTable,
+} from './components'
 export { useElectors, useElectorsImport } from './hooks'
 export type { ElectorsImportPhase } from './hooks'
 export {
+  activateElector,
+  deactivateElector,
   downloadFailedRows,
   getElectors,
   importElectors,

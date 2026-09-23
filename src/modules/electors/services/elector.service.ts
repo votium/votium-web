@@ -67,3 +67,11 @@ export async function importElectors(
   )
   return electorMapper.toImportSummary(data)
 }
+
+export async function deactivateElector(id: string): Promise<void> {
+  await apiClient.patch(`${API_ENDPOINTS.electors.root}/${id}/deactivate`)
+}
+
+export async function activateElector(id: string): Promise<void> {
+  await apiClient.patch(`${API_ENDPOINTS.electors.root}/${id}/activate`)
+}
