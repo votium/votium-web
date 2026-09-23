@@ -47,6 +47,15 @@ export interface ElectorQueryParams {
   limit: number
 }
 
+export interface UpdateElectorPayload {
+  firstName: string
+  lastName: string
+  identification: string
+  studentCode: string
+  programCode: string
+  email: string
+}
+
 export interface ElectorImportRowErrorDTO {
   row: number
   field?: string

@@ -7,6 +7,7 @@ import { Eye, Pencil, Power, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PAGE_SIZE_OPTIONS, useElectors } from '../hooks'
+import { ElectorFormModal } from './ElectorFormModal'
 import { ElectorStatusConfirmDialog } from './ElectorStatusConfirmDialog'
 import type { Elector } from '../types'
 
@@ -22,9 +23,11 @@ function fullName(elector: Elector): string {
 
 function RowActions({
   elector,
+  onEdit,
   onToggleStatus,
 }: {
   elector: Elector
+  onEdit: (elector: Elector) => void
   onToggleStatus: (elector: Elector) => void
 }) {
   const { user } = useAuth()
@@ -53,13 +56,13 @@ function RowActions({
       </Tooltip>
       {canManage && (
         <>
-          <Tooltip label="Editar votante (tarea futura)" side="top">
+          <Tooltip label="Editar votante" side="top">
             <Button
               size="sm"
               variant="ghost"
               iconOnly
-              disabled
               aria-label={`Editar ${name}`}
+              onClick={() => onEdit(elector)}
               icon={<Pencil className="h-4 w-4" />}
             />
           </Tooltip>
@@ -87,6 +90,7 @@ export function ElectorsTable() {
   const navigate = useNavigate()
   const canManage = user?.role === USER_ROLES.ADMINISTRATOR
   const [statusTarget, setStatusTarget] = useState<Elector | null>(null)
+  const [editingElector, setEditingElector] = useState<Elector | null>(null)
   const {
     electors,
     total,
@@ -133,7 +137,11 @@ export function ElectorsTable() {
       header: 'Acciones',
       align: 'end',
       cell: (elector) => (
-        <RowActions elector={elector} onToggleStatus={setStatusTarget} />
+        <RowActions
+          elector={elector}
+          onEdit={setEditingElector}
+          onToggleStatus={setStatusTarget}
+        />
       ),
     },
   ]
@@ -227,6 +235,17 @@ export function ElectorsTable() {
               }
         }
       />
+      {editingElector && (
+        <ElectorFormModal
+          key={editingElector.id}
+          electorId={editingElector.id}
+          open
+          onOpenChange={(open) => {
+            if (!open) setEditingElector(null)
+          }}
+          onSuccess={reload}
+        />
+      )}
       {statusTarget && (
         <ElectorStatusConfirmDialog
           key={statusTarget.id}
