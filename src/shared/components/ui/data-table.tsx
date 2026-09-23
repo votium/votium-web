@@ -77,6 +77,7 @@ export interface DataTableProps<TData> {
   /** Hides the pagination nav and the page-size selector (single-page lists). */
   hidePagination?: boolean
   rowKey: (row: TData) => string | number
+  rowClassName?: (row: TData) => string | undefined
   isLoading?: boolean
   error?: string | null
   onRetry?: () => void
@@ -154,6 +155,7 @@ export function DataTable<TData>({
   pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
   hidePagination = false,
   rowKey,
+  rowClassName,
   isLoading = false,
   error = null,
   onRetry,
@@ -409,6 +411,7 @@ export function DataTable<TData>({
                           className={cn(
                             'hover:bg-neutral-50',
                             isSelected && 'bg-primary-50',
+                            rowClassName?.(row),
                           )}
                         >
                           {selection && (
@@ -469,7 +472,10 @@ export function DataTable<TData>({
                       const selectable =
                         !isRowSelectable || isRowSelectable(row)
                       return (
-                        <li key={key} className="p-4">
+                        <li
+                          key={key}
+                          className={cn('p-4', rowClassName?.(row))}
+                        >
                           <dl className="divide-y divide-neutral-100">
                             {columns.map((column) => (
                               <div

@@ -18,6 +18,17 @@ export interface Candidate {
   createdAt: Date
 }
 
+export interface CandidateElection {
+  id: string
+  name: string
+  status: string
+}
+
+export interface CandidateDetail extends Candidate {
+  elections: CandidateElection[]
+  isCurrentlyActive: boolean
+}
+
 export interface CandidateFilters {
   studentCode: string
   programCode: string
@@ -28,4 +39,6 @@ export interface CandidateQueryParams {
   studentCode?: string
   programCode?: string
   status?: CandidateStatus
+  page: number
+  limit: number
 }

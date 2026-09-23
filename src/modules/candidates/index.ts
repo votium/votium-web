@@ -1,17 +1,24 @@
 export {
+  CandidateDetailCard,
+  CandidateDetailView,
+  CandidateElections,
   CandidateFormModal,
   CandidateStatusConfirmDialog,
   CandidatesTable,
 } from './components'
 export type {
+  CandidateDetailCardProps,
+  CandidateDetailViewProps,
+  CandidateElectionsProps,
   CandidateFormModalProps,
   CandidateStatusConfirmDialogProps,
 } from './components'
-export { useCandidates } from './hooks'
+export { useCandidate, useCandidates } from './hooks'
 export {
   activateCandidate,
   createCandidate,
   deactivateCandidate,
+  getCandidate,
   getCandidates,
   updateCandidate,
 } from './services'
@@ -28,11 +35,17 @@ export type {
 } from './schemas'
 export type {
   Candidate,
+  CandidateDetail,
+  CandidateDTO,
+  CandidateDetailDTO,
+  CandidateElection,
+  CandidateElectionDTO,
   CandidateFilters,
   CandidateFormMode,
   CandidateQueryParams,
   CandidateStatus,
-  CandidateDTO,
+  CandidatesListResponse,
+  CandidatesMeta,
   CreateCandidatePayload,
   UpdateCandidatePayload,
 } from './types'

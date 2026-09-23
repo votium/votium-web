@@ -5,12 +5,14 @@ import {
 import { apiClient } from '@/shared/lib/api'
 import { electorMapper } from '../mappers'
 import type { ElectorListResult } from '../mappers'
-import type { ElectorFilters } from '../types'
+import type { ElectorDetail, ElectorFilters } from '../types'
 import type { ElectorImportSummary } from '../types'
 import type {
+  ElectorDetailDTO,
   ElectorImportResponse,
   ElectorQueryParams,
   ElectorsListResponse,
+  UpdateElectorPayload,
 } from '../types'
 
 type ElectorFilterParams = Pick<
@@ -44,6 +46,27 @@ export async function getElectors(
   return electorMapper.toListResult(data)
 }
 
+type ElectorDetailPayload = ElectorDetailDTO | { data?: ElectorDetailDTO }
+
+function toDetailDto(payload: ElectorDetailPayload): ElectorDetailDTO {
+  if (payload && 'data' in payload && payload.data) return payload.data
+  return payload as ElectorDetailDTO
+}
+
+export async function getElector(id: string): Promise<ElectorDetail> {
+  const { data } = await apiClient.get<ElectorDetailPayload>(
+    `${API_ENDPOINTS.electors.root}/${id}`,
+  )
+  return electorMapper.toDetailDomain(toDetailDto(data))
+}
+
+export async function updateElector(
+  id: string,
+  payload: UpdateElectorPayload,
+): Promise<void> {
+  await apiClient.put(`${API_ENDPOINTS.electors.root}/${id}`, payload)
+}
+
 export async function importElectors(
   file: File,
   onUploadProgress?: (percent: number) => void,
@@ -66,4 +89,12 @@ export async function importElectors(
     },
   )
   return electorMapper.toImportSummary(data)
+}
+
+export async function deactivateElector(id: string): Promise<void> {
+  await apiClient.patch(`${API_ENDPOINTS.electors.root}/${id}/deactivate`)
+}
+
+export async function activateElector(id: string): Promise<void> {
+  await apiClient.patch(`${API_ENDPOINTS.electors.root}/${id}/activate`)
 }

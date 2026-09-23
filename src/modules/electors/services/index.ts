@@ -1,4 +1,11 @@
-export { getElectors, importElectors } from './elector.service'
+export {
+  activateElector,
+  deactivateElector,
+  getElector,
+  getElectors,
+  importElectors,
+  updateElector,
+} from './elector.service'
 export { validateCsvSize, validateCsvStructure } from './csv-validator'
 export type { CsvValidation } from './csv-validator'
 export { downloadFailedRows } from './import-download'

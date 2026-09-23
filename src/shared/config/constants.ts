@@ -24,6 +24,7 @@ export const ROUTES = {
       candidates: '/management/candidates',
       candidateShow: '/management/candidates/:id',
       electors: '/management/electors',
+      electorShow: '/management/electors/:id',
       electorsImport: '/management/electors/import',
       logs: '/management/logs',
       settings: '/management/settings',
@@ -104,6 +105,13 @@ export const ERROR_MESSAGES = {
   candidateInvalidIdFormat: 'Formato de identificador inválido.',
   candidateNotFound: 'El candidato no fue encontrado.',
   candidateRequiresAdmin:
+    'Debes tener rol de administrador para realizar esta acción.',
+  electorAlreadyActive: 'El votante ya se encuentra activo.',
+  electorInActiveElection:
+    'No se puede desactivar el votante porque está incluido en el padrón de una elección pendiente o en curso.',
+  electorInvalidIdFormat: 'Formato de identificador inválido.',
+  electorNotFound: 'El votante no fue encontrado.',
+  electorRequiresAdmin:
     'Debes tener rol de administrador para realizar esta acción.',
   tooManyRequests: 'Too many requests. Please try again shortly.',
   server: 'Something went wrong. Please try again.',

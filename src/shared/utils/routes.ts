@@ -33,3 +33,10 @@ export function isRouteActive(
   }
   return pathname.startsWith(`${to}/`)
 }
+
+export function routeTo(route: string, params: Record<string, string>): string {
+  return Object.entries(params).reduce(
+    (result, [key, value]) => result.replace(`:${key}`, value),
+    route,
+  )
+}
