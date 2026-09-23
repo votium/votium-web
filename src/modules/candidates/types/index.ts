@@ -11,6 +11,8 @@ export type {
   CandidateDetailDTO,
   CandidateDTO,
   CandidateElectionDTO,
+  CandidatesListResponse,
+  CandidatesMeta,
   CreateCandidatePayload,
   UpdateCandidatePayload,
 } from './candidate.dto'

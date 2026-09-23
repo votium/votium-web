@@ -1,2 +1,2 @@
 export { useCandidate } from './useCandidate'
-export { useCandidates } from './useCandidates'
+export { PAGE_SIZE_OPTIONS, useCandidates } from './useCandidates'
