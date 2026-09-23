@@ -1,6 +1,10 @@
-import type { Elector } from '../types'
+import type { Elector, ElectorDetail } from '../types'
 import type { ElectorImportSummary } from '../types'
-import type { ElectorDTO, ElectorsListResponse } from '../types'
+import type {
+  ElectorDTO,
+  ElectorDetailDTO,
+  ElectorsListResponse,
+} from '../types'
 
 export interface ElectorListResult {
   electors: Elector[]
@@ -17,6 +21,21 @@ export const electorMapper = {
   },
   toDomainList(dtos: ElectorDTO[]): Elector[] {
     return dtos.map((dto) => electorMapper.toDomain(dto))
+  },
+  toDetailDomain(dto: ElectorDetailDTO): ElectorDetail {
+    return {
+      ...electorMapper.toDomain(dto),
+      status: dto.isActive ? 'ACTIVE' : 'INACTIVE',
+      identification: dto.identification ?? '',
+      updatedAt: new Date(dto.updatedAt),
+      elections: dto.elections.map((election) => ({
+        id: election.id,
+        name: election.name,
+        status: election.status,
+        isEligible: election.isEligible,
+        hasVoted: election.hasVoted,
+      })),
+    }
   },
   toListResult(response: ElectorsListResponse): ElectorListResult {
     return {

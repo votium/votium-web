@@ -5,9 +5,10 @@ import {
 import { apiClient } from '@/shared/lib/api'
 import { electorMapper } from '../mappers'
 import type { ElectorListResult } from '../mappers'
-import type { ElectorFilters } from '../types'
+import type { ElectorDetail, ElectorFilters } from '../types'
 import type { ElectorImportSummary } from '../types'
 import type {
+  ElectorDetailDTO,
   ElectorImportResponse,
   ElectorQueryParams,
   ElectorsListResponse,
@@ -42,6 +43,20 @@ export async function getElectors(
     },
   )
   return electorMapper.toListResult(data)
+}
+
+type ElectorDetailPayload = ElectorDetailDTO | { data?: ElectorDetailDTO }
+
+function toDetailDto(payload: ElectorDetailPayload): ElectorDetailDTO {
+  if (payload && 'data' in payload && payload.data) return payload.data
+  return payload as ElectorDetailDTO
+}
+
+export async function getElector(id: string): Promise<ElectorDetail> {
+  const { data } = await apiClient.get<ElectorDetailPayload>(
+    `${API_ENDPOINTS.electors.root}/${id}`,
+  )
+  return electorMapper.toDetailDomain(toDetailDto(data))
 }
 
 export async function importElectors(

@@ -1,5 +1,7 @@
 export type {
   Elector,
+  ElectorDetail,
+  ElectorElection,
   ElectorFilters,
   ElectorImportRowError,
   ElectorImportSummary,
@@ -7,6 +9,8 @@ export type {
 } from './elector.types'
 export type {
   ElectorDTO,
+  ElectorDetailDTO,
+  ElectorElectionDTO,
   ElectorImportResponse,
   ElectorImportRowErrorDTO,
   ElectorQueryParams,

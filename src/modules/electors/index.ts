@@ -1,14 +1,18 @@
 export {
+  ElectorDetailCard,
+  ElectorDetailView,
+  ElectorElections,
   ElectorImportForm,
   ElectorStatusConfirmDialog,
   ElectorsTable,
 } from './components'
-export { useElectors, useElectorsImport } from './hooks'
+export { useElector, useElectors, useElectorsImport } from './hooks'
 export type { ElectorsImportPhase } from './hooks'
 export {
   activateElector,
   deactivateElector,
   downloadFailedRows,
+  getElector,
   getElectors,
   importElectors,
   validateCsvSize,
@@ -17,6 +21,8 @@ export {
 export type { CsvValidation } from './services'
 export type {
   Elector,
+  ElectorDetail,
+  ElectorElection,
   ElectorFilters,
   ElectorImportRowError,
   ElectorImportSummary,
@@ -24,6 +30,8 @@ export type {
 } from './types'
 export type {
   ElectorDTO,
+  ElectorDetailDTO,
+  ElectorElectionDTO,
   ElectorImportResponse,
   ElectorImportRowErrorDTO,
   ElectorQueryParams,

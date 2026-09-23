@@ -1,6 +1,7 @@
 export {
   activateElector,
   deactivateElector,
+  getElector,
   getElectors,
   importElectors,
 } from './elector.service'

@@ -1,4 +1,7 @@
 export { ElectorsTable } from './ElectorsTable'
+export { ElectorDetailCard } from './ElectorDetailCard'
+export { ElectorDetailView } from './ElectorDetailView'
+export { ElectorElections } from './ElectorElections'
 export { ElectorImportForm } from './ElectorImportForm'
 export { ElectorImportInstructions } from './ElectorImportInstructions'
 export { ElectorImportProgress } from './ElectorImportProgress'
