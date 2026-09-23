@@ -105,6 +105,13 @@ export const ERROR_MESSAGES = {
   candidateNotFound: 'El candidato no fue encontrado.',
   candidateRequiresAdmin:
     'Debes tener rol de administrador para realizar esta acción.',
+  electorAlreadyActive: 'El votante ya se encuentra activo.',
+  electorInActiveElection:
+    'No se puede desactivar el votante porque está incluido en el padrón de una elección pendiente o en curso.',
+  electorInvalidIdFormat: 'Formato de identificador inválido.',
+  electorNotFound: 'El votante no fue encontrado.',
+  electorRequiresAdmin:
+    'Debes tener rol de administrador para realizar esta acción.',
   tooManyRequests: 'Too many requests. Please try again shortly.',
   server: 'Something went wrong. Please try again.',
   unexpected: 'An unexpected error occurred. Please try again.',
