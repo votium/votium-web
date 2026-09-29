@@ -1,5 +1,5 @@
-import { createBrowserRouter } from 'react-router-dom'
-import { AuthGuard, PublicOnlyGuard } from '@/shared/components/auth'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { AuthGuard, PublicOnlyGuard, RoleGuard } from '@/shared/components/auth'
 import { ElectorLayout, ManagementLayout } from '@/shared/components/layouts'
 import { ROUTES, USER_ROLES } from '@/shared/config/constants'
 import { lazyImport } from './helpers/lazy'
@@ -111,9 +111,22 @@ const ElectorShowPage = lazyImport(() =>
 const LogsPage = lazyImport(() =>
   import('@/pages/management/LogsPage').then((m) => ({ default: m.LogsPage })),
 )
-const SettingsPage = lazyImport(() =>
-  import('@/pages/management/SettingsPage').then((m) => ({
-    default: m.SettingsPage,
+const SettingsLayout = lazyImport(() =>
+  import('@/modules/settings').then((m) => ({ default: m.SettingsLayout })),
+)
+const SettingsAccessDenied = lazyImport(() =>
+  import('@/modules/settings').then((m) => ({
+    default: m.SettingsAccessDenied,
+  })),
+)
+const SettingsUsersPage = lazyImport(() =>
+  import('@/pages/management/settings/SettingsUsersPage').then((m) => ({
+    default: m.SettingsUsersPage,
+  })),
+)
+const SettingsAuditorsPage = lazyImport(() =>
+  import('@/pages/management/settings/SettingsAuditorsPage').then((m) => ({
+    default: m.SettingsAuditorsPage,
   })),
 )
 
@@ -247,7 +260,37 @@ export const router = createBrowserRouter([
         ),
       },
       { path: 'logs', element: <LazilyLoaded component={LogsPage} /> },
-      { path: 'settings', element: <LazilyLoaded component={SettingsPage} /> },
+      {
+        path: 'settings',
+        element: (
+          <RoleGuard
+            allowedRoles={[USER_ROLES.ADMINISTRATOR]}
+            redirectTo={ROUTES.public.managementLogin}
+            deniedFallback={<LazilyLoaded component={SettingsAccessDenied} />}
+          >
+            <LazilyLoaded component={SettingsLayout} />
+          </RoleGuard>
+        ),
+        children: [
+          {
+            index: true,
+            element: (
+              <Navigate
+                to={ROUTES.protected.management.settingsUsers}
+                replace
+              />
+            ),
+          },
+          {
+            path: 'users',
+            element: <LazilyLoaded component={SettingsUsersPage} />,
+          },
+          {
+            path: 'auditors',
+            element: <LazilyLoaded component={SettingsAuditorsPage} />,
+          },
+        ],
+      },
     ],
   },
   {

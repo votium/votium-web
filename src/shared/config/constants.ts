@@ -28,6 +28,8 @@ export const ROUTES = {
       electorsImport: '/management/electors/import',
       logs: '/management/logs',
       settings: '/management/settings',
+      settingsUsers: '/management/settings/users',
+      settingsAuditors: '/management/settings/auditors',
     },
   },
   notFound: '*',
@@ -60,17 +62,19 @@ export const API_ENDPOINTS = {
     root: '/api/v1/electors',
     import: '/api/v1/electors/import',
   },
+  users: {
+    root: '/api/v1/users',
+  },
 } as const
+
+export const TEMPORARY_ADMINISTRATOR_ROLE_ID =
+  '242755e7-d9f9-4ec4-a9a5-a3bc8d61ab63' as const
 
 export const MFA_CODE_LENGTH = 6 as const
 
 export const MFA_CODE_TTL_SECONDS = 5 * 60
 
 export const MFA_RESEND_COOLDOWN_MS = 3 * 60 * 1000
-
-export const ADMIN_ONLY_MANAGEMENT_PAGES: readonly string[] = [
-  ROUTES.protected.management.settings,
-]
 
 export const ELECTOR_CSV_REQUIRED_COLUMNS: readonly string[] = [
   'firstName',
@@ -112,6 +116,11 @@ export const ERROR_MESSAGES = {
   electorInvalidIdFormat: 'Formato de identificador inválido.',
   electorNotFound: 'El votante no fue encontrado.',
   electorRequiresAdmin:
+    'Debes tener rol de administrador para realizar esta acción.',
+  userEmailAlreadyRegistered: 'El correo electrónico ya está registrado.',
+  userSelfDisable: 'No puedes desactivar tu propia cuenta.',
+  userNotFound: 'El usuario no fue encontrado.',
+  userRequiresAdmin:
     'Debes tener rol de administrador para realizar esta acción.',
   tooManyRequests: 'Too many requests. Please try again shortly.',
   server: 'Something went wrong. Please try again.',
