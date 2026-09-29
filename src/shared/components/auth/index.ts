@@ -1,4 +1,6 @@
 export { AuthGuard, PublicOnlyGuard } from './AuthGuard'
+export { RoleGuard } from './RoleGuard'
+export type { RoleGuardProps } from './RoleGuard'
 export { SessionRestorer } from './SessionRestorer'
 export { AuthShell } from './AuthShell'
 export type { AuthShellProps } from './AuthShell'

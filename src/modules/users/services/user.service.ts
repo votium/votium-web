@@ -1,0 +1,39 @@
+import { API_ENDPOINTS, USER_ROLES } from '@/shared/config/constants'
+import { apiClient } from '@/shared/lib/api'
+import { userMapper } from '../mappers'
+import type { UserListResult } from '../mappers'
+import type { UserFilters, UserQueryParams } from '../types'
+import type { CreateUserPayload, UsersListResponse } from '../types'
+
+type UserFilterParams = Pick<UserQueryParams, 'search' | 'status' | 'role'>
+
+function toQueryParams(filters: UserFilters): UserFilterParams {
+  const search = filters.search.trim()
+  return {
+    search: search || undefined,
+    status: filters.status || undefined,
+    role: USER_ROLES.ADMINISTRATOR,
+  }
+}
+
+export async function getUsers(
+  filters: UserFilters,
+  page: number,
+  limit: number,
+): Promise<UserListResult> {
+  const { data } = await apiClient.get<UsersListResponse>(
+    API_ENDPOINTS.users.root,
+    {
+      params: { ...toQueryParams(filters), page, limit },
+    },
+  )
+  return userMapper.toListResult(data)
+}
+
+export async function createUser(payload: CreateUserPayload): Promise<void> {
+  await apiClient.post(API_ENDPOINTS.users.root, payload)
+}
+
+export async function disableUser(id: string): Promise<void> {
+  await apiClient.patch(`${API_ENDPOINTS.users.root}/${id}/disable`)
+}

@@ -2,7 +2,9 @@ import {
   LayoutDashboard,
   ScrollText,
   Settings,
+  ShieldCheck,
   UserCheck,
+  UserCog,
   Users,
   Vote,
 } from 'lucide-react'
@@ -43,6 +45,20 @@ const settingsNavItem: NavItem = {
   label: 'Configuración',
   to: ROUTES.protected.management.settings,
   icon: Settings,
+  children: [
+    {
+      label: 'Usuarios',
+      to: ROUTES.protected.management.settingsUsers,
+      icon: UserCog,
+    },
+    {
+      label: 'Auditores',
+      to: ROUTES.protected.management.settingsAuditors,
+      icon: ShieldCheck,
+      disabled: true,
+      hint: 'Próximamente',
+    },
+  ],
 }
 
 export function getManagementNav(role: UserRole | undefined): NavItem[] {
