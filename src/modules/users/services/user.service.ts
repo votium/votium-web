@@ -1,5 +1,6 @@
-import { API_ENDPOINTS, USER_ROLES } from '@/shared/config/constants'
+import { API_ENDPOINTS } from '@/shared/config/constants'
 import { apiClient } from '@/shared/lib/api'
+import type { UserRole } from '@/shared/types/auth.types'
 import { userMapper } from '../mappers'
 import type { UserListResult } from '../mappers'
 import type { UserFilters, UserQueryParams } from '../types'
@@ -7,12 +8,12 @@ import type { CreateUserPayload, UsersListResponse } from '../types'
 
 type UserFilterParams = Pick<UserQueryParams, 'search' | 'status' | 'role'>
 
-function toQueryParams(filters: UserFilters): UserFilterParams {
+function toQueryParams(filters: UserFilters, role: UserRole): UserFilterParams {
   const search = filters.search.trim()
   return {
     search: search || undefined,
     status: filters.status || undefined,
-    role: USER_ROLES.ADMINISTRATOR,
+    role,
   }
 }
 
@@ -20,11 +21,12 @@ export async function getUsers(
   filters: UserFilters,
   page: number,
   limit: number,
+  role: UserRole,
 ): Promise<UserListResult> {
   const { data } = await apiClient.get<UsersListResponse>(
     API_ENDPOINTS.users.root,
     {
-      params: { ...toQueryParams(filters), page, limit },
+      params: { ...toQueryParams(filters, role), page, limit },
     },
   )
   return userMapper.toListResult(data)

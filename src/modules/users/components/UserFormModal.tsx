@@ -30,6 +30,7 @@ const FORM_FIELDS: readonly FieldRef[] = [
   { path: 'lastName', id: 'lastName' },
   { path: 'email', id: 'email' },
   { path: 'password', id: 'password' },
+  { path: 'confirmPassword', id: 'confirmPassword' },
 ]
 
 const DEFAULT_VALUES: CreateUserFormData = {
@@ -37,6 +38,7 @@ const DEFAULT_VALUES: CreateUserFormData = {
   lastName: '',
   email: '',
   password: '',
+  confirmPassword: '',
 }
 
 function hasErrorAtPath<T extends FieldValues>(
@@ -203,6 +205,15 @@ export function UserFormModal({
           required
           autoComplete="new-password"
           {...register('password')}
+        />
+        <PasswordInput
+          id="confirmPassword"
+          label="Confirmar contraseña"
+          placeholder="Repite la contraseña del usuario"
+          error={errors.confirmPassword?.message}
+          required
+          autoComplete="new-password"
+          {...register('confirmPassword')}
         />
 
         {errors.root?.serverError?.message && (

@@ -55,8 +55,6 @@ const settingsNavItem: NavItem = {
       label: 'Auditores',
       to: ROUTES.protected.management.settingsAuditors,
       icon: ShieldCheck,
-      disabled: true,
-      hint: 'Próximamente',
     },
   ],
 }

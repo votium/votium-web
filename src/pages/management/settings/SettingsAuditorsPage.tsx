@@ -1,10 +1,17 @@
-import { PagePlaceholder } from '@/shared/components/PagePlaceholder'
+import { useId } from 'react'
+import { AuditorsTable } from '@/modules/users'
+import { usePage } from '@/shared/hooks/usePage'
 
 export function SettingsAuditorsPage() {
+  const titleId = useId()
+  usePage('Auditores')
+
   return (
-    <PagePlaceholder
-      title="Auditores"
-      description="La gestión de cuentas de auditores estará disponible próximamente. Por ahora los auditores reciben su acceso por invitación."
-    />
+    <section aria-labelledby={titleId} className="space-y-4">
+      <h1 id={titleId} className="text-2xl font-semibold text-neutral-900">
+        Auditores
+      </h1>
+      <AuditorsTable />
+    </section>
   )
 }

@@ -1,9 +1,14 @@
 export {
+  AuditorFormModal,
+  AuditorsTable,
+  AuditorStatusConfirmDialog,
   UserFormModal,
   UsersTable,
   UserStatusConfirmDialog,
 } from './components'
 export type {
+  AuditorFormModalProps,
+  AuditorStatusConfirmDialogProps,
   UserFormModalProps,
   UserStatusConfirmDialogProps,
 } from './components'
