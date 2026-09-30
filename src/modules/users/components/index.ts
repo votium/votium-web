@@ -1,3 +1,8 @@
+export { AuditorFormModal } from './AuditorFormModal'
+export type { AuditorFormModalProps } from './AuditorFormModal'
+export { AuditorsTable } from './AuditorsTable'
+export { AuditorStatusConfirmDialog } from './AuditorStatusConfirmDialog'
+export type { AuditorStatusConfirmDialogProps } from './AuditorStatusConfirmDialog'
 export { UserFormModal } from './UserFormModal'
 export type { UserFormModalProps } from './UserFormModal'
 export { UsersTable } from './UsersTable'
