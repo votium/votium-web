@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { normalizeError } from '@/shared/lib/api'
 import type { ApiError } from '@/shared/types/api.types'
+import type { UserRole } from '@/shared/types/auth.types'
 import { getUsers } from '../services'
 import type { User, UserFilters, UserStatusFilter } from '../types'
 
@@ -29,7 +30,7 @@ function sameFilters(a: UserFilters, b: UserFilters): boolean {
   return a.search === b.search && a.status === b.status
 }
 
-export function useUsers() {
+export function useUsers(role: UserRole) {
   const [searchParams, setSearchParams] = useSearchParams()
   const page = parsePositiveInt(searchParams.get('page'), 1)
   const limit = parseLimit(searchParams.get('limit'))
@@ -121,7 +122,7 @@ export function useUsers() {
       setIsLoading(true)
       setError(null)
       try {
-        const result = await getUsers(debouncedFilters, page, limit)
+        const result = await getUsers(debouncedFilters, page, limit, role)
         if (!active) return
         setUsers(result.users)
         setTotal(result.total)
@@ -141,7 +142,7 @@ export function useUsers() {
     return () => {
       active = false
     }
-  }, [debouncedFilters, page, limit, reloadKey, setPage])
+  }, [debouncedFilters, page, limit, reloadKey, role, setPage])
 
   return {
     users,

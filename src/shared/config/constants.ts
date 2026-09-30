@@ -67,8 +67,15 @@ export const API_ENDPOINTS = {
   },
 } as const
 
+// TODO: sustituir por el id del rol resuelto desde `GET /api/v1/roles`
+// cuando ese endpoint exista.
 export const TEMPORARY_ADMINISTRATOR_ROLE_ID =
   '242755e7-d9f9-4ec4-a9a5-a3bc8d61ab63' as const
+
+// TODO: sustituir por el id del rol AUDITOR resuelto desde `GET /api/v1/roles`
+// cuando ese endpoint exista.
+export const TEMPORARY_AUDITOR_ROLE_ID =
+  '8cc38cf4-b3e5-448c-9cd8-22988d10f695' as const
 
 export const MFA_CODE_LENGTH = 6 as const
 
@@ -122,6 +129,7 @@ export const ERROR_MESSAGES = {
   userNotFound: 'El usuario no fue encontrado.',
   userRequiresAdmin:
     'Debes tener rol de administrador para realizar esta acción.',
+  auditorLastActive: 'Debe existir al menos un auditor activo en el sistema.',
   tooManyRequests: 'Too many requests. Please try again shortly.',
   server: 'Something went wrong. Please try again.',
   unexpected: 'An unexpected error occurred. Please try again.',

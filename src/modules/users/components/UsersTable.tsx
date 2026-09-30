@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Plus, Power } from 'lucide-react'
 import { Badge, Button, DataTable, Tooltip } from '@/shared/components/ui'
 import type { DataTableColumn, DataTableFilter } from '@/shared/components/ui'
+import { USER_ROLES } from '@/shared/config/constants'
 import { useAuth } from '@/shared/hooks/useAuth'
 import { formatDate } from '@/shared/utils/formatters'
 import { roleLabel } from '@/shared/utils/roles'
@@ -72,7 +73,7 @@ export function UsersTable() {
     setPageSize,
     clearFilters,
     hasActiveFilters,
-  } = useUsers()
+  } = useUsers(USER_ROLES.ADMINISTRATOR)
   const [modalOpen, setModalOpen] = useState(false)
   const [statusTarget, setStatusTarget] = useState<User | null>(null)
 

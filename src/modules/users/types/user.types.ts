@@ -1,6 +1,6 @@
 import type { UserRole } from '@/shared/types/auth.types'
 
-export type UserStatus = 'ACTIVE' | 'INACTIVE'
+export type UserStatus = 'ACTIVE' | 'DISABLED'
 
 export type UserStatusFilter = 'ACTIVE' | 'DISABLED'
 
