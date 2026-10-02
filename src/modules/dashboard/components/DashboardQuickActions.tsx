@@ -1,11 +1,11 @@
-import { useId } from 'react'
 import { Link } from 'react-router-dom'
-import { Upload, UserCheck, UserPlus, Users, Vote } from 'lucide-react'
+import { Upload, UserCheck, UserPlus, Users, Vote, Zap } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Card } from '@/shared/components/ui'
 import { ROUTES, USER_ROLES } from '@/shared/config/constants'
 import { useAuth } from '@/shared/hooks/useAuth'
 import type { UserRole } from '@/shared/types/auth.types'
+import { DashboardSection } from './DashboardSection'
 
 interface QuickAction {
   label: string
@@ -73,7 +73,6 @@ const QUICK_ACTIONS: { roles: UserRole[]; action: QuickAction }[] = [
 
 export function DashboardQuickActions() {
   const { user } = useAuth()
-  const titleId = useId()
   const role = user?.role
   const actions = role
     ? QUICK_ACTIONS.filter((entry) => entry.roles.includes(role)).map(
@@ -86,20 +85,21 @@ export function DashboardQuickActions() {
   }
 
   return (
-    <section aria-labelledby={titleId} className="space-y-4">
-      <h2 id={titleId} className="text-lg font-semibold text-neutral-900">
-        Acciones rápidas
-      </h2>
+    <DashboardSection
+      title="Acciones rápidas"
+      description="Atajos a las tareas más frecuentes del portal."
+      icon={Zap}
+    >
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {actions.map(({ label, description, to, icon: Icon }) => (
           <Card key={to}>
             <Link
               to={to}
-              className="focus-visible:ring-primary-500 flex h-full min-h-11 items-start gap-3 rounded-lg p-4 transition-colors hover:bg-neutral-50 focus-visible:ring-2 focus-visible:outline-none"
+              className="focus-visible:ring-primary-500 hover:bg-primary-50/60 flex h-full min-h-11 items-start gap-3 rounded-lg p-4 transition-colors focus-visible:ring-2 focus-visible:outline-none"
             >
               <span
                 aria-hidden="true"
-                className="text-primary-600 mt-0.5 shrink-0"
+                className="bg-primary-50 text-primary-600 mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
               >
                 <Icon className="h-5 w-5" />
               </span>
@@ -115,6 +115,6 @@ export function DashboardQuickActions() {
           </Card>
         ))}
       </div>
-    </section>
+    </DashboardSection>
   )
 }
