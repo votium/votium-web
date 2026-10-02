@@ -1,6 +1,7 @@
 import type {
   DashboardTotals,
   ElectionStatusCounts,
+  ElectionStatusKey,
   RecentActivityEntry,
   UpcomingElection,
 } from '../types'
@@ -11,6 +12,19 @@ import type {
   UpcomingElectionDTO,
 } from '../types'
 
+const ELECTION_STATUS_KEYS: ElectionStatusKey[] = [
+  'PENDING',
+  'CREATED',
+  'ACTIVE',
+  'CLOSED',
+  'PUBLISHED',
+]
+
+/** Alias tolerado porque el backend nombra el estado en curso como `ACTIVED`. */
+const ELECTION_STATUS_ALIASES: Record<string, ElectionStatusKey> = {
+  ACTIVED: 'ACTIVE',
+}
+
 function toCount(value: number | undefined): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : 0
 }
@@ -18,6 +32,14 @@ function toCount(value: number | undefined): number {
 function toPercentage(value: number | null | undefined): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return 0
   return Math.min(100, Math.max(0, value))
+}
+
+function normalizeStatusKey(rawKey: string): ElectionStatusKey | null {
+  const key = rawKey.trim().toUpperCase()
+  const resolved = ELECTION_STATUS_ALIASES[key] ?? key
+  return ELECTION_STATUS_KEYS.includes(resolved as ElectionStatusKey)
+    ? (resolved as ElectionStatusKey)
+    : null
 }
 
 export const dashboardMapper = {
@@ -29,16 +51,18 @@ export const dashboardMapper = {
     }
   },
   toStatusCounts(dto: ElectionStatusCountsResponse): ElectionStatusCounts {
-    const counts: ElectionStatusCounts = {
-      created: toCount(dto.created),
-      published: toCount(dto.published),
-      active: toCount(dto.active),
-      closed: toCount(dto.closed),
+    const counts = {} as Record<string, number>
+    for (const [rawKey, value] of Object.entries(dto)) {
+      const key = normalizeStatusKey(rawKey)
+      if (key) counts[key] = toCount(value)
     }
-    if (typeof dto.pending === 'number') {
-      counts.pending = toCount(dto.pending)
+    return {
+      PENDING: toCount(counts.PENDING),
+      CREATED: toCount(counts.CREATED),
+      ACTIVE: toCount(counts.ACTIVE),
+      CLOSED: toCount(counts.CLOSED),
+      PUBLISHED: toCount(counts.PUBLISHED),
     }
-    return counts
   },
   toUpcomingElection(dto: UpcomingElectionDTO): UpcomingElection {
     return {

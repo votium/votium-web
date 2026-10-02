@@ -5,14 +5,14 @@ export interface DashboardTotals {
 }
 
 export type ElectionStatusKey =
-  'created' | 'published' | 'active' | 'closed' | 'pending'
+  'PENDING' | 'CREATED' | 'ACTIVE' | 'CLOSED' | 'PUBLISHED'
 
 export interface ElectionStatusCounts {
-  created: number
-  published: number
-  active: number
-  closed: number
-  pending?: number
+  PENDING: number
+  CREATED: number
+  ACTIVE: number
+  CLOSED: number
+  PUBLISHED: number
 }
 
 export type UpcomingDays = 30 | 60 | 90

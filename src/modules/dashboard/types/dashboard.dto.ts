@@ -1,4 +1,4 @@
-import type { ElectionStatusKey, UpcomingDays } from './dashboard.types'
+import type { UpcomingDays } from './dashboard.types'
 
 export type DashboardEnvelope<T> = T | { data?: T }
 
@@ -11,9 +11,13 @@ export interface DashboardSummaryResponse {
 export type DashboardSummaryPayload =
   DashboardEnvelope<DashboardSummaryResponse>
 
-export type ElectionStatusCountsResponse = Partial<
-  Record<ElectionStatusKey, number>
->
+/**
+ * El endpoint declara una clave por estado de elección (`PENDING`,
+ * `CREATED`, `ACTIVE`, `CLOSED`, `PUBLISHED`). Se indexa por `string` porque
+ * el nombre exacto de cada clave lo define el backend; `toStatusCounts` las
+ * normaliza a `ElectionStatusKey`.
+ */
+export type ElectionStatusCountsResponse = Record<string, number | undefined>
 
 export interface UpcomingElectionDTO {
   id: string
