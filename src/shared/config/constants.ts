@@ -125,11 +125,15 @@ export const ERROR_MESSAGES = {
   electorRequiresAdmin:
     'Debes tener rol de administrador para realizar esta acción.',
   userEmailAlreadyRegistered: 'El correo electrónico ya está registrado.',
+  userInvalidIdFormat: 'Formato de identificador inválido.',
   userSelfDisable: 'No puedes desactivar tu propia cuenta.',
   userNotFound: 'El usuario no fue encontrado.',
   userRequiresAdmin:
     'Debes tener rol de administrador para realizar esta acción.',
   auditorLastActive: 'Debe existir al menos un auditor activo en el sistema.',
+  auditorNotActivatable:
+    'El auditor ya se encuentra desactivado o no se puede activar.',
+  auditorNotDeletable: 'El auditor ya fue eliminado o no se puede eliminar.',
   tooManyRequests: 'Too many requests. Please try again shortly.',
   server: 'Something went wrong. Please try again.',
   unexpected: 'An unexpected error occurred. Please try again.',
