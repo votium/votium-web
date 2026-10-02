@@ -1,4 +1,5 @@
 export { DashboardQuickActions } from './DashboardQuickActions'
+export { DashboardSection } from './DashboardSection'
 export { DashboardSummary } from './DashboardSummary'
 export { ElectionStatusBreakdown } from './ElectionStatusBreakdown'
 export { RecentActivity } from './RecentActivity'
