@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, Clock, CalendarClock } from 'lucide-react'
+import { ArrowUpRight, CalendarClock, Clock } from 'lucide-react'
 import {
   Alert,
   Button,
@@ -9,14 +9,16 @@ import {
   CardTitle,
   EmptyState,
   Progress,
-  Select,
   Skeleton,
+  TabPanel,
+  Tabs,
 } from '@/shared/components/ui'
 import { ERROR_MESSAGES, ROUTES } from '@/shared/config/constants'
 import { formatDate } from '@/shared/utils/formatters'
 import { routeTo } from '@/shared/utils/routes'
 import { UPCOMING_DAYS_OPTIONS } from '../dashboard.constants'
 import { useUpcomingElections } from '../hooks'
+import { DashboardSection } from './DashboardSection'
 import type { UpcomingElection } from '../types'
 
 interface UpcomingElectionCardProps {
@@ -87,59 +89,62 @@ function UpcomingSkeleton() {
 }
 
 export function UpcomingElections() {
-  const titleId = useId()
-  const selectId = useId()
+  const tabsId = useId()
+  const panelId = useId()
   const { elections, days, setDays, isLoading, error, reload } =
     useUpcomingElections()
 
   return (
-    <section aria-labelledby={titleId} className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id={titleId} className="text-lg font-semibold text-neutral-900">
-          Próximas elecciones
-        </h2>
-        <Select
-          id={selectId}
-          label="Período"
+    <DashboardSection
+      title="Próximas elecciones"
+      description="Elecciones programadas y su avance de configuración."
+      icon={CalendarClock}
+      aside={
+        <Tabs
+          idPrefix={tabsId}
+          panelId={panelId}
+          ariaLabel="Período de próximas elecciones"
           value={String(days)}
-          onChange={(event) => setDays(Number(event.target.value))}
-          options={UPCOMING_DAYS_OPTIONS.map((value) => ({
-            value: String(value),
+          onValueChange={(value) => setDays(Number(value))}
+          items={UPCOMING_DAYS_OPTIONS.map((value) => ({
+            id: String(value),
             label: `${value} días`,
           }))}
-          containerClassName="w-full sm:w-44"
         />
-      </div>
-      {isLoading ? (
-        <UpcomingSkeleton />
-      ) : error ? (
-        <div className="space-y-3">
-          <Alert variant="error" title="No se pudieron cargar las elecciones">
-            {error.status === 400
-              ? ERROR_MESSAGES.dashboardInvalidDays
-              : error.status === 403
-                ? ERROR_MESSAGES.forbidden
-                : error.message}
-          </Alert>
-          <Button variant="secondary" onClick={reload}>
-            Reintentar
-          </Button>
-        </div>
-      ) : elections && elections.length === 0 ? (
-        <EmptyState
-          icon={<CalendarClock className="h-6 w-6" />}
-          title="No hay elecciones próximas"
-          description={`No hay elecciones programadas para comenzar dentro de los próximos ${days} días.`}
-        />
-      ) : (
-        elections && (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {elections.map((election) => (
-              <UpcomingElectionCard key={election.id} election={election} />
-            ))}
+      }
+    >
+      <TabPanel id={panelId} labelledBy={`${tabsId}-tab-${days}`}>
+        {isLoading ? (
+          <UpcomingSkeleton />
+        ) : error ? (
+          <div className="space-y-3">
+            <Alert variant="error" title="No se pudieron cargar las elecciones">
+              {error.status === 400
+                ? ERROR_MESSAGES.dashboardInvalidDays
+                : error.status === 403
+                  ? ERROR_MESSAGES.forbidden
+                  : error.message}
+            </Alert>
+            <Button variant="secondary" onClick={reload}>
+              Reintentar
+            </Button>
           </div>
-        )
-      )}
-    </section>
+        ) : elections && elections.length === 0 ? (
+          <EmptyState
+            icon={<CalendarClock className="h-6 w-6" />}
+            title="No hay elecciones próximas"
+            description={`No hay elecciones programadas para comenzar dentro de los próximos ${days} días.`}
+          />
+        ) : (
+          elections && (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {elections.map((election) => (
+                <UpcomingElectionCard key={election.id} election={election} />
+              ))}
+            </div>
+          )
+        )}
+      </TabPanel>
+    </DashboardSection>
   )
 }
