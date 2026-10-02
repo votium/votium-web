@@ -8,7 +8,7 @@ import type { UpcomingDays } from '../types'
 import { useDashboardQuery } from './useDashboardQuery'
 
 function isUpcomingDays(value: number): value is UpcomingDays {
-  return UPCOMING_DAYS_OPTIONS.includes(value)
+  return UPCOMING_DAYS_OPTIONS.includes(value as UpcomingDays)
 }
 
 export function useUpcomingElections() {

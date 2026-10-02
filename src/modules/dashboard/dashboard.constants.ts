@@ -1,8 +1,9 @@
 import type { BadgeVariant } from '@/shared/components/ui'
+import type { UpcomingDays } from './types'
 
-export const DEFAULT_UPCOMING_DAYS = 30
+export const DEFAULT_UPCOMING_DAYS: UpcomingDays = 30
 
-export const UPCOMING_DAYS_OPTIONS: readonly number[] = [30, 60, 90]
+export const UPCOMING_DAYS_OPTIONS: readonly UpcomingDays[] = [30, 60, 90]
 
 export const RECENT_ACTIVITY_LIMIT = 5
 
