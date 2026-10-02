@@ -1,3 +1,5 @@
+export { AuditorDeleteConfirmDialog } from './AuditorDeleteConfirmDialog'
+export type { AuditorDeleteConfirmDialogProps } from './AuditorDeleteConfirmDialog'
 export { AuditorFormModal } from './AuditorFormModal'
 export type { AuditorFormModalProps } from './AuditorFormModal'
 export { AuditorsTable } from './AuditorsTable'
