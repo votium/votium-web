@@ -36,6 +36,14 @@ export async function createUser(payload: CreateUserPayload): Promise<void> {
   await apiClient.post(API_ENDPOINTS.users.root, payload)
 }
 
-export async function disableUser(id: string): Promise<void> {
-  await apiClient.patch(`${API_ENDPOINTS.users.root}/${id}/disable`)
+export async function activateUser(id: string): Promise<void> {
+  await apiClient.patch(`${API_ENDPOINTS.users.root}/${id}/activate`)
+}
+
+export async function deactivateUser(id: string): Promise<void> {
+  await apiClient.patch(`${API_ENDPOINTS.users.root}/${id}/deactivate`)
+}
+
+export async function deleteUser(id: string): Promise<void> {
+  await apiClient.delete(`${API_ENDPOINTS.users.root}/${id}`)
 }

@@ -3,7 +3,7 @@ import { ConfirmDialog, notify } from '@/shared/components/ui'
 import { ERROR_MESSAGES } from '@/shared/config/constants'
 import { useAsyncAction } from '@/shared/hooks/useAsyncAction'
 import type { ApiError } from '@/shared/types/api.types'
-import { disableUser } from '../services'
+import { deactivateUser } from '../services'
 import type { User } from '../types'
 
 const USER_STATUS_ERROR_MESSAGES: Record<string, string> = {}
@@ -34,7 +34,7 @@ export function UserStatusConfirmDialog({
 }: UserStatusConfirmDialogProps) {
   const { run, isLoading } = useAsyncAction(
     useCallback(async () => {
-      await disableUser(user.id)
+      await deactivateUser(user.id)
     }, [user.id]),
     {
       onSuccess: () => {

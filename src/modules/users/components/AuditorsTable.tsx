@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Plus, Power } from 'lucide-react'
+import { Plus, Power, PowerOff, Trash2 } from 'lucide-react'
 import { Badge, Button, DataTable, Tooltip } from '@/shared/components/ui'
 import type { DataTableColumn, DataTableFilter } from '@/shared/components/ui'
 import { USER_ROLES } from '@/shared/config/constants'
 import { formatDate } from '@/shared/utils/formatters'
 import { PAGE_SIZE_OPTIONS, useUsers } from '../hooks'
 import type { User } from '../types'
+import { AuditorDeleteConfirmDialog } from './AuditorDeleteConfirmDialog'
 import { AuditorFormModal } from './AuditorFormModal'
 import { AuditorStatusConfirmDialog } from './AuditorStatusConfirmDialog'
 
@@ -21,24 +22,40 @@ function fullName(auditor: User): string {
 
 interface RowActionsProps {
   auditor: User
-  onDisable: (auditor: User) => void
+  onStatusChange: (auditor: User) => void
+  onDelete: (auditor: User) => void
 }
 
-function RowActions({ auditor, onDisable }: RowActionsProps) {
-  if (auditor.status !== 'ACTIVE') {
-    return null
-  }
+function RowActions({ auditor, onStatusChange, onDelete }: RowActionsProps) {
+  const isActive = auditor.status === 'ACTIVE'
+  const name = fullName(auditor)
 
   return (
     <div className="flex items-center justify-end gap-1">
-      <Tooltip label="Desactivar" side="top">
+      <Tooltip label={isActive ? 'Desactivar' : 'Activar'} side="top">
         <Button
           size="sm"
           variant="ghost"
           iconOnly
-          aria-label={`Desactivar ${fullName(auditor)}`}
-          onClick={() => onDisable(auditor)}
-          icon={<Power className="h-4 w-4" />}
+          aria-label={isActive ? `Desactivar ${name}` : `Activar ${name}`}
+          onClick={() => onStatusChange(auditor)}
+          icon={
+            isActive ? (
+              <Power className="h-4 w-4" />
+            ) : (
+              <PowerOff className="h-4 w-4" />
+            )
+          }
+        />
+      </Tooltip>
+      <Tooltip label="Eliminar" side="top">
+        <Button
+          size="sm"
+          variant="ghost"
+          iconOnly
+          aria-label={`Eliminar ${name}`}
+          onClick={() => onDelete(auditor)}
+          icon={<Trash2 className="h-4 w-4" />}
         />
       </Tooltip>
     </div>
@@ -64,6 +81,7 @@ export function AuditorsTable() {
   } = useUsers(USER_ROLES.AUDITOR)
   const [modalOpen, setModalOpen] = useState(false)
   const [statusTarget, setStatusTarget] = useState<User | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<User | null>(null)
 
   const columns: DataTableColumn<User>[] = [
     {
@@ -95,7 +113,11 @@ export function AuditorsTable() {
       header: 'Acciones',
       align: 'end',
       cell: (auditor) => (
-        <RowActions auditor={auditor} onDisable={setStatusTarget} />
+        <RowActions
+          auditor={auditor}
+          onStatusChange={setStatusTarget}
+          onDelete={setDeleteTarget}
+        />
       ),
     },
   ]
@@ -179,6 +201,17 @@ export function AuditorsTable() {
           open
           onOpenChange={(open) => {
             if (!open) setStatusTarget(null)
+          }}
+          onSuccess={reload}
+        />
+      )}
+      {deleteTarget && (
+        <AuditorDeleteConfirmDialog
+          key={deleteTarget.id}
+          auditor={deleteTarget}
+          open
+          onOpenChange={(open) => {
+            if (!open) setDeleteTarget(null)
           }}
           onSuccess={reload}
         />
