@@ -33,6 +33,14 @@ export function CandidateDetailView({ candidateId }: CandidateDetailViewProps) {
           <div className="mt-6 border-t border-neutral-200 pt-5">
             <Skeleton variant="text" height={16} width="30%" />
             <div className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+              {Array.from({ length: 2 }).map((_, index) => (
+                <SkeletonText key={index} lines={2} />
+              ))}
+            </div>
+          </div>
+          <div className="mt-6 border-t border-neutral-200 pt-5">
+            <Skeleton variant="text" height={16} width="30%" />
+            <div className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2">
               {Array.from({ length: 4 }).map((_, index) => (
                 <SkeletonText key={index} lines={2} />
               ))}
