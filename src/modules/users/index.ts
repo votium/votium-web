@@ -3,6 +3,7 @@ export {
   AuditorFormModal,
   AuditorsTable,
   AuditorStatusConfirmDialog,
+  UserDeleteConfirmDialog,
   UserFormModal,
   UsersTable,
   UserStatusConfirmDialog,
@@ -11,6 +12,7 @@ export type {
   AuditorDeleteConfirmDialogProps,
   AuditorFormModalProps,
   AuditorStatusConfirmDialogProps,
+  UserDeleteConfirmDialogProps,
   UserFormModalProps,
   UserStatusConfirmDialogProps,
 } from './components'
