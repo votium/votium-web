@@ -1,1 +1,7 @@
-export { createUser, disableUser, getUsers } from './user.service'
+export {
+  activateUser,
+  createUser,
+  deactivateUser,
+  deleteUser,
+  getUsers,
+} from './user.service'

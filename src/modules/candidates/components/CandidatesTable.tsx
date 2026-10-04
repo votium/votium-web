@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Badge, Button, DataTable, Tooltip } from '@/shared/components/ui'
 import type { DataTableColumn, DataTableFilter } from '@/shared/components/ui'
 import { ROUTES, USER_ROLES } from '@/shared/config/constants'
@@ -90,6 +90,7 @@ function RowActions({
 export function CandidatesTable() {
   const { user } = useAuth()
   const canManage = user?.role === USER_ROLES.ADMINISTRATOR
+  const [searchParams, setSearchParams] = useSearchParams()
   const {
     candidates,
     total,
@@ -107,23 +108,39 @@ export function CandidatesTable() {
     clearFilters,
     hasActiveFilters,
   } = useCandidates()
-  const [modalOpen, setModalOpen] = useState(false)
+  const [manualModalOpen, setManualModalOpen] = useState(false)
   const [modalMode, setModalMode] = useState<CandidateFormMode>('create')
   const [editingCandidate, setEditingCandidate] = useState<Candidate | null>(
     null,
   )
   const [statusTarget, setStatusTarget] = useState<Candidate | null>(null)
 
+  const createRequested = canManage && searchParams.get('create') === '1'
+  const modalOpen = manualModalOpen || createRequested
+
+  const handleModalOpenChange = (open: boolean) => {
+    setManualModalOpen(open)
+    if (open || !createRequested) return
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.delete('create')
+        return next
+      },
+      { replace: true },
+    )
+  }
+
   const openCreateModal = () => {
     setModalMode('create')
     setEditingCandidate(null)
-    setModalOpen(true)
+    setManualModalOpen(true)
   }
 
   const openEditModal = (candidate: Candidate) => {
     setModalMode('edit')
     setEditingCandidate(candidate)
-    setModalOpen(true)
+    setManualModalOpen(true)
   }
 
   const columns: DataTableColumn<Candidate>[] = [
@@ -243,7 +260,7 @@ export function CandidatesTable() {
         <CandidateFormModal
           key={editingCandidate?.id ?? 'create'}
           open={modalOpen}
-          onOpenChange={setModalOpen}
+          onOpenChange={handleModalOpenChange}
           mode={modalMode}
           candidate={editingCandidate ?? undefined}
           onSuccess={reload}

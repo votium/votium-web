@@ -791,7 +791,7 @@ Excessively decorative badges must not be used.
 The official flow is:
 
 ```text
-CREATED → PENDING → ACTIVE → CLOSED → PUBLISHED
+PENDING → CREATED → ACTIVE → CLOSED → PUBLISHED
 ```
 
 These states must be respected consistently in:

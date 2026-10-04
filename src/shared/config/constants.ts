@@ -62,6 +62,12 @@ export const API_ENDPOINTS = {
     root: '/api/v1/electors',
     import: '/api/v1/electors/import',
   },
+  dashboard: {
+    summary: '/api/v1/dashboard/summary',
+    electionsStatus: '/api/v1/dashboard/elections/status',
+    upcoming: '/api/v1/dashboard/elections/upcoming',
+    recentActivity: '/api/v1/dashboard/activity/recent',
+  },
   users: {
     root: '/api/v1/users',
   },
@@ -117,6 +123,7 @@ export const ERROR_MESSAGES = {
   candidateNotFound: 'El candidato no fue encontrado.',
   candidateRequiresAdmin:
     'Debes tener rol de administrador para realizar esta acción.',
+  dashboardInvalidDays: 'El período debe ser de 30, 60 o 90 días.',
   electorAlreadyActive: 'El votante ya se encuentra activo.',
   electorInActiveElection:
     'No se puede desactivar el votante porque está incluido en el padrón de una elección pendiente o en curso.',
@@ -125,11 +132,15 @@ export const ERROR_MESSAGES = {
   electorRequiresAdmin:
     'Debes tener rol de administrador para realizar esta acción.',
   userEmailAlreadyRegistered: 'El correo electrónico ya está registrado.',
+  userInvalidIdFormat: 'Formato de identificador inválido.',
   userSelfDisable: 'No puedes desactivar tu propia cuenta.',
   userNotFound: 'El usuario no fue encontrado.',
   userRequiresAdmin:
     'Debes tener rol de administrador para realizar esta acción.',
   auditorLastActive: 'Debe existir al menos un auditor activo en el sistema.',
+  auditorNotActivatable:
+    'El auditor ya se encuentra desactivado o no se puede activar.',
+  auditorNotDeletable: 'El auditor ya fue eliminado o no se puede eliminar.',
   tooManyRequests: 'Too many requests. Please try again shortly.',
   server: 'Something went wrong. Please try again.',
   unexpected: 'An unexpected error occurred. Please try again.',

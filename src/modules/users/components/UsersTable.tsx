@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Power } from 'lucide-react'
+import { Plus, Power, PowerOff, Trash2 } from 'lucide-react'
 import { Badge, Button, DataTable, Tooltip } from '@/shared/components/ui'
 import type { DataTableColumn, DataTableFilter } from '@/shared/components/ui'
 import { USER_ROLES } from '@/shared/config/constants'
@@ -8,6 +8,7 @@ import { formatDate } from '@/shared/utils/formatters'
 import { roleLabel } from '@/shared/utils/roles'
 import { PAGE_SIZE_OPTIONS, useUsers } from '../hooks'
 import type { User } from '../types'
+import { UserDeleteConfirmDialog } from './UserDeleteConfirmDialog'
 import { UserFormModal } from './UserFormModal'
 import { UserStatusConfirmDialog } from './UserStatusConfirmDialog'
 
@@ -24,21 +25,28 @@ function fullName(user: User): string {
 interface RowActionsProps {
   user: User
   isCurrentUser: boolean
-  onDisable: (user: User) => void
+  onStatusChange: (user: User) => void
+  onDelete: (user: User) => void
 }
 
-function RowActions({ user, isCurrentUser, onDisable }: RowActionsProps) {
+function RowActions({
+  user,
+  isCurrentUser,
+  onStatusChange,
+  onDelete,
+}: RowActionsProps) {
+  const isActive = user.status === 'ACTIVE'
   const name = fullName(user)
-
-  if (user.status !== 'ACTIVE') {
-    return null
-  }
 
   return (
     <div className="flex items-center justify-end gap-1">
       <Tooltip
         label={
-          isCurrentUser ? 'No puedes desactivar tu propia cuenta' : 'Desactivar'
+          isCurrentUser
+            ? 'No puedes desactivar tu propia cuenta'
+            : isActive
+              ? 'Desactivar'
+              : 'Activar'
         }
         side="top"
       >
@@ -47,9 +55,31 @@ function RowActions({ user, isCurrentUser, onDisable }: RowActionsProps) {
           variant="ghost"
           iconOnly
           disabled={isCurrentUser}
-          aria-label={`Desactivar ${name}`}
-          onClick={() => onDisable(user)}
-          icon={<Power className="h-4 w-4" />}
+          aria-label={isActive ? `Desactivar ${name}` : `Activar ${name}`}
+          onClick={() => onStatusChange(user)}
+          icon={
+            isActive ? (
+              <Power className="h-4 w-4" />
+            ) : (
+              <PowerOff className="h-4 w-4" />
+            )
+          }
+        />
+      </Tooltip>
+      <Tooltip
+        label={
+          isCurrentUser ? 'No puedes eliminar tu propia cuenta' : 'Eliminar'
+        }
+        side="top"
+      >
+        <Button
+          size="sm"
+          variant="ghost"
+          iconOnly
+          disabled={isCurrentUser}
+          aria-label={`Eliminar ${name}`}
+          onClick={() => onDelete(user)}
+          icon={<Trash2 className="h-4 w-4" />}
         />
       </Tooltip>
     </div>
@@ -76,6 +106,7 @@ export function UsersTable() {
   } = useUsers(USER_ROLES.ADMINISTRATOR)
   const [modalOpen, setModalOpen] = useState(false)
   const [statusTarget, setStatusTarget] = useState<User | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<User | null>(null)
 
   const columns: DataTableColumn<User>[] = [
     {
@@ -113,7 +144,8 @@ export function UsersTable() {
         <RowActions
           user={user}
           isCurrentUser={user.id === currentUser?.id}
-          onDisable={setStatusTarget}
+          onStatusChange={setStatusTarget}
+          onDelete={setDeleteTarget}
         />
       ),
     },
@@ -198,6 +230,17 @@ export function UsersTable() {
           open
           onOpenChange={(open) => {
             if (!open) setStatusTarget(null)
+          }}
+          onSuccess={reload}
+        />
+      )}
+      {deleteTarget && (
+        <UserDeleteConfirmDialog
+          key={deleteTarget.id}
+          user={deleteTarget}
+          open
+          onOpenChange={(open) => {
+            if (!open) setDeleteTarget(null)
           }}
           onSuccess={reload}
         />
