@@ -78,6 +78,14 @@ export function CandidateDetailCard({ candidate }: CandidateDetailCardProps) {
       </dl>
 
       <div className="mt-6 border-t border-neutral-200 pt-5">
+        <h3 className="text-base font-semibold text-neutral-900">Contacto</h3>
+        <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+          <DetailField label="Correo electrónico" value={candidate.email} />
+          <DetailField label="Teléfono" value={candidate.phone} numeric />
+        </dl>
+      </div>
+
+      <div className="mt-6 border-t border-neutral-200 pt-5">
         <h3 className="text-base font-semibold text-neutral-900">
           Acompañante
         </h3>

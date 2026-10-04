@@ -5,6 +5,8 @@ export const NAME_MAX_LENGTH = 100 as const
 
 export const IDENTIFICATION_NUMBER_MAX_LENGTH = 30 as const
 
+export const PHONE_LENGTH = 10 as const
+
 export function codeField(regex: RegExp, message: string): z.ZodString {
   return z.string().regex(regex, message)
 }
@@ -39,6 +41,19 @@ const candidateBaseFields = {
     .max(
       IDENTIFICATION_NUMBER_MAX_LENGTH,
       `El número de identificación no puede superar los ${IDENTIFICATION_NUMBER_MAX_LENGTH} caracteres`,
+    ),
+  email: z
+    .string()
+    .trim()
+    .min(1, 'El correo electrónico es obligatorio')
+    .email('Ingresa un correo electrónico válido'),
+  phone: z
+    .string()
+    .trim()
+    .min(1, 'El teléfono es obligatorio')
+    .regex(
+      /^3\d{9}$/,
+      `El teléfono debe tener ${PHONE_LENGTH} dígitos y empezar en 3 (celular)`,
     ),
 }
 
@@ -108,6 +123,8 @@ export interface CandidateFormData {
   studentCode?: string
   programCode: string
   identificationNumber: string
+  email: string
+  phone: string
   companion: CandidateCompanionFormData
 }
 

@@ -5,6 +5,7 @@ export {
   codeField,
   NAME_MAX_LENGTH,
   IDENTIFICATION_NUMBER_MAX_LENGTH,
+  PHONE_LENGTH,
 } from './candidate-form.schema'
 export type {
   CandidateCompanionFormData,

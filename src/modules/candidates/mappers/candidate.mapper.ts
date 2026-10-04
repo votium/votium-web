@@ -15,6 +15,8 @@ export const candidateMapper = {
   toDomain(dto: CandidateDTO): Candidate {
     return {
       ...dto,
+      email: dto.email ?? '',
+      phone: dto.phone ?? '',
       companionFirstName: dto.companionFirstName ?? '',
       companionLastName: dto.companionLastName ?? '',
       companionStudentCode: dto.companionStudentCode ?? '',

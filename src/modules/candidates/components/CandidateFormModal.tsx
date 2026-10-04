@@ -3,11 +3,14 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import type { FieldErrors, FieldValues, Path } from 'react-hook-form'
 import { Alert, Button, Input, Modal, notify } from '@/shared/components/ui'
+import { ERROR_MESSAGES } from '@/shared/config/constants'
 import { useAsyncAction } from '@/shared/hooks/useAsyncAction'
 import { applyServerErrors } from '@/shared/utils/apply-server-errors'
+import { mapApiValidationErrors } from '@/shared/utils/map-validation-errors'
 import {
   candidateFormSchema,
   IDENTIFICATION_NUMBER_MAX_LENGTH,
+  PHONE_LENGTH,
 } from '../schemas'
 import type { CandidateCompanionFormData, CandidateFormData } from '../schemas'
 import { createCandidate, updateCandidate } from '../services'
@@ -29,6 +32,8 @@ const CANDIDATE_CREATE_FIELDS: readonly FieldRef[] = [
   { path: 'studentCode', id: 'studentCode' },
   { path: 'programCode', id: 'programCode' },
   { path: 'identificationNumber', id: 'identificationNumber' },
+  { path: 'email', id: 'email' },
+  { path: 'phone', id: 'phone' },
 ]
 
 const CANDIDATE_EDIT_FIELDS: readonly FieldRef[] = [
@@ -36,6 +41,8 @@ const CANDIDATE_EDIT_FIELDS: readonly FieldRef[] = [
   { path: 'lastName', id: 'lastName' },
   { path: 'programCode', id: 'programCode' },
   { path: 'identificationNumber', id: 'identificationNumber' },
+  { path: 'email', id: 'email' },
+  { path: 'phone', id: 'phone' },
 ]
 
 const COMPANION_FIELDS: readonly FieldRef[] = [
@@ -118,6 +125,8 @@ export function CandidateFormModal({
             studentCode: candidate.studentCode,
             programCode: candidate.programCode,
             identificationNumber: candidate.identificationNumber,
+            email: candidate.email,
+            phone: candidate.phone,
             companion: {
               firstName: candidate.companionFirstName,
               lastName: candidate.companionLastName,
@@ -132,6 +141,8 @@ export function CandidateFormModal({
             studentCode: '',
             programCode: '',
             identificationNumber: '',
+            email: '',
+            phone: '',
             companion: {
               firstName: '',
               lastName: '',
@@ -163,6 +174,8 @@ export function CandidateFormModal({
           studentCode: data.studentCode ?? '',
           programCode: data.programCode,
           identificationNumber: data.identificationNumber,
+          email: data.email,
+          phone: data.phone,
           ...companion,
         }
         await createCandidate(payload)
@@ -174,6 +187,8 @@ export function CandidateFormModal({
         lastName: data.lastName,
         programCode: data.programCode,
         identificationNumber: data.identificationNumber,
+        email: data.email,
+        phone: data.phone,
         ...companion,
       }
       await updateCandidate(candidate.id, payload)
@@ -195,6 +210,12 @@ export function CandidateFormModal({
           formFields.map((field) => field.path),
           COMPANION_SERVER_FIELD_MAP,
         )
+        if (err.status === 409 && !mapApiValidationErrors(err).fields.email) {
+          setError('root.serverError', {
+            type: 'server',
+            message: ERROR_MESSAGES.candidateEmailAlreadyRegistered,
+          })
+        }
       },
     },
   )
@@ -302,6 +323,39 @@ export function CandidateFormModal({
               inputMode="numeric"
               maxLength={IDENTIFICATION_NUMBER_MAX_LENGTH}
               {...register('identificationNumber')}
+            />
+          </div>
+        </fieldset>
+
+        <div aria-hidden="true" className="border-t border-neutral-200" />
+
+        <fieldset className="space-y-4">
+          <legend className="text-base font-semibold text-neutral-900">
+            Contacto
+          </legend>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input
+              id="email"
+              label="Correo electrónico"
+              placeholder="correo@ejemplo.com"
+              error={errors.email?.message}
+              required
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              {...register('email')}
+            />
+            <Input
+              id="phone"
+              label="Teléfono"
+              placeholder="3001234567"
+              error={errors.phone?.message}
+              required
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel"
+              maxLength={PHONE_LENGTH}
+              {...register('phone')}
             />
           </div>
         </fieldset>
