@@ -117,6 +117,7 @@ export const ERROR_MESSAGES = {
   conflict:
     'Ya existe un registro con ese código de estudiante o número de identificación.',
   candidateAlreadyActive: 'El candidato ya se encuentra activo.',
+  candidateEmailAlreadyRegistered: 'El correo electrónico ya está registrado.',
   candidateInActiveElection:
     'No se puede desactivar el candidato porque está asociado a una elección activa.',
   candidateInvalidIdFormat: 'Formato de identificador inválido.',
