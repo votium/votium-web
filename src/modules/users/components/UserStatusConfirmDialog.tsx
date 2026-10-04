@@ -3,19 +3,14 @@ import { ConfirmDialog, notify } from '@/shared/components/ui'
 import { ERROR_MESSAGES } from '@/shared/config/constants'
 import { useAsyncAction } from '@/shared/hooks/useAsyncAction'
 import type { ApiError } from '@/shared/types/api.types'
-import { deactivateUser } from '../services'
+import { activateUser, deactivateUser } from '../services'
 import type { User } from '../types'
 
-const USER_STATUS_ERROR_MESSAGES: Record<string, string> = {}
-
-function disableErrorMessage(error: ApiError): string {
-  if (error.code) {
-    const mapped = USER_STATUS_ERROR_MESSAGES[error.code]
-    if (mapped) return mapped
-  }
-  if (error.status === 409) return ERROR_MESSAGES.userSelfDisable
+function statusErrorMessage(error: ApiError): string {
+  if (error.status === 400) return ERROR_MESSAGES.userInvalidIdFormat
   if (error.status === 403) return ERROR_MESSAGES.userRequiresAdmin
   if (error.status === 404) return ERROR_MESSAGES.userNotFound
+  if (error.status === 409) return ERROR_MESSAGES.userSelfDisable
   return error.message
 }
 
@@ -32,19 +27,26 @@ export function UserStatusConfirmDialog({
   onOpenChange,
   onSuccess,
 }: UserStatusConfirmDialogProps) {
+  const isActive = user.status === 'ACTIVE'
+  const fullName = `${user.firstName} ${user.lastName}`.trim()
+
   const { run, isLoading } = useAsyncAction(
     useCallback(async () => {
-      await deactivateUser(user.id)
-    }, [user.id]),
+      if (isActive) {
+        await deactivateUser(user.id)
+      } else {
+        await activateUser(user.id)
+      }
+    }, [user.id, isActive]),
     {
       onSuccess: () => {
         onOpenChange(false)
-        notify.success('Usuario desactivado')
+        notify.success(isActive ? 'Usuario desactivado' : 'Usuario activado')
         onSuccess()
       },
       onError: (error) => {
         onOpenChange(false)
-        notify.error(disableErrorMessage(error))
+        notify.error(statusErrorMessage(error))
       },
     },
   )
@@ -53,13 +55,25 @@ export function UserStatusConfirmDialog({
     <ConfirmDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Desactivar usuario"
-      description={`La cuenta de ${user.firstName} ${user.lastName} no será eliminada: quedará desactivada y no podrá iniciar sesión en el portal de gestión. Podrás reactivarla cuando exista esa funcionalidad.`}
-      confirmLabel="Desactivar usuario"
+      title={isActive ? 'Desactivar usuario' : 'Activar usuario'}
+      description={
+        isActive ? (
+          <>
+            La cuenta de {fullName} no será eliminada: quedará desactivada y no
+            podrá iniciar sesión en el portal de gestión.
+          </>
+        ) : (
+          <>
+            {fullName} podrá volver a iniciar sesión en el portal de gestión con
+            sus credenciales actuales.
+          </>
+        )
+      }
+      confirmLabel={isActive ? 'Desactivar usuario' : 'Activar usuario'}
       cancelLabel="Cancelar"
       destructive={false}
       isLoading={isLoading}
-      loadingText="Desactivando…"
+      loadingText={isActive ? 'Desactivando…' : 'Activando…'}
       onConfirm={() => void run()}
     />
   )
