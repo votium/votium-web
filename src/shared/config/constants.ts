@@ -61,6 +61,7 @@ export const API_ENDPOINTS = {
   electors: {
     root: '/api/v1/electors',
     import: '/api/v1/electors/import',
+    templateCsv: '/api/v1/electors/template/csv',
   },
   dashboard: {
     summary: '/api/v1/dashboard/summary',
@@ -100,6 +101,8 @@ export const ELECTOR_CSV_REQUIRED_COLUMNS: readonly string[] = [
 export const ELECTOR_CSV_MAX_SIZE_BYTES = 5 * 1024 * 1024
 
 export const ELECTOR_CSV_ACCEPT = '.csv, text/csv'
+
+export const ELECTOR_CSV_TEMPLATE_FILE_NAME = 'plantilla_carga_votantes.csv'
 
 export const ELECTOR_IMPORT_TIMEOUT_MS = 120_000
 

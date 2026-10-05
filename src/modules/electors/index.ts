@@ -13,6 +13,7 @@ export {
   activateElector,
   deactivateElector,
   downloadFailedRows,
+  downloadTemplateCsv,
   getElector,
   getElectors,
   importElectors,
