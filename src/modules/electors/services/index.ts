@@ -8,4 +8,4 @@ export {
 } from './elector.service'
 export { validateCsvSize, validateCsvStructure } from './csv-validator'
 export type { CsvValidation } from './csv-validator'
-export { downloadFailedRows } from './import-download'
+export { downloadFailedRows, downloadTemplateCsv } from './import-download'
