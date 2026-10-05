@@ -1,15 +1,7 @@
 import { apiClient } from '@/shared/lib/api'
+import { triggerBrowserDownload } from '@/shared/utils/download'
 
-function triggerBrowserDownload(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = fileName
-  document.body.appendChild(anchor)
-  anchor.click()
-  anchor.remove()
-  URL.revokeObjectURL(url)
-}
+const DOWNLOAD_TIMEOUT_MS = 30_000
 
 function fileNameFromUrl(url: string): string {
   const path = url.split('?')[0] ?? url
@@ -22,7 +14,7 @@ function fileNameFromUrl(url: string): string {
 export async function downloadFailedRows(url: string): Promise<void> {
   const response = await apiClient.get<Blob>(url, {
     responseType: 'blob',
-    timeout: 30_000,
+    timeout: DOWNLOAD_TIMEOUT_MS,
   })
   triggerBrowserDownload(response.data, fileNameFromUrl(url))
 }
