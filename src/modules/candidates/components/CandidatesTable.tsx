@@ -157,6 +157,21 @@ export function CandidatesTable() {
     { id: 'programCode', header: 'Código de programa' },
     { id: 'identificationNumber', header: 'Número de identificación' },
     {
+      id: 'contacto',
+      header: 'Contacto',
+      align: 'start',
+      cell: (candidate) => (
+        <div className="flex flex-col">
+          <span className="font-medium text-neutral-900">
+            {candidate.email.trim() || '—'}
+          </span>
+          <span className="text-neutral-600 tabular-nums">
+            {candidate.phone.trim() || '—'}
+          </span>
+        </div>
+      ),
+    },
+    {
       id: 'status',
       header: 'Estado',
       cell: (candidate) => (

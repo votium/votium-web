@@ -9,6 +9,8 @@ export interface Candidate {
   studentCode: string
   programCode: string
   identificationNumber: string
+  email: string
+  phone: string
   companionFirstName: string
   companionLastName: string
   companionStudentCode: string
