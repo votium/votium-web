@@ -225,7 +225,14 @@ export const router = createBrowserRouter([
       },
       {
         path: 'elections/new',
-        element: <LazilyLoaded component={ElectionCreatePage} />,
+        element: (
+          <AuthGuard
+            allowedRoles={[USER_ROLES.ADMINISTRATOR]}
+            redirectTo={ROUTES.protected.management.elections}
+          >
+            <LazilyLoaded component={ElectionCreatePage} />
+          </AuthGuard>
+        ),
       },
       {
         path: 'elections/:id',
@@ -233,7 +240,14 @@ export const router = createBrowserRouter([
       },
       {
         path: 'elections/:id/edit',
-        element: <LazilyLoaded component={ElectionEditPage} />,
+        element: (
+          <AuthGuard
+            allowedRoles={[USER_ROLES.ADMINISTRATOR]}
+            redirectTo={ROUTES.protected.management.elections}
+          >
+            <LazilyLoaded component={ElectionEditPage} />
+          </AuthGuard>
+        ),
       },
       {
         path: 'candidates',

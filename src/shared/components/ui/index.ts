@@ -39,6 +39,8 @@ export type {
   DataTableProps,
   DataTableSelection,
 } from './data-table'
+export { DateTimeField } from './date-time-field'
+export type { DateTimeFieldProps } from './date-time-field'
 export { EmptyState } from './empty-state'
 export type { EmptyStateProps } from './empty-state'
 export { Field } from './field'
