@@ -58,6 +58,9 @@ export const API_ENDPOINTS = {
   candidates: {
     root: '/api/v1/candidates',
   },
+  candidacies: {
+    root: '/api/v1/candidacies',
+  },
   elections: {
     root: '/api/v1/elections',
   },
@@ -129,6 +132,15 @@ export const ERROR_MESSAGES = {
   candidateInvalidIdFormat: 'Formato de identificador inválido.',
   candidateNotFound: 'El candidato no fue encontrado.',
   candidateRequiresAdmin:
+    'Debes tener rol de administrador para realizar esta acción.',
+  candidacyConflict:
+    'El candidato ya está agregado a la elección o la elección ya no está pendiente.',
+  candidacyDeleteConflict:
+    'La elección ya no está pendiente; la candidatura no se puede quitar.',
+  candidacyInvalidData:
+    'Los datos de la candidatura no son válidos. Inténtalo de nuevo.',
+  candidacyNotFound: 'La elección o la candidatura no fue encontrada.',
+  candidacyRequiresAdmin:
     'Debes tener rol de administrador para realizar esta acción.',
   dashboardInvalidDays: 'El período debe ser de 30, 60 o 90 días.',
   electionInvalidData:
