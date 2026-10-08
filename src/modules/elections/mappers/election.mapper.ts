@@ -1,0 +1,82 @@
+import type { ElectionBasicInfoFormData } from '../schemas'
+import type {
+  ElectionBasicInfo,
+  ElectionCreatedDTO,
+  ElectionCreatePayloadDTO,
+  ElectionDetailDTO,
+  ElectionDraft,
+  ElectionStatusKey,
+} from '../types'
+
+const ELECTION_STATUS_KEYS: readonly ElectionStatusKey[] = [
+  'PENDING',
+  'CREATED',
+  'ACTIVE',
+  'CLOSED',
+  'PUBLISHED',
+]
+
+/** `HH:mm:ss` → `HH:mm` (valor del input nativo de hora). */
+export function toFormTime(value: string | undefined): string {
+  if (!value) return ''
+  const [hours, minutes] = value.split(':')
+  if (!hours || !minutes) return ''
+  return `${hours}:${minutes}`
+}
+
+/** `HH:mm` (o `HH:mm:ss`) → `HH:mm:ss` (formato que exige el backend). */
+export function toApiTime(value: string): string {
+  const [hours, minutes] = value.split(':')
+  if (!hours || !minutes) return value
+  return `${hours}:${minutes}:00`
+}
+
+export const electionMapper = {
+  toStatusKey(value: string | undefined): ElectionStatusKey {
+    return ELECTION_STATUS_KEYS.includes(value as ElectionStatusKey)
+      ? (value as ElectionStatusKey)
+      : 'PENDING'
+  },
+  toCreatedId(dto: ElectionCreatedDTO): string {
+    return dto.id
+  },
+  toDraft(dto: ElectionDetailDTO): ElectionDraft {
+    return {
+      id: dto.id,
+      currentStatus: electionMapper.toStatusKey(dto.currentStatus),
+      basicInfo: {
+        name: dto.name,
+        description: dto.description,
+        startDate: dto.startDate,
+        startTime: toFormTime(dto.startTime),
+        endDate: dto.endDate,
+        endTime: toFormTime(dto.endTime),
+        blankVoteEnabled: dto.blankVoteEnabled,
+      },
+      createdAt: new Date(dto.createdAt),
+    }
+  },
+  /** Valores de `defaultValues` del formulario a partir del dominio. */
+  toBasicInfoValues(basicInfo: ElectionBasicInfo): ElectionBasicInfoFormData {
+    return {
+      name: basicInfo.name,
+      description: basicInfo.description,
+      startDate: basicInfo.startDate,
+      startTime: basicInfo.startTime,
+      endDate: basicInfo.endDate,
+      endTime: basicInfo.endTime,
+      blankVoteEnabled: basicInfo.blankVoteEnabled,
+    }
+  },
+  toCreatePayload(values: ElectionBasicInfoFormData): ElectionCreatePayloadDTO {
+    return {
+      name: values.name.trim(),
+      description: values.description.trim(),
+      startDate: values.startDate,
+      startTime: toApiTime(values.startTime),
+      endDate: values.endDate,
+      endTime: toApiTime(values.endTime),
+      blankVoteEnabled: values.blankVoteEnabled,
+    }
+  },
+}

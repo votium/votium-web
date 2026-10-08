@@ -1,5 +1,7 @@
 import { ChevronDown, Download, HelpCircle } from 'lucide-react'
-import { Button, Note, Tooltip } from '@/shared/components/ui'
+import { Button, Note, notify } from '@/shared/components/ui'
+import { useAsyncAction } from '@/shared/hooks/useAsyncAction'
+import { downloadTemplateCsv } from '../services'
 
 const STEPS: readonly string[] = [
   'Descarga la plantilla CSV de ejemplo e ingresa los datos de los votantes respetando el formato.',
@@ -8,6 +10,16 @@ const STEPS: readonly string[] = [
 ]
 
 export function ElectorImportInstructions() {
+  const download = useAsyncAction(downloadTemplateCsv, {
+    onSuccess: (fileName) =>
+      notify.success(
+        'Plantilla CSV descargada',
+        `Se descargó el archivo ${fileName}.`,
+      ),
+    onError: (error) =>
+      notify.error('No se pudo descargar la plantilla', error.message),
+  })
+
   return (
     <section className="space-y-4">
       <details className="group">
@@ -27,17 +39,18 @@ export function ElectorImportInstructions() {
       </details>
 
       <div className="space-y-2">
-        <Tooltip label="Disponible próximamente">
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled
-            icon={<Download className="h-4 w-4" />}
-          >
-            Descargar plantilla CSV
-          </Button>
-        </Tooltip>
+        <Button
+          type="button"
+          variant="secondary"
+          size="md"
+          className="w-full sm:w-auto"
+          isLoading={download.isLoading}
+          loadingText="Descargando…"
+          icon={<Download className="h-4 w-4" />}
+          onClick={() => void download.run()}
+        >
+          Descargar plantilla CSV
+        </Button>
         <Note variant="info">
           El archivo debe ser .csv y no superar los 5 MB. Las columnas
           adicionales son ignoradas; las obligatorias deben estar presentes en

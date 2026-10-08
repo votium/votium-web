@@ -58,9 +58,13 @@ export const API_ENDPOINTS = {
   candidates: {
     root: '/api/v1/candidates',
   },
+  elections: {
+    root: '/api/v1/elections',
+  },
   electors: {
     root: '/api/v1/electors',
     import: '/api/v1/electors/import',
+    templateCsv: '/api/v1/electors/template/csv',
   },
   dashboard: {
     summary: '/api/v1/dashboard/summary',
@@ -101,6 +105,8 @@ export const ELECTOR_CSV_MAX_SIZE_BYTES = 5 * 1024 * 1024
 
 export const ELECTOR_CSV_ACCEPT = '.csv, text/csv'
 
+export const ELECTOR_CSV_TEMPLATE_FILE_NAME = 'plantilla_carga_votantes.csv'
+
 export const ELECTOR_IMPORT_TIMEOUT_MS = 120_000
 
 export const SAFE_ERROR_CODES: readonly string[] = [
@@ -125,6 +131,12 @@ export const ERROR_MESSAGES = {
   candidateRequiresAdmin:
     'Debes tener rol de administrador para realizar esta acción.',
   dashboardInvalidDays: 'El período debe ser de 30, 60 o 90 días.',
+  electionInvalidData:
+    'Los datos de la elección no son válidos. Revisa el formulario e inténtalo de nuevo.',
+  electionNameConflict: 'Ya existe una elección con ese nombre.',
+  electionNotFound: 'La elección no fue encontrada.',
+  electionRequiresAdmin:
+    'Debes tener rol de administrador para realizar esta acción.',
   electorAlreadyActive: 'El votante ya se encuentra activo.',
   electorInActiveElection:
     'No se puede desactivar el votante porque está incluido en el padrón de una elección pendiente o en curso.',
