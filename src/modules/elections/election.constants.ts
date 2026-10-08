@@ -52,6 +52,7 @@ export const ELECTION_WIZARD_STEPS: readonly ElectionWizardStep[] = [
 ]
 
 export const BASIC_INFO_STEP_INDEX = 0
+export const CANDIDACIES_STEP_INDEX = 1
 
 /**
  * Vocabulario de estados del ciclo de vida de una elección

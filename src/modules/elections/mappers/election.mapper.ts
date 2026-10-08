@@ -1,6 +1,8 @@
 import type { ElectionBasicInfoFormData } from '../schemas'
 import type {
+  CandidacyDTO,
   ElectionBasicInfo,
+  ElectionCandidacy,
   ElectionCreatedDTO,
   ElectionCreatePayloadDTO,
   ElectionDetailDTO,
@@ -40,6 +42,17 @@ export const electionMapper = {
   toCreatedId(dto: ElectionCreatedDTO): string {
     return dto.id
   },
+  /** `candidacies` del detalle (defensivo si el campo aún no viene). */
+  toCandidacies(dtos: CandidacyDTO[] | undefined): ElectionCandidacy[] {
+    if (!dtos) return []
+    return dtos.map((dto) => ({
+      id: dto.id,
+      candidateId: dto.candidate.id,
+      positionNumber: dto.positionNumber,
+      imageUrl: dto.imageUrl ?? null,
+      createdAt: new Date(dto.createdAt),
+    }))
+  },
   toDraft(dto: ElectionDetailDTO): ElectionDraft {
     return {
       id: dto.id,
@@ -53,6 +66,7 @@ export const electionMapper = {
         endTime: toFormTime(dto.endTime),
         blankVoteEnabled: dto.blankVoteEnabled,
       },
+      candidacies: electionMapper.toCandidacies(dto.candidacies),
       createdAt: new Date(dto.createdAt),
     }
   },

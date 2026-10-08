@@ -1,4 +1,5 @@
 export { ElectionBasicInfoStep } from './ElectionBasicInfoStep'
+export { ElectionCandidaciesStep } from './ElectionCandidaciesStep'
 export { ElectionWizard } from './ElectionWizard'
 export type { ElectionWizardProps } from './ElectionWizard'
 export { ElectionWizardPlaceholder } from './ElectionWizardPlaceholder'
