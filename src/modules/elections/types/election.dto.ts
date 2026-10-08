@@ -17,10 +17,23 @@ export interface ElectionCreatedDTO {
   id: string
 }
 
+/** Item de `candidacies` dentro de `GET /api/v1/elections/{id}`. */
+export interface CandidacyDTO {
+  id: string
+  positionNumber: number
+  imageUrl: string | null
+  createdAt: string
+  candidate: {
+    id: string
+    firstName: string
+    lastName: string
+  }
+}
+
 /**
  * Respuesta plana de `GET /api/v1/elections/{id}`. Solo se tipan los campos
- * que consume el Paso 1 del wizard: `statusHistory`, `candidacies` y
- * `registeredVoters` pertenecen a los pasos 2 y 3.
+ * que consume el wizard: `statusHistory` y `registeredVoters` pertenecen al
+ * Paso 3.
  */
 export interface ElectionDetailDTO {
   id: string
@@ -36,5 +49,16 @@ export interface ElectionDetailDTO {
   endTime: string
   currentStatus: string
   blankVoteEnabled: boolean
+  createdAt: string
+  candidacies?: CandidacyDTO[]
+}
+
+/** Respuesta plana de `POST /api/v1/candidacies` (201). */
+export interface CandidacyCreatedDTO {
+  id: string
+  electionId: string
+  candidateId: string
+  positionNumber: number
+  imageUrl: string | null
   createdAt: string
 }

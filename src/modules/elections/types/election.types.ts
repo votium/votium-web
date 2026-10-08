@@ -17,11 +17,21 @@ export interface ElectionBasicInfo {
   blankVoteEnabled: boolean
 }
 
+/** Candidatura persistida: asocia un candidato con una elección. */
+export interface ElectionCandidacy {
+  id: string
+  candidateId: string
+  positionNumber: number
+  imageUrl: string | null
+  createdAt: Date
+}
+
 /** Elección incompleta (`PENDING`): solo se modela lo que usa el wizard. */
 export interface ElectionDraft {
   id: string
   currentStatus: ElectionStatusKey
   basicInfo: ElectionBasicInfo
+  candidacies: ElectionCandidacy[]
   createdAt: Date
 }
 
