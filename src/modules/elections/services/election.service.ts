@@ -78,3 +78,39 @@ export async function updateElection(
 ): Promise<void> {
   await apiClient.put(`${API_ENDPOINTS.elections.root}/${id}`, payload)
 }
+
+/**
+ * `POST /api/v1/elections/{id}/{path}` — transición de ciclo de vida.
+ * La respuesta trae solo los campos escalares con `currentStatus` ya
+ * cambiado (sin `candidacies`, `statusHistory` ni `registeredVoters`);
+ * la fusión con el estado local la hace `useElectionDetail.applyElection`.
+ */
+async function transitionElection(
+  id: string,
+  path: 'start' | 'close' | 'publish' | 'cancel',
+): Promise<ElectionDetail> {
+  const { data } = await apiClient.post<ElectionDetailDTO>(
+    `${API_ENDPOINTS.elections.root}/${id}/${path}`,
+  )
+  return electionMapper.toDetailDomain(data)
+}
+
+/** `POST /api/v1/elections/{id}/start` — `CREATED → ACTIVE`. */
+export async function startElection(id: string): Promise<ElectionDetail> {
+  return transitionElection(id, 'start')
+}
+
+/** `POST /api/v1/elections/{id}/close` — `ACTIVE → CLOSED`. */
+export async function closeElection(id: string): Promise<ElectionDetail> {
+  return transitionElection(id, 'close')
+}
+
+/** `POST /api/v1/elections/{id}/publish` — `CLOSED → PUBLISHED`. */
+export async function publishElection(id: string): Promise<ElectionDetail> {
+  return transitionElection(id, 'publish')
+}
+
+/** `POST /api/v1/elections/{id}/cancel` — `PENDING`/`CREATED → CANCELED`. */
+export async function cancelElection(id: string): Promise<ElectionDetail> {
+  return transitionElection(id, 'cancel')
+}

@@ -5,12 +5,16 @@ import { useEffect, useId, useRef, type ReactNode } from 'react'
 
 type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'auto'
 
+type ModalRole = 'dialog' | 'alertdialog'
+
 interface ModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
   description?: string
   size?: ModalSize
+  /** ARIA role of the underlying `<dialog>`; default `dialog`. */
+  role?: ModalRole
   children: ReactNode
   footer?: ReactNode
   closeOnEscape?: boolean
@@ -31,6 +35,7 @@ export function Modal({
   title,
   description,
   size = 'md',
+  role = 'dialog',
   children,
   footer,
   closeOnEscape = true,
@@ -96,6 +101,7 @@ export function Modal({
   return (
     <dialog
       ref={dialogRef}
+      role={role}
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
@@ -140,4 +146,4 @@ export function Modal({
   )
 }
 
-export type { ModalProps, ModalSize }
+export type { ModalProps, ModalRole, ModalSize }
