@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { BarChart3, Pencil, UserCheck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Tooltip } from '@/shared/components/ui'
@@ -8,25 +9,36 @@ import {
   ELECTION_ELECTORAL_ROLL_TOOLTIP,
   ELECTION_LIFECYCLE_ACTIONS,
   ELECTION_RESULTS_TOOLTIP,
-  ELECTION_STATUS_ACTION_TOOLTIP,
+  type ElectionLifecycleAction,
 } from '../election.constants'
+import { ElectionLifecycleConfirmDialog } from './ElectionLifecycleConfirmDialog'
 import type { ElectionDetail } from '../types'
+
+type LifecycleKey = ElectionLifecycleAction['key']
 
 interface ElectionDetailActionsProps {
   election: ElectionDetail
+  /** Aplica la respuesta de la transición y re-sincroniza el historial. */
+  onTransitionSuccess: (updated: ElectionDetail) => void
+  /** El estado real cambió en el backend (409/404): recarga la vista. */
+  onTransitionConflict: () => void
 }
 
 /**
  * Acciones de la vista de detalle. Las de gestión son exclusivas de
  * `ADMINISTRATOR`; `AUDITOR` solo ve "Ver resultados" (consulta).
- * Los controles sin endpoint/ruta se renderizan con `aria-disabled`
- * (sin `disabled` nativo) para conservar la enfocabilidad del `Tooltip`.
+ * El ciclo de vida abre un `ConfirmDialog` por acción; los controles sin
+ * endpoint/ruta se renderizan con `aria-disabled` (sin `disabled` nativo)
+ * para conservar la enfocabilidad del `Tooltip`.
  */
 export function ElectionDetailActions({
   election,
+  onTransitionSuccess,
+  onTransitionConflict,
 }: ElectionDetailActionsProps) {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const [pendingAction, setPendingAction] = useState<LifecycleKey | null>(null)
   const canManage = user?.role === USER_ROLES.ADMINISTRATOR
   const status = election.currentStatus
   const isEditable = status === 'PENDING' || status === 'CREATED'
@@ -66,24 +78,31 @@ export function ElectionDetailActions({
       )}
 
       {lifecycleActions.map((action) => (
-        <Tooltip
+        <Button
           key={action.key}
-          label={ELECTION_STATUS_ACTION_TOOLTIP}
-          side="top"
+          size="sm"
+          variant="secondary"
+          icon={<action.icon className="h-4 w-4" />}
+          aria-label={`${action.label} ${name}`}
+          onClick={() => setPendingAction(action.key)}
         >
-          <Button
-            size="sm"
-            variant="secondary"
-            icon={<action.icon className="h-4 w-4" />}
-            aria-label={`${action.label} ${name}`}
-            aria-disabled="true"
-            className="cursor-not-allowed opacity-60"
-            onClick={() => {}}
-          >
-            {action.label}
-          </Button>
-        </Tooltip>
+          {action.label}
+        </Button>
       ))}
+
+      {pendingAction && (
+        <ElectionLifecycleConfirmDialog
+          key={pendingAction}
+          election={election}
+          action={pendingAction}
+          open
+          onOpenChange={(open) => {
+            if (!open) setPendingAction(null)
+          }}
+          onSuccess={onTransitionSuccess}
+          onConflict={onTransitionConflict}
+        />
+      )}
 
       {showResults && (
         <Tooltip label={ELECTION_RESULTS_TOOLTIP} side="top">

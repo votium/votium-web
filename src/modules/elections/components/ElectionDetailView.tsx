@@ -25,7 +25,8 @@ interface ElectionDetailViewProps {
 }
 
 export function ElectionDetailView({ electionId }: ElectionDetailViewProps) {
-  const { election, isLoading, error, reload } = useElectionDetail(electionId)
+  const { election, isLoading, error, reload, refresh, applyElection } =
+    useElectionDetail(electionId)
 
   if (isLoading) {
     return (
@@ -76,7 +77,14 @@ export function ElectionDetailView({ electionId }: ElectionDetailViewProps) {
 
   return (
     <div className="space-y-6">
-      <ElectionDetailActions election={election} />
+      <ElectionDetailActions
+        election={election}
+        onTransitionSuccess={(updated) => {
+          applyElection(updated)
+          refresh()
+        }}
+        onTransitionConflict={reload}
+      />
       <ElectionDetailCard election={election} />
       <ElectionCandidacies candidacies={election.candidacies} />
       <ElectionStatusHistory statusHistory={election.statusHistory} />

@@ -126,9 +126,6 @@ export function electionStatusBadgeMeta(
 }
 
 /** Motivos de los controles diferidos (sin endpoints ni ruta aún). */
-export const ELECTION_STATUS_ACTION_TOOLTIP =
-  'Funcionalidad de cambio de estado disponible en una versión futura'
-
 export const ELECTION_RESULTS_TOOLTIP =
   'Consulta de resultados disponible en una versión futura'
 
@@ -144,9 +141,9 @@ export interface ElectionLifecycleAction {
 }
 
 /**
- * Acciones visibles según `currentStatus`. Hoy se renderizan con
- * `aria-disabled` + tooltip (`ELECTION_STATUS_ACTION_TOOLTIP`); el
- * `ConfirmDialog` y la mutación se conecten cuando existan los endpoints.
+ * Acciones visibles según `currentStatus`. Cada una abre un
+ * `ConfirmDialog` con los textos de `ELECTION_LIFECYCLE_CONFIRMATIONS` y
+ * ejecuta la transición vía `electionService`.
  */
 export const ELECTION_LIFECYCLE_ACTIONS: readonly ElectionLifecycleAction[] = [
   { key: 'start', label: 'Iniciar', icon: Play, statuses: ['CREATED'] },
@@ -159,3 +156,55 @@ export const ELECTION_LIFECYCLE_ACTIONS: readonly ElectionLifecycleAction[] = [
     statuses: ['PENDING', 'CREATED'],
   },
 ]
+
+/** Copy del diálogo de confirmación de cada transición de ciclo de vida. */
+export interface ElectionLifecycleConfirmation {
+  title: string
+  description: string
+  confirmLabel: string
+  loadingText: string
+  successMessage: string
+  destructive: boolean
+}
+
+export const ELECTION_LIFECYCLE_CONFIRMATIONS: Record<
+  ElectionLifecycleAction['key'],
+  ElectionLifecycleConfirmation
+> = {
+  start: {
+    title: 'Iniciar elección',
+    description:
+      'Iniciar la elección abrirá el periodo de votación para los electores y esta acción no se puede deshacer.',
+    confirmLabel: 'Iniciar elección',
+    loadingText: 'Iniciando…',
+    successMessage: 'Elección iniciada',
+    destructive: false,
+  },
+  close: {
+    title: 'Cerrar elección',
+    description:
+      'Cerrar la elección finaliza el periodo de votación: los electores ya no podrán emitir su voto y esta acción no se puede deshacer.',
+    confirmLabel: 'Cerrar elección',
+    loadingText: 'Cerrando…',
+    successMessage: 'Elección cerrada',
+    destructive: false,
+  },
+  publish: {
+    title: 'Publicar elección',
+    description:
+      'Publicar la elección hace oficiales y visibles los resultados. Esta acción no se puede deshacer.',
+    confirmLabel: 'Publicar elección',
+    loadingText: 'Publicando…',
+    successMessage: 'Elección publicada',
+    destructive: false,
+  },
+  cancel: {
+    title: 'Cancelar elección',
+    description:
+      'La elección quedará en estado Cancelada: no podrá iniciarse ni editarse y sus resultados no se publicarán. Esta acción no se puede deshacer.',
+    confirmLabel: 'Cancelar elección',
+    loadingText: 'Cancelando…',
+    successMessage: 'Elección cancelada',
+    destructive: true,
+  },
+}
