@@ -59,10 +59,10 @@ export async function createElection(
   return electionMapper.toCreatedId(data)
 }
 
-/** `PATCH /api/v1/elections/{id}` — actualiza solo el Paso 1. */
+/** `PUT /api/v1/elections/{id}` — actualiza solo el Paso 1. */
 export async function updateElection(
   id: string,
   payload: ElectionCreatePayloadDTO,
 ): Promise<void> {
-  await apiClient.patch(`${API_ENDPOINTS.elections.root}/${id}`, payload)
+  await apiClient.put(`${API_ENDPOINTS.elections.root}/${id}`, payload)
 }
