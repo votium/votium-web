@@ -1,4 +1,5 @@
 import type { Path } from 'react-hook-form'
+import type { BadgeVariant } from '@/shared/components/ui'
 import type { ElectionBasicInfoFormData } from './schemas'
 import type { ElectionStatusKey, ElectionWizardStep } from './types'
 
@@ -65,4 +66,43 @@ export const ELECTION_STATUS_LABELS: Record<ElectionStatusKey, string> = {
   ACTIVE: 'Activa',
   CLOSED: 'Cerrada',
   PUBLISHED: 'Publicada',
+  CANCELED: 'Cancelada',
 }
+
+/** Variante visual de cada estado (vocabulario heredado del dashboard). */
+export interface ElectionStatusBadgeMeta {
+  variant: BadgeVariant
+  label: string
+  /** Resalta el estado en curso sin depender solo del color. */
+  dot?: boolean
+}
+
+/**
+ * Badge por estado del listado: texto + color + `dot` en `ACTIVE`
+ * (nunca color como único indicador). Valor desconocido → `neutral` crudo.
+ */
+export const ELECTION_STATUS_BADGE_META: Record<
+  ElectionStatusKey,
+  ElectionStatusBadgeMeta
+> = {
+  PENDING: { variant: 'warning', label: 'Pendiente' },
+  CREATED: { variant: 'info', label: 'Creada' },
+  ACTIVE: { variant: 'accent', label: 'Activa', dot: true },
+  CLOSED: { variant: 'neutral', label: 'Cerrada' },
+  PUBLISHED: { variant: 'success', label: 'Publicada' },
+  CANCELED: { variant: 'error', label: 'Cancelada' },
+}
+
+/** Opciones del filtro `status` del listado (`value` = query param). */
+export const ELECTION_STATUS_FILTER_OPTIONS: {
+  value: string
+  label: string
+}[] = [
+  { value: '', label: 'Todos los estados' },
+  { value: 'PENDING', label: 'Pendiente' },
+  { value: 'CREATED', label: 'Creada' },
+  { value: 'ACTIVE', label: 'Activa' },
+  { value: 'CLOSED', label: 'Cerrada' },
+  { value: 'PUBLISHED', label: 'Publicada' },
+  { value: 'CANCELED', label: 'Cancelada' },
+]

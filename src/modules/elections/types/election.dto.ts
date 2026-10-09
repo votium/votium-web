@@ -62,3 +62,45 @@ export interface CandidacyCreatedDTO {
   imageUrl: string | null
   createdAt: string
 }
+
+/** Item de `data` en `GET /api/v1/elections`. */
+export interface ElectionListItemDTO {
+  id: string
+  name: string
+  description: string
+  /** Clave cruda del estado (p. ej. `CANCELED`). */
+  currentStatus: string
+  /** `YYYY-MM-DD` */
+  startDate: string
+  /** `HH:mm:ss` */
+  startTime: string
+  /** `YYYY-MM-DD` */
+  endDate: string
+  /** `HH:mm:ss` */
+  endTime: string
+  createdAt: string
+}
+
+/** Metadatos de paginación del listado de elecciones. */
+export interface ElectionsMeta {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+}
+
+/** Respuesta de `GET /api/v1/elections` (envelope `{ data, meta }`). */
+export interface ElectionsListResponse {
+  data: ElectionListItemDTO[]
+  meta: ElectionsMeta
+}
+
+/** Query params admitidos por `GET /api/v1/elections`. */
+export interface ElectionListQueryParams {
+  name?: string
+  status?: string
+  /** `YYYY-MM-DD` — fecha "desde". */
+  startDate?: string
+  page: number
+  limit: number
+}

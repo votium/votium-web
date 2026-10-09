@@ -1,2 +1,7 @@
 export { createCandidacy, deleteCandidacy } from './candidacy.service'
-export { createElection, getElection, updateElection } from './election.service'
+export {
+  createElection,
+  getElection,
+  getElections,
+  updateElection,
+} from './election.service'

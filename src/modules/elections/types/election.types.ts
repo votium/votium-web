@@ -1,5 +1,5 @@
 export type ElectionStatusKey =
-  'PENDING' | 'CREATED' | 'ACTIVE' | 'CLOSED' | 'PUBLISHED'
+  'PENDING' | 'CREATED' | 'ACTIVE' | 'CLOSED' | 'PUBLISHED' | 'CANCELED'
 
 export type ElectionStepId = 'basic-info' | 'candidacies' | 'electoral-roll'
 
@@ -46,4 +46,29 @@ export interface ElectionWizardStep {
   id: ElectionStepId
   title: string
   description: string
+}
+
+/** Filtros del listado (`GET /api/v1/elections`). Cadena vacía = sin filtro. */
+export interface ElectionFilters {
+  name: string
+  status: ElectionStatusKey | ''
+  /** `YYYY-MM-DD` — fecha "desde". */
+  startDate: string
+}
+
+/** Elección del listado: solo los campos que consume la tabla. */
+export interface ElectionListItem {
+  id: string
+  name: string
+  description: string
+  currentStatus: ElectionStatusKey
+  /** `YYYY-MM-DD` */
+  startDate: string
+  /** `HH:mm:ss` */
+  startTime: string
+  /** `YYYY-MM-DD` */
+  endDate: string
+  /** `HH:mm:ss` */
+  endTime: string
+  createdAt: Date
 }

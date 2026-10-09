@@ -7,6 +7,9 @@ import type {
   ElectionCreatePayloadDTO,
   ElectionDetailDTO,
   ElectionDraft,
+  ElectionListItem,
+  ElectionListItemDTO,
+  ElectionsListResponse,
   ElectionStatusKey,
 } from '../types'
 
@@ -16,7 +19,15 @@ const ELECTION_STATUS_KEYS: readonly ElectionStatusKey[] = [
   'ACTIVE',
   'CLOSED',
   'PUBLISHED',
+  'CANCELED',
 ]
+
+/** Resultado del listado paginado de elecciones. */
+export interface ElectionListResult {
+  elections: ElectionListItem[]
+  total: number
+  totalPages: number
+}
 
 /** `HH:mm:ss` → `HH:mm` (valor del input nativo de hora). */
 export function toFormTime(value: string | undefined): string {
@@ -41,6 +52,28 @@ export const electionMapper = {
   },
   toCreatedId(dto: ElectionCreatedDTO): string {
     return dto.id
+  },
+  /** Item del listado: las fechas de período se conservan como string. */
+  toListItem(dto: ElectionListItemDTO): ElectionListItem {
+    return {
+      id: dto.id,
+      name: dto.name,
+      description: dto.description,
+      currentStatus: electionMapper.toStatusKey(dto.currentStatus),
+      startDate: dto.startDate,
+      startTime: dto.startTime,
+      endDate: dto.endDate,
+      endTime: dto.endTime,
+      createdAt: new Date(dto.createdAt),
+    }
+  },
+  /** Desenvuelve `{ data, meta }` → dominio + metadatos de paginación. */
+  toListResult(response: ElectionsListResponse): ElectionListResult {
+    return {
+      elections: response.data.map(electionMapper.toListItem),
+      total: response.meta.total,
+      totalPages: response.meta.totalPages,
+    }
   },
   /** `candidacies` del detalle (defensivo si el campo aún no viene). */
   toCandidacies(dtos: CandidacyDTO[] | undefined): ElectionCandidacy[] {

@@ -1,12 +1,44 @@
 import { API_ENDPOINTS } from '@/shared/config/constants'
 import { apiClient } from '@/shared/lib/api'
 import { electionMapper } from '../mappers'
+import type { ElectionListResult } from '../mappers'
 import type {
   ElectionCreatedDTO,
   ElectionCreatePayloadDTO,
   ElectionDetailDTO,
   ElectionDraft,
+  ElectionFilters,
+  ElectionListQueryParams,
+  ElectionsListResponse,
 } from '../types'
+
+function toListQueryParams(
+  filters: ElectionFilters,
+  page: number,
+  limit: number,
+): ElectionListQueryParams {
+  const name = filters.name.trim()
+  return {
+    name: name || undefined,
+    status: filters.status || undefined,
+    startDate: filters.startDate.trim() || undefined,
+    page,
+    limit,
+  }
+}
+
+/** `GET /api/v1/elections` — listado paginado (envelope `{ data, meta }`). */
+export async function getElections(
+  filters: ElectionFilters,
+  page: number,
+  limit: number,
+): Promise<ElectionListResult> {
+  const { data } = await apiClient.get<ElectionsListResponse>(
+    API_ENDPOINTS.elections.root,
+    { params: toListQueryParams(filters, page, limit) },
+  )
+  return electionMapper.toListResult(data)
+}
 
 /** `GET /api/v1/elections/{id}` — respuesta plana, sin envelope `data`. */
 export async function getElection(id: string): Promise<ElectionDraft> {
