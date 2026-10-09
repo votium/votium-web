@@ -58,7 +58,7 @@ function submitErrorMessage(error: ApiError): string {
 }
 
 function isEditableStatus(status: ElectionStatusKey): boolean {
-  return status === 'PENDING'
+  return status === 'PENDING' || status === 'CREATED'
 }
 
 /**
@@ -257,7 +257,7 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
         >
           Esta elección está en estado{' '}
           {ELECTION_STATUS_LABELS[election.currentStatus]}. Solo las elecciones
-          pendientes pueden completarse desde el wizard.
+          pendientes o creadas pueden editarse desde el wizard.
         </Alert>
       )}
 
