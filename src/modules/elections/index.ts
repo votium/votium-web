@@ -38,12 +38,16 @@ export {
 } from './schemas'
 export type { ElectionBasicInfoFormData } from './schemas'
 export {
+  cancelElection,
+  closeElection,
   createCandidacy,
   createElection,
   deleteCandidacy,
   getElection,
   getElectionDetail,
   getElections,
+  publishElection,
+  startElection,
   updateElection,
 } from './services'
 export type {

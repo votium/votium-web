@@ -146,6 +146,8 @@ export const ERROR_MESSAGES = {
   electionInvalidData:
     'Los datos de la elección no son válidos. Revisa el formulario e inténtalo de nuevo.',
   electionInvalidIdFormat: 'Formato de identificador inválido.',
+  electionInvalidState:
+    'La elección ya no se encuentra en el estado requerido para esta acción.',
   electionNameConflict: 'Ya existe una elección con ese nombre.',
   electionNotFound: 'La elección no fue encontrada.',
   electionRequiresAdmin:
