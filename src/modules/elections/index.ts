@@ -10,14 +10,17 @@ export {
 export {
   ElectionBasicInfoStep,
   ElectionCandidaciesStep,
+  ElectionsTable,
   ElectionWizard,
   ElectionWizardPlaceholder,
   ElectionWizardStepper,
 } from './components'
 export type { ElectionWizardProps } from './components'
 export {
+  PAGE_SIZE_OPTIONS,
   useElection,
   useElectionCandidacies,
+  useElections,
   useElectionWizardDraft,
   useWizardCandidates,
 } from './hooks'
@@ -33,6 +36,7 @@ export {
   createElection,
   deleteCandidacy,
   getElection,
+  getElections,
   updateElection,
 } from './services'
 export type {
@@ -44,6 +48,8 @@ export type {
   ElectionCreatePayloadDTO,
   ElectionDetailDTO,
   ElectionDraft,
+  ElectionFilters,
+  ElectionListItem,
   ElectionStatusKey,
   ElectionStepId,
   ElectionWizardDraft,
