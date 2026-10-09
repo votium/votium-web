@@ -145,6 +145,7 @@ export const ERROR_MESSAGES = {
   dashboardInvalidDays: 'El período debe ser de 30, 60 o 90 días.',
   electionInvalidData:
     'Los datos de la elección no son válidos. Revisa el formulario e inténtalo de nuevo.',
+  electionInvalidIdFormat: 'Formato de identificador inválido.',
   electionNameConflict: 'Ya existe una elección con ese nombre.',
   electionNotFound: 'La elección no fue encontrada.',
   electionRequiresAdmin:
