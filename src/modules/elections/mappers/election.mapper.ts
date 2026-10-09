@@ -5,12 +5,16 @@ import type {
   ElectionCandidacy,
   ElectionCreatedDTO,
   ElectionCreatePayloadDTO,
+  ElectionDetail,
+  ElectionDetailCandidacy,
   ElectionDetailDTO,
   ElectionDraft,
   ElectionListItem,
   ElectionListItemDTO,
   ElectionsListResponse,
+  ElectionStatusHistoryEntry,
   ElectionStatusKey,
+  StatusHistoryEntryDTO,
 } from '../types'
 
 const ELECTION_STATUS_KEYS: readonly ElectionStatusKey[] = [
@@ -101,6 +105,55 @@ export const electionMapper = {
       },
       candidacies: electionMapper.toCandidacies(dto.candidacies),
       createdAt: new Date(dto.createdAt),
+    }
+  },
+  /** `candidacies` del detalle con los datos del candidato (defensivo). */
+  toDetailCandidacies(
+    dtos: CandidacyDTO[] | undefined,
+  ): ElectionDetailCandidacy[] {
+    if (!dtos) return []
+    return dtos.map((dto) => ({
+      id: dto.id,
+      positionNumber: dto.positionNumber,
+      imageUrl: dto.imageUrl ?? null,
+      candidate: {
+        id: dto.candidate.id,
+        firstName: dto.candidate.firstName,
+        lastName: dto.candidate.lastName,
+      },
+    }))
+  },
+  /**
+   * `statusHistory` ordenado de forma ascendente (más antiguo → actual).
+   * La clave se conserva crudo: no pasa por `toStatusKey`.
+   */
+  toStatusHistory(
+    dtos: StatusHistoryEntryDTO[] | undefined,
+  ): ElectionStatusHistoryEntry[] {
+    if (!dtos) return []
+    return dtos
+      .map((dto) => ({
+        status: dto.status,
+        timestamp: new Date(dto.timestamp),
+      }))
+      .sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
+  },
+  /** Detalle completo de la vista (`GET /{id}`). Defensivo en campos opcionales. */
+  toDetailDomain(dto: ElectionDetailDTO): ElectionDetail {
+    return {
+      id: dto.id,
+      name: dto.name,
+      description: dto.description,
+      currentStatus: electionMapper.toStatusKey(dto.currentStatus),
+      startDate: dto.startDate,
+      startTime: dto.startTime,
+      endDate: dto.endDate,
+      endTime: dto.endTime,
+      blankVoteEnabled: dto.blankVoteEnabled,
+      registeredVoters: dto.registeredVoters ?? 0,
+      createdAt: new Date(dto.createdAt),
+      candidacies: electionMapper.toDetailCandidacies(dto.candidacies),
+      statusHistory: electionMapper.toStatusHistory(dto.statusHistory),
     }
   },
   /** Valores de `defaultValues` del formulario a partir del dominio. */
