@@ -48,6 +48,7 @@ export function ConfirmDialog({
       }}
       title={title}
       size={size}
+      role="alertdialog"
       footer={
         <>
           <Button

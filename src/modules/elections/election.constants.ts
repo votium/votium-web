@@ -1,4 +1,7 @@
 import type { Path } from 'react-hook-form'
+import { Megaphone, Play, Square, XCircle } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import type { BadgeVariant } from '@/shared/components/ui'
 import type { ElectionBasicInfoFormData } from './schemas'
 import type { ElectionStatusKey, ElectionWizardStep } from './types'
 
@@ -52,6 +55,7 @@ export const ELECTION_WIZARD_STEPS: readonly ElectionWizardStep[] = [
 ]
 
 export const BASIC_INFO_STEP_INDEX = 0
+export const CANDIDACIES_STEP_INDEX = 1
 
 /**
  * Vocabulario de estados del ciclo de vida de una elección
@@ -64,4 +68,143 @@ export const ELECTION_STATUS_LABELS: Record<ElectionStatusKey, string> = {
   ACTIVE: 'Activa',
   CLOSED: 'Cerrada',
   PUBLISHED: 'Publicada',
+  CANCELED: 'Cancelada',
+}
+
+/** Variante visual de cada estado (vocabulario heredado del dashboard). */
+export interface ElectionStatusBadgeMeta {
+  variant: BadgeVariant
+  label: string
+  /** Resalta el estado en curso sin depender solo del color. */
+  dot?: boolean
+}
+
+/**
+ * Badge por estado del listado: texto + color + `dot` en `ACTIVE`
+ * (nunca color como único indicador). Valor desconocido → `neutral` crudo.
+ */
+export const ELECTION_STATUS_BADGE_META: Record<
+  ElectionStatusKey,
+  ElectionStatusBadgeMeta
+> = {
+  PENDING: { variant: 'warning', label: 'Pendiente' },
+  CREATED: { variant: 'info', label: 'Creada' },
+  ACTIVE: { variant: 'accent', label: 'Activa', dot: true },
+  CLOSED: { variant: 'neutral', label: 'Cerrada' },
+  PUBLISHED: { variant: 'success', label: 'Publicada' },
+  CANCELED: { variant: 'error', label: 'Cancelada' },
+}
+
+/** Opciones del filtro `status` del listado (`value` = query param). */
+export const ELECTION_STATUS_FILTER_OPTIONS: {
+  value: string
+  label: string
+}[] = [
+  { value: '', label: 'Todos los estados' },
+  { value: 'PENDING', label: 'Pendiente' },
+  { value: 'CREATED', label: 'Creada' },
+  { value: 'ACTIVE', label: 'Activa' },
+  { value: 'CLOSED', label: 'Cerrada' },
+  { value: 'PUBLISHED', label: 'Publicada' },
+  { value: 'CANCELED', label: 'Cancelada' },
+]
+
+/**
+ * Badge para cualquier clave cruda de estado (p. ej. entradas de
+ * `statusHistory`). Valor desconocido → `neutral` con la clave tal cual
+ * (nunca se normaliza a otro estado).
+ */
+export function electionStatusBadgeMeta(
+  status: string,
+): ElectionStatusBadgeMeta {
+  return (
+    ELECTION_STATUS_BADGE_META[status as ElectionStatusKey] ?? {
+      variant: 'neutral',
+      label: status,
+    }
+  )
+}
+
+/** Motivos de los controles diferidos (sin endpoints ni ruta aún). */
+export const ELECTION_RESULTS_TOOLTIP =
+  'Consulta de resultados disponible en una versión futura'
+
+export const ELECTION_ELECTORAL_ROLL_TOOLTIP =
+  'Consulta del padrón de votantes de la elección disponible en una versión futura'
+
+/** Acción de ciclo de vida de la vista de detalle (solo `ADMINISTRATOR`). */
+export interface ElectionLifecycleAction {
+  key: 'start' | 'close' | 'publish' | 'cancel'
+  label: string
+  icon: LucideIcon
+  statuses: readonly ElectionStatusKey[]
+}
+
+/**
+ * Acciones visibles según `currentStatus`. Cada una abre un
+ * `ConfirmDialog` con los textos de `ELECTION_LIFECYCLE_CONFIRMATIONS` y
+ * ejecuta la transición vía `electionService`.
+ */
+export const ELECTION_LIFECYCLE_ACTIONS: readonly ElectionLifecycleAction[] = [
+  { key: 'start', label: 'Iniciar', icon: Play, statuses: ['CREATED'] },
+  { key: 'close', label: 'Cerrar', icon: Square, statuses: ['ACTIVE'] },
+  { key: 'publish', label: 'Publicar', icon: Megaphone, statuses: ['CLOSED'] },
+  {
+    key: 'cancel',
+    label: 'Cancelar',
+    icon: XCircle,
+    statuses: ['PENDING', 'CREATED'],
+  },
+]
+
+/** Copy del diálogo de confirmación de cada transición de ciclo de vida. */
+export interface ElectionLifecycleConfirmation {
+  title: string
+  description: string
+  confirmLabel: string
+  loadingText: string
+  successMessage: string
+  destructive: boolean
+}
+
+export const ELECTION_LIFECYCLE_CONFIRMATIONS: Record<
+  ElectionLifecycleAction['key'],
+  ElectionLifecycleConfirmation
+> = {
+  start: {
+    title: 'Iniciar elección',
+    description:
+      'Iniciar la elección abrirá el periodo de votación para los electores y esta acción no se puede deshacer.',
+    confirmLabel: 'Iniciar elección',
+    loadingText: 'Iniciando…',
+    successMessage: 'Elección iniciada',
+    destructive: false,
+  },
+  close: {
+    title: 'Cerrar elección',
+    description:
+      'Cerrar la elección finaliza el periodo de votación: los electores ya no podrán emitir su voto y esta acción no se puede deshacer.',
+    confirmLabel: 'Cerrar elección',
+    loadingText: 'Cerrando…',
+    successMessage: 'Elección cerrada',
+    destructive: false,
+  },
+  publish: {
+    title: 'Publicar elección',
+    description:
+      'Publicar la elección hace oficiales y visibles los resultados. Esta acción no se puede deshacer.',
+    confirmLabel: 'Publicar elección',
+    loadingText: 'Publicando…',
+    successMessage: 'Elección publicada',
+    destructive: false,
+  },
+  cancel: {
+    title: 'Cancelar elección',
+    description:
+      'La elección quedará en estado Cancelada: no podrá iniciarse ni editarse y sus resultados no se publicarán. Esta acción no se puede deshacer.',
+    confirmLabel: 'Cancelar elección',
+    loadingText: 'Cancelando…',
+    successMessage: 'Elección cancelada',
+    destructive: true,
+  },
 }

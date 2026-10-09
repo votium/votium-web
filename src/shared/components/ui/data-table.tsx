@@ -6,6 +6,7 @@ import { Button } from './button'
 import { Checkbox } from './checkbox'
 import { EmptyState } from './empty-state'
 import { FilterInput } from './filter-input'
+import { Input } from './input'
 import { Pagination } from './pagination'
 import { Select } from './select'
 import { Skeleton } from './skeleton'
@@ -35,7 +36,8 @@ export interface DataTableFilterOption {
 export interface DataTableFilter {
   id: string
   label: ReactNode
-  type: 'search' | 'select'
+  /** `date` renders a native `<input type="date">` (`YYYY-MM-DD`). */
+  type: 'search' | 'select' | 'date'
   value: string
   onChange: (value: string) => void
   placeholder?: string
@@ -66,7 +68,8 @@ export interface DataTableLabels {
 }
 
 export interface DataTableProps<TData> {
-  columns: DataTableColumn<TData>[]
+  /** Column definitions of the table layout. Ignored when `renderCard` is set. */
+  columns?: DataTableColumn<TData>[]
   rows: TData[]
   total: number
   page: number
@@ -89,6 +92,11 @@ export interface DataTableProps<TData> {
   empty?: DataTableEmpty
   labels?: DataTableLabels
   className?: string
+  /**
+   * Renders each row as a card in a responsive grid instead of a table
+   * (`DESIGN_SYSTEM.md` §12.1). Toolbar, states and pagination are shared.
+   */
+  renderCard?: (row: TData) => ReactNode
 }
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100]
@@ -145,7 +153,7 @@ function TableSkeletonRows({
 }
 
 export function DataTable<TData>({
-  columns,
+  columns = [],
   rows,
   total,
   page,
@@ -167,6 +175,7 @@ export function DataTable<TData>({
   empty,
   labels,
   className,
+  renderCard,
 }: DataTableProps<TData>) {
   const uid = useId()
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -196,6 +205,21 @@ export function DataTable<TData>({
           placeholder={filter.placeholder}
           options={filter.options}
           containerClassName="w-full sm:min-w-40 sm:max-w-xs sm:flex-1 lg:flex-none lg:w-48"
+        />
+      )
+    }
+    if (filter.type === 'date') {
+      return (
+        <Input
+          key={`${filter.id}${suffix}`}
+          id={id}
+          type="date"
+          label={filter.label}
+          hideLabel
+          value={filter.value}
+          onChange={(event) => filter.onChange(event.target.value)}
+          placeholder={filter.placeholder}
+          containerClassName="w-full sm:min-w-44 sm:max-w-sm sm:flex-1 lg:flex-none lg:w-48"
         />
       )
     }
@@ -343,179 +367,214 @@ export function DataTable<TData>({
         />
       ) : (
         <>
-          <div className="relative">
-            <div
-              ref={scrollRef}
-              role="region"
-              aria-label={tableLabel}
-              aria-busy={isLoading || undefined}
-              tabIndex={0}
-              className="focus-visible:ring-primary-500 overflow-x-auto focus-visible:ring-2 focus-visible:outline-none"
-            >
-              <table className="hidden w-full text-left text-sm sm:table">
-                <caption className="sr-only">{tableLabel}</caption>
-                <thead className="bg-neutral-50 text-neutral-600">
-                  <tr>
-                    {selection && (
-                      <th scope="col" className="w-12 px-4 py-3">
-                        <Checkbox
-                          size="sm"
-                          checked={allSelectableSelected}
-                          indeterminate={someSelected && !allSelectableSelected}
-                          disabled={isLoading || selectableKeys.length === 0}
-                          aria-label={
-                            labels?.selectAllRows ??
-                            'Seleccionar todas las filas'
-                          }
-                          onChange={toggleAll}
-                        />
-                      </th>
-                    )}
-                    {columns.map((column) => {
-                      const { header: headerClass } = columnClasses(column)
-                      return (
-                        <th
-                          key={column.id}
-                          scope="col"
-                          className={cn(
-                            'px-4 py-3 font-semibold',
-                            headerClass,
-                            column.className,
-                          )}
-                        >
-                          {column.header}
-                        </th>
-                      )
-                    })}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-100">
-                  {isLoading ? (
-                    <TableSkeletonRows
-                      columnCount={columns.length}
-                      rowCount={Math.min(
-                        Math.max(pageSize, 1),
-                        MAX_SKELETON_ROWS,
-                      )}
-                      hasSelection={selection != null}
+          {renderCard ? (
+            <div className="p-4">
+              {isLoading ? (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+                >
+                  <p className="sr-only">
+                    {labels?.loading ?? `Cargando ${noun}…`}
+                  </p>
+                  {Array.from({
+                    length: Math.min(Math.max(pageSize, 1), MAX_SKELETON_ROWS),
+                  }).map((_, index) => (
+                    <Skeleton
+                      key={index}
+                      variant="rect"
+                      className="h-36 w-full"
                     />
-                  ) : (
-                    rows.map((row) => {
-                      const key = rowKey(row)
-                      const isSelected = selectedSet.has(key)
-                      const selectable =
-                        !isRowSelectable || isRowSelectable(row)
-                      return (
-                        <tr
-                          key={key}
-                          className={cn(
-                            'hover:bg-neutral-50',
-                            isSelected && 'bg-primary-50',
-                            rowClassName?.(row),
-                          )}
-                        >
-                          {selection && (
-                            <td className="px-4 py-3">
-                              <Checkbox
-                                size="sm"
-                                checked={isSelected}
-                                disabled={isLoading || !selectable}
-                                aria-label={`Seleccionar fila ${key}`}
-                                onChange={() => toggleRow(key)}
-                              />
-                            </td>
-                          )}
-                          {columns.map((column) => {
-                            const { cell: cellClass } = columnClasses(column)
-                            return (
-                              <td
-                                key={column.id}
-                                className={cn(
-                                  'px-4 py-3 align-middle whitespace-nowrap',
-                                  cellClass,
-                                  column.className,
-                                )}
-                              >
-                                {column.cell
-                                  ? column.cell(row)
-                                  : defaultCellValue(row, column.id)}
+                  ))}
+                </div>
+              ) : (
+                <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {rows.map((row) => (
+                    <li key={rowKey(row)} className={rowClassName?.(row)}>
+                      {renderCard(row)}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : (
+            <div className="relative">
+              <div
+                ref={scrollRef}
+                role="region"
+                aria-label={tableLabel}
+                aria-busy={isLoading || undefined}
+                tabIndex={0}
+                className="focus-visible:ring-primary-500 overflow-x-auto focus-visible:ring-2 focus-visible:outline-none"
+              >
+                <table className="hidden w-full text-left text-sm sm:table">
+                  <caption className="sr-only">{tableLabel}</caption>
+                  <thead className="bg-neutral-50 text-neutral-600">
+                    <tr>
+                      {selection && (
+                        <th scope="col" className="w-12 px-4 py-3">
+                          <Checkbox
+                            size="sm"
+                            checked={allSelectableSelected}
+                            indeterminate={
+                              someSelected && !allSelectableSelected
+                            }
+                            disabled={isLoading || selectableKeys.length === 0}
+                            aria-label={
+                              labels?.selectAllRows ??
+                              'Seleccionar todas las filas'
+                            }
+                            onChange={toggleAll}
+                          />
+                        </th>
+                      )}
+                      {columns.map((column) => {
+                        const { header: headerClass } = columnClasses(column)
+                        return (
+                          <th
+                            key={column.id}
+                            scope="col"
+                            className={cn(
+                              'px-4 py-3 font-semibold',
+                              headerClass,
+                              column.className,
+                            )}
+                          >
+                            {column.header}
+                          </th>
+                        )
+                      })}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-neutral-100">
+                    {isLoading ? (
+                      <TableSkeletonRows
+                        columnCount={columns.length}
+                        rowCount={Math.min(
+                          Math.max(pageSize, 1),
+                          MAX_SKELETON_ROWS,
+                        )}
+                        hasSelection={selection != null}
+                      />
+                    ) : (
+                      rows.map((row) => {
+                        const key = rowKey(row)
+                        const isSelected = selectedSet.has(key)
+                        const selectable =
+                          !isRowSelectable || isRowSelectable(row)
+                        return (
+                          <tr
+                            key={key}
+                            className={cn(
+                              'hover:bg-neutral-50',
+                              isSelected && 'bg-primary-50',
+                              rowClassName?.(row),
+                            )}
+                          >
+                            {selection && (
+                              <td className="px-4 py-3">
+                                <Checkbox
+                                  size="sm"
+                                  checked={isSelected}
+                                  disabled={isLoading || !selectable}
+                                  aria-label={`Seleccionar fila ${key}`}
+                                  onChange={() => toggleRow(key)}
+                                />
                               </td>
-                            )
-                          })}
-                        </tr>
-                      )
-                    })
-                  )}
-                </tbody>
-              </table>
-              <ul className="divide-y divide-neutral-100 sm:hidden">
-                {isLoading
-                  ? Array.from({
-                      length: Math.min(
-                        Math.max(pageSize, 1),
-                        MAX_SKELETON_ROWS,
-                      ),
-                    }).map((_, rowIndex) => (
-                      <li
-                        key={rowIndex}
-                        aria-hidden="true"
-                        className="space-y-3 p-4"
-                      >
-                        <Skeleton variant="text" height={16} width="60%" />
-                        <Skeleton variant="text" height={14} width="80%" />
-                        <Skeleton variant="text" height={14} width="45%" />
-                      </li>
-                    ))
-                  : rows.map((row) => {
-                      const key = rowKey(row)
-                      const isSelected = selectedSet.has(key)
-                      const selectable =
-                        !isRowSelectable || isRowSelectable(row)
-                      return (
-                        <li
-                          key={key}
-                          className={cn('p-4', rowClassName?.(row))}
-                        >
-                          <dl className="divide-y divide-neutral-100">
-                            {columns.map((column) => (
-                              <div
-                                key={column.id}
-                                className="py-2.5 first:pt-0 last:pb-0"
-                              >
-                                <dt className="text-[11px] font-semibold tracking-wide text-neutral-500 uppercase">
-                                  {column.header}
-                                </dt>
-                                <dd className="mt-1 text-sm text-neutral-900">
+                            )}
+                            {columns.map((column) => {
+                              const { cell: cellClass } = columnClasses(column)
+                              return (
+                                <td
+                                  key={column.id}
+                                  className={cn(
+                                    'px-4 py-3 align-middle whitespace-nowrap',
+                                    cellClass,
+                                    column.className,
+                                  )}
+                                >
                                   {column.cell
                                     ? column.cell(row)
                                     : defaultCellValue(row, column.id)}
-                                </dd>
-                              </div>
-                            ))}
-                          </dl>
-                          {selection && (
-                            <div className="mt-3">
-                              <Checkbox
-                                size="sm"
-                                checked={isSelected}
-                                disabled={isLoading || !selectable}
-                                aria-label={`Seleccionar fila ${key}`}
-                                onChange={() => toggleRow(key)}
-                              />
-                            </div>
-                          )}
+                                </td>
+                              )
+                            })}
+                          </tr>
+                        )
+                      })
+                    )}
+                  </tbody>
+                </table>
+                <ul className="divide-y divide-neutral-100 sm:hidden">
+                  {isLoading
+                    ? Array.from({
+                        length: Math.min(
+                          Math.max(pageSize, 1),
+                          MAX_SKELETON_ROWS,
+                        ),
+                      }).map((_, rowIndex) => (
+                        <li
+                          key={rowIndex}
+                          aria-hidden="true"
+                          className="space-y-3 p-4"
+                        >
+                          <Skeleton variant="text" height={16} width="60%" />
+                          <Skeleton variant="text" height={14} width="80%" />
+                          <Skeleton variant="text" height={14} width="45%" />
                         </li>
-                      )
-                    })}
-              </ul>
+                      ))
+                    : rows.map((row) => {
+                        const key = rowKey(row)
+                        const isSelected = selectedSet.has(key)
+                        const selectable =
+                          !isRowSelectable || isRowSelectable(row)
+                        return (
+                          <li
+                            key={key}
+                            className={cn('p-4', rowClassName?.(row))}
+                          >
+                            <dl className="divide-y divide-neutral-100">
+                              {columns.map((column) => (
+                                <div
+                                  key={column.id}
+                                  className="py-2.5 first:pt-0 last:pb-0"
+                                >
+                                  <dt className="text-[11px] font-semibold tracking-wide text-neutral-500 uppercase">
+                                    {column.header}
+                                  </dt>
+                                  <dd className="mt-1 text-sm text-neutral-900">
+                                    {column.cell
+                                      ? column.cell(row)
+                                      : defaultCellValue(row, column.id)}
+                                  </dd>
+                                </div>
+                              ))}
+                            </dl>
+                            {selection && (
+                              <div className="mt-3">
+                                <Checkbox
+                                  size="sm"
+                                  checked={isSelected}
+                                  disabled={isLoading || !selectable}
+                                  aria-label={`Seleccionar fila ${key}`}
+                                  onChange={() => toggleRow(key)}
+                                />
+                              </div>
+                            )}
+                          </li>
+                        )
+                      })}
+                </ul>
+              </div>
+              {canScrollRight && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-transparent"
+                />
+              )}
             </div>
-            {canScrollRight && (
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-transparent"
-              />
-            )}
-          </div>
+          )}
 
           <footer className="flex flex-col gap-3 border-t border-neutral-200 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

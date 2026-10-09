@@ -1,5 +1,5 @@
 export type ElectionStatusKey =
-  'PENDING' | 'CREATED' | 'ACTIVE' | 'CLOSED' | 'PUBLISHED'
+  'PENDING' | 'CREATED' | 'ACTIVE' | 'CLOSED' | 'PUBLISHED' | 'CANCELED'
 
 export type ElectionStepId = 'basic-info' | 'candidacies' | 'electoral-roll'
 
@@ -17,11 +17,21 @@ export interface ElectionBasicInfo {
   blankVoteEnabled: boolean
 }
 
+/** Candidatura persistida: asocia un candidato con una elección. */
+export interface ElectionCandidacy {
+  id: string
+  candidateId: string
+  positionNumber: number
+  imageUrl: string | null
+  createdAt: Date
+}
+
 /** Elección incompleta (`PENDING`): solo se modela lo que usa el wizard. */
 export interface ElectionDraft {
   id: string
   currentStatus: ElectionStatusKey
   basicInfo: ElectionBasicInfo
+  candidacies: ElectionCandidacy[]
   createdAt: Date
 }
 
@@ -36,4 +46,69 @@ export interface ElectionWizardStep {
   id: ElectionStepId
   title: string
   description: string
+}
+
+/** Filtros del listado (`GET /api/v1/elections`). Cadena vacía = sin filtro. */
+export interface ElectionFilters {
+  name: string
+  status: ElectionStatusKey | ''
+  /** `YYYY-MM-DD` — fecha "desde". */
+  startDate: string
+}
+
+/** Elección del listado: solo los campos que consume la tabla. */
+export interface ElectionListItem {
+  id: string
+  name: string
+  description: string
+  currentStatus: ElectionStatusKey
+  /** `YYYY-MM-DD` */
+  startDate: string
+  /** `HH:mm:ss` */
+  startTime: string
+  /** `YYYY-MM-DD` */
+  endDate: string
+  /** `HH:mm:ss` */
+  endTime: string
+  createdAt: Date
+}
+
+/** Entrada del historial de cambios de estado. `status` se conserva crudo. */
+export interface ElectionStatusHistoryEntry {
+  status: string
+  timestamp: Date
+}
+
+/** Candidatura del detalle: incluye los datos del candidato para navegar. */
+export interface ElectionDetailCandidacy {
+  id: string
+  positionNumber: number
+  imageUrl: string | null
+  candidate: {
+    id: string
+    firstName: string
+    lastName: string
+  }
+}
+
+/** Elección completa de `GET /api/v1/elections/{id}` (vista de detalle). */
+export interface ElectionDetail {
+  id: string
+  name: string
+  description: string
+  currentStatus: ElectionStatusKey
+  /** `YYYY-MM-DD` */
+  startDate: string
+  /** `HH:mm:ss` */
+  startTime: string
+  /** `YYYY-MM-DD` */
+  endDate: string
+  /** `HH:mm:ss` */
+  endTime: string
+  blankVoteEnabled: boolean
+  registeredVoters: number
+  createdAt: Date
+  candidacies: ElectionDetailCandidacy[]
+  /** Orden ascendente: del estado más antiguo al actual. */
+  statusHistory: ElectionStatusHistoryEntry[]
 }

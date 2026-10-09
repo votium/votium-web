@@ -13,6 +13,7 @@ import {
   BASIC_INFO_FIELDS,
   BASIC_INFO_PATHS,
   BASIC_INFO_STEP_INDEX,
+  CANDIDACIES_STEP_INDEX,
   ELECTION_STATUS_LABELS,
   ELECTION_WIZARD_STEPS,
 } from '../election.constants'
@@ -23,6 +24,7 @@ import type { ElectionBasicInfoFormData } from '../schemas'
 import { createElection, updateElection } from '../services'
 import type { ElectionStatusKey } from '../types'
 import { ElectionBasicInfoStep } from './ElectionBasicInfoStep'
+import { ElectionCandidaciesStep } from './ElectionCandidaciesStep'
 import { ElectionWizardPlaceholder } from './ElectionWizardPlaceholder'
 import { ElectionWizardStepper } from './ElectionWizardStepper'
 
@@ -56,7 +58,7 @@ function submitErrorMessage(error: ApiError): string {
 }
 
 function isEditableStatus(status: ElectionStatusKey): boolean {
-  return status === 'PENDING'
+  return status === 'PENDING' || status === 'CREATED'
 }
 
 /**
@@ -94,11 +96,15 @@ interface ElectionWizardProps {
 export function ElectionWizard({ electionId }: ElectionWizardProps) {
   const navigate = useNavigate()
   const isResume = Boolean(electionId)
-  const [createdId, setCreatedId] = useState<string | null>(null)
-  const targetId = electionId ?? createdId ?? undefined
 
   const { draft, saveDraft, setStep, clearDraft } =
     useElectionWizardDraft(electionId)
+  // Restaura el id creado en esta sesión: tras un F5 en `/elections/new` el
+  // Paso 2 necesita la `electionId` aunque la ruta no la lleve.
+  const [createdId, setCreatedId] = useState<string | null>(
+    () => draft?.electionId ?? null,
+  )
+  const targetId = electionId ?? createdId ?? undefined
   const {
     election,
     isLoading,
@@ -188,10 +194,16 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
 
   // Patrón del repositorio: los manejadores de `handleSubmit` son flechas
   // concisas que delegan en `run` (ver `CandidateFormModal`).
-  const submitToAdvance = handleSubmit(
+  const advanceFromBasicInfo = handleSubmit(
     (values) => void run(values, 'advance'),
     focusFirstInvalidField,
   )
+  // El «Siguiente» del Paso 2 no pasa por `submit` (un Enter en los filtros del
+  // listado no debe avanzar de paso): ese botón usa `onClick`.
+  const submitToAdvance = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (currentStep === BASIC_INFO_STEP_INDEX) void advanceFromBasicInfo()
+  }
   const submitToSaveAndExit = handleSubmit(
     (values) => void run(values, 'exit'),
     focusFirstInvalidField,
@@ -199,6 +211,7 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
 
   const step = ELECTION_WIZARD_STEPS[currentStep]
   const isBasicInfo = currentStep === BASIC_INFO_STEP_INDEX
+  const isCandidacies = currentStep === CANDIDACIES_STEP_INDEX
   const isEditable =
     !isResume || (election ? isEditableStatus(election.currentStatus) : true)
 
@@ -244,7 +257,7 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
         >
           Esta elección está en estado{' '}
           {ELECTION_STATUS_LABELS[election.currentStatus]}. Solo las elecciones
-          pendientes pueden completarse desde el wizard.
+          pendientes o creadas pueden editarse desde el wizard.
         </Alert>
       )}
 
@@ -267,6 +280,17 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
 
         {isBasicInfo ? (
           <ElectionBasicInfoStep form={form} disabled={!isEditable} />
+        ) : isCandidacies && targetId ? (
+          <ElectionCandidaciesStep
+            electionId={targetId}
+            disabled={!isEditable}
+            initialCandidacies={isResume ? election?.candidacies : undefined}
+          />
+        ) : isCandidacies ? (
+          <Alert variant="error" title="Elección no identificada">
+            No se pudo identificar la elección. Vuelve a la lista de elecciones
+            y reanuda la creación.
+          </Alert>
         ) : (
           <ElectionWizardPlaceholder
             step={step}
@@ -286,26 +310,36 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
           </Button>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            {(isBasicInfo || isCandidacies) && (
+              <Button
+                variant="ghost"
+                disabled={isSaving || !isEditable}
+                onClick={() => void submitToSaveAndExit()}
+              >
+                Guardar y salir
+              </Button>
+            )}
             {isBasicInfo ? (
-              <>
-                <Button
-                  variant="ghost"
-                  disabled={isSaving || !isEditable}
-                  onClick={() => void submitToSaveAndExit()}
-                >
-                  Guardar y salir
-                </Button>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
-                  isLoading={isSaving}
-                  loadingText="Guardando…"
-                  disabled={!isEditable}
-                >
-                  Siguiente
-                </Button>
-              </>
+              <Button
+                type="submit"
+                variant="primary"
+                icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                isLoading={isSaving}
+                loadingText="Guardando…"
+                disabled={!isEditable}
+              >
+                Siguiente
+              </Button>
+            ) : isCandidacies ? (
+              <Button
+                type="button"
+                variant="primary"
+                icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                disabled={!isEditable}
+                onClick={() => goToStep(currentStep + 1)}
+              >
+                Siguiente
+              </Button>
             ) : (
               <Button
                 variant="primary"

@@ -17,10 +17,31 @@ export interface ElectionCreatedDTO {
   id: string
 }
 
+/** Item de `candidacies` dentro de `GET /api/v1/elections/{id}`. */
+export interface CandidacyDTO {
+  id: string
+  positionNumber: number
+  imageUrl: string | null
+  createdAt: string
+  candidate: {
+    id: string
+    firstName: string
+    lastName: string
+  }
+}
+
+/** Entrada de `statusHistory` dentro de `GET /api/v1/elections/{id}`. */
+export interface StatusHistoryEntryDTO {
+  /** Clave cruda del estado (p. ej. `CANCELED`). */
+  status: string
+  /** ISO-8601. */
+  timestamp: string
+}
+
 /**
- * Respuesta plana de `GET /api/v1/elections/{id}`. Solo se tipan los campos
- * que consume el Paso 1 del wizard: `statusHistory`, `candidacies` y
- * `registeredVoters` pertenecen a los pasos 2 y 3.
+ * Respuesta plana de `GET /api/v1/elections/{id}`. El wizard consume
+ * `basic-info`; el detalle de la Tarea 141 consume además `candidacies`,
+ * `statusHistory` y `registeredVoters`.
  */
 export interface ElectionDetailDTO {
   id: string
@@ -37,4 +58,59 @@ export interface ElectionDetailDTO {
   currentStatus: string
   blankVoteEnabled: boolean
   createdAt: string
+  candidacies?: CandidacyDTO[]
+  statusHistory?: StatusHistoryEntryDTO[]
+  registeredVoters?: number
+}
+
+/** Respuesta plana de `POST /api/v1/candidacies` (201). */
+export interface CandidacyCreatedDTO {
+  id: string
+  electionId: string
+  candidateId: string
+  positionNumber: number
+  imageUrl: string | null
+  createdAt: string
+}
+
+/** Item de `data` en `GET /api/v1/elections`. */
+export interface ElectionListItemDTO {
+  id: string
+  name: string
+  description: string
+  /** Clave cruda del estado (p. ej. `CANCELED`). */
+  currentStatus: string
+  /** `YYYY-MM-DD` */
+  startDate: string
+  /** `HH:mm:ss` */
+  startTime: string
+  /** `YYYY-MM-DD` */
+  endDate: string
+  /** `HH:mm:ss` */
+  endTime: string
+  createdAt: string
+}
+
+/** Metadatos de paginación del listado de elecciones. */
+export interface ElectionsMeta {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+}
+
+/** Respuesta de `GET /api/v1/elections` (envelope `{ data, meta }`). */
+export interface ElectionsListResponse {
+  data: ElectionListItemDTO[]
+  meta: ElectionsMeta
+}
+
+/** Query params admitidos por `GET /api/v1/elections`. */
+export interface ElectionListQueryParams {
+  name?: string
+  status?: string
+  /** `YYYY-MM-DD` — fecha "desde". */
+  startDate?: string
+  page: number
+  limit: number
 }

@@ -1,12 +1,45 @@
 import { API_ENDPOINTS } from '@/shared/config/constants'
 import { apiClient } from '@/shared/lib/api'
 import { electionMapper } from '../mappers'
+import type { ElectionListResult } from '../mappers'
 import type {
   ElectionCreatedDTO,
   ElectionCreatePayloadDTO,
+  ElectionDetail,
   ElectionDetailDTO,
   ElectionDraft,
+  ElectionFilters,
+  ElectionListQueryParams,
+  ElectionsListResponse,
 } from '../types'
+
+function toListQueryParams(
+  filters: ElectionFilters,
+  page: number,
+  limit: number,
+): ElectionListQueryParams {
+  const name = filters.name.trim()
+  return {
+    name: name || undefined,
+    status: filters.status || undefined,
+    startDate: filters.startDate.trim() || undefined,
+    page,
+    limit,
+  }
+}
+
+/** `GET /api/v1/elections` — listado paginado (envelope `{ data, meta }`). */
+export async function getElections(
+  filters: ElectionFilters,
+  page: number,
+  limit: number,
+): Promise<ElectionListResult> {
+  const { data } = await apiClient.get<ElectionsListResponse>(
+    API_ENDPOINTS.elections.root,
+    { params: toListQueryParams(filters, page, limit) },
+  )
+  return electionMapper.toListResult(data)
+}
 
 /** `GET /api/v1/elections/{id}` — respuesta plana, sin envelope `data`. */
 export async function getElection(id: string): Promise<ElectionDraft> {
@@ -14,6 +47,17 @@ export async function getElection(id: string): Promise<ElectionDraft> {
     `${API_ENDPOINTS.elections.root}/${id}`,
   )
   return electionMapper.toDraft(data)
+}
+
+/**
+ * `GET /api/v1/elections/{id}` — detalle completo de la vista de detalle
+ * (incluye `candidacies`, `statusHistory` y `registeredVoters`).
+ */
+export async function getElectionDetail(id: string): Promise<ElectionDetail> {
+  const { data } = await apiClient.get<ElectionDetailDTO>(
+    `${API_ENDPOINTS.elections.root}/${id}`,
+  )
+  return electionMapper.toDetailDomain(data)
 }
 
 /** `POST /api/v1/elections` — deja la elección en estado `PENDING`. */
@@ -27,10 +71,46 @@ export async function createElection(
   return electionMapper.toCreatedId(data)
 }
 
-/** `PATCH /api/v1/elections/{id}` — actualiza solo el Paso 1. */
+/** `PUT /api/v1/elections/{id}` — actualiza solo el Paso 1. */
 export async function updateElection(
   id: string,
   payload: ElectionCreatePayloadDTO,
 ): Promise<void> {
-  await apiClient.patch(`${API_ENDPOINTS.elections.root}/${id}`, payload)
+  await apiClient.put(`${API_ENDPOINTS.elections.root}/${id}`, payload)
+}
+
+/**
+ * `POST /api/v1/elections/{id}/{path}` — transición de ciclo de vida.
+ * La respuesta trae solo los campos escalares con `currentStatus` ya
+ * cambiado (sin `candidacies`, `statusHistory` ni `registeredVoters`);
+ * la fusión con el estado local la hace `useElectionDetail.applyElection`.
+ */
+async function transitionElection(
+  id: string,
+  path: 'start' | 'close' | 'publish' | 'cancel',
+): Promise<ElectionDetail> {
+  const { data } = await apiClient.post<ElectionDetailDTO>(
+    `${API_ENDPOINTS.elections.root}/${id}/${path}`,
+  )
+  return electionMapper.toDetailDomain(data)
+}
+
+/** `POST /api/v1/elections/{id}/start` — `CREATED → ACTIVE`. */
+export async function startElection(id: string): Promise<ElectionDetail> {
+  return transitionElection(id, 'start')
+}
+
+/** `POST /api/v1/elections/{id}/close` — `ACTIVE → CLOSED`. */
+export async function closeElection(id: string): Promise<ElectionDetail> {
+  return transitionElection(id, 'close')
+}
+
+/** `POST /api/v1/elections/{id}/publish` — `CLOSED → PUBLISHED`. */
+export async function publishElection(id: string): Promise<ElectionDetail> {
+  return transitionElection(id, 'publish')
+}
+
+/** `POST /api/v1/elections/{id}/cancel` — `PENDING`/`CREATED → CANCELED`. */
+export async function cancelElection(id: string): Promise<ElectionDetail> {
+  return transitionElection(id, 'cancel')
 }
