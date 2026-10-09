@@ -5,6 +5,7 @@ import type { ElectionListResult } from '../mappers'
 import type {
   ElectionCreatedDTO,
   ElectionCreatePayloadDTO,
+  ElectionDetail,
   ElectionDetailDTO,
   ElectionDraft,
   ElectionFilters,
@@ -46,6 +47,17 @@ export async function getElection(id: string): Promise<ElectionDraft> {
     `${API_ENDPOINTS.elections.root}/${id}`,
   )
   return electionMapper.toDraft(data)
+}
+
+/**
+ * `GET /api/v1/elections/{id}` — detalle completo de la vista de detalle
+ * (incluye `candidacies`, `statusHistory` y `registeredVoters`).
+ */
+export async function getElectionDetail(id: string): Promise<ElectionDetail> {
+  const { data } = await apiClient.get<ElectionDetailDTO>(
+    `${API_ENDPOINTS.elections.root}/${id}`,
+  )
+  return electionMapper.toDetailDomain(data)
 }
 
 /** `POST /api/v1/elections` — deja la elección en estado `PENDING`. */

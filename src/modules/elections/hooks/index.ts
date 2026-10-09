@@ -1,5 +1,6 @@
 export { useElection } from './useElection'
 export { useElectionCandidacies } from './useElectionCandidacies'
+export { useElectionDetail } from './useElectionDetail'
 export { useElections, PAGE_SIZE_OPTIONS } from './useElections'
 export { useElectionWizardDraft } from './useElectionWizardDraft'
 export { useWizardCandidates } from './useWizardCandidates'

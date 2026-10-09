@@ -72,3 +72,43 @@ export interface ElectionListItem {
   endTime: string
   createdAt: Date
 }
+
+/** Entrada del historial de cambios de estado. `status` se conserva crudo. */
+export interface ElectionStatusHistoryEntry {
+  status: string
+  timestamp: Date
+}
+
+/** Candidatura del detalle: incluye los datos del candidato para navegar. */
+export interface ElectionDetailCandidacy {
+  id: string
+  positionNumber: number
+  imageUrl: string | null
+  candidate: {
+    id: string
+    firstName: string
+    lastName: string
+  }
+}
+
+/** Elección completa de `GET /api/v1/elections/{id}` (vista de detalle). */
+export interface ElectionDetail {
+  id: string
+  name: string
+  description: string
+  currentStatus: ElectionStatusKey
+  /** `YYYY-MM-DD` */
+  startDate: string
+  /** `HH:mm:ss` */
+  startTime: string
+  /** `YYYY-MM-DD` */
+  endDate: string
+  /** `HH:mm:ss` */
+  endTime: string
+  blankVoteEnabled: boolean
+  registeredVoters: number
+  createdAt: Date
+  candidacies: ElectionDetailCandidacy[]
+  /** Orden ascendente: del estado más antiguo al actual. */
+  statusHistory: ElectionStatusHistoryEntry[]
+}

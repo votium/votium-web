@@ -1,9 +1,12 @@
 export type {
   ElectionBasicInfo,
   ElectionCandidacy,
+  ElectionDetail,
+  ElectionDetailCandidacy,
   ElectionDraft,
   ElectionFilters,
   ElectionListItem,
+  ElectionStatusHistoryEntry,
   ElectionStatusKey,
   ElectionStepId,
   ElectionWizardDraft,
@@ -19,4 +22,5 @@ export type {
   ElectionListQueryParams,
   ElectionsListResponse,
   ElectionsMeta,
+  StatusHistoryEntryDTO,
 } from './election.dto'

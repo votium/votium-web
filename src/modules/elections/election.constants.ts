@@ -1,4 +1,6 @@
 import type { Path } from 'react-hook-form'
+import { Megaphone, Play, Square, XCircle } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import type { BadgeVariant } from '@/shared/components/ui'
 import type { ElectionBasicInfoFormData } from './schemas'
 import type { ElectionStatusKey, ElectionWizardStep } from './types'
@@ -105,4 +107,55 @@ export const ELECTION_STATUS_FILTER_OPTIONS: {
   { value: 'CLOSED', label: 'Cerrada' },
   { value: 'PUBLISHED', label: 'Publicada' },
   { value: 'CANCELED', label: 'Cancelada' },
+]
+
+/**
+ * Badge para cualquier clave cruda de estado (p. ej. entradas de
+ * `statusHistory`). Valor desconocido → `neutral` con la clave tal cual
+ * (nunca se normaliza a otro estado).
+ */
+export function electionStatusBadgeMeta(
+  status: string,
+): ElectionStatusBadgeMeta {
+  return (
+    ELECTION_STATUS_BADGE_META[status as ElectionStatusKey] ?? {
+      variant: 'neutral',
+      label: status,
+    }
+  )
+}
+
+/** Motivos de los controles diferidos (sin endpoints ni ruta aún). */
+export const ELECTION_STATUS_ACTION_TOOLTIP =
+  'Funcionalidad de cambio de estado disponible en una versión futura'
+
+export const ELECTION_RESULTS_TOOLTIP =
+  'Consulta de resultados disponible en una versión futura'
+
+export const ELECTION_ELECTORAL_ROLL_TOOLTIP =
+  'Consulta del padrón de votantes de la elección disponible en una versión futura'
+
+/** Acción de ciclo de vida de la vista de detalle (solo `ADMINISTRATOR`). */
+export interface ElectionLifecycleAction {
+  key: 'start' | 'close' | 'publish' | 'cancel'
+  label: string
+  icon: LucideIcon
+  statuses: readonly ElectionStatusKey[]
+}
+
+/**
+ * Acciones visibles según `currentStatus`. Hoy se renderizan con
+ * `aria-disabled` + tooltip (`ELECTION_STATUS_ACTION_TOOLTIP`); el
+ * `ConfirmDialog` y la mutación se conecten cuando existan los endpoints.
+ */
+export const ELECTION_LIFECYCLE_ACTIONS: readonly ElectionLifecycleAction[] = [
+  { key: 'start', label: 'Iniciar', icon: Play, statuses: ['CREATED'] },
+  { key: 'close', label: 'Cerrar', icon: Square, statuses: ['ACTIVE'] },
+  { key: 'publish', label: 'Publicar', icon: Megaphone, statuses: ['CLOSED'] },
+  {
+    key: 'cancel',
+    label: 'Cancelar',
+    icon: XCircle,
+    statuses: ['PENDING', 'CREATED'],
+  },
 ]
