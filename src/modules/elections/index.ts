@@ -3,6 +3,7 @@ export {
   BASIC_INFO_PATHS,
   BASIC_INFO_STEP_INDEX,
   CANDIDACIES_STEP_INDEX,
+  ELECTORAL_ROLL_STEP_INDEX,
   ELECTION_STATUS_LABELS,
   ELECTION_WIZARD_SESSION_KEY,
   ELECTION_WIZARD_STEPS,
@@ -15,9 +16,9 @@ export {
   ElectionDetailCard,
   ElectionDetailView,
   ElectionsTable,
+  ElectionElectoralRollStep,
   ElectionStatusHistory,
   ElectionWizard,
-  ElectionWizardPlaceholder,
   ElectionWizardStepper,
 } from './components'
 export type { ElectionWizardProps } from './components'
@@ -68,5 +69,6 @@ export type {
   ElectionStepId,
   ElectionWizardDraft,
   ElectionWizardStep,
+  ElectoralRollImportSummary,
   StatusHistoryEntryDTO,
 } from './types'

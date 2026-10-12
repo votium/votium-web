@@ -91,6 +91,23 @@ export interface ElectionDetailCandidacy {
   }
 }
 
+/** Error por fila del import del padrón (`row` + motivo del backend). */
+export interface ElectoralRollImportRowError {
+  row: number
+  reason: string
+}
+
+/** Resumen del procesamiento del import del padrón electoral. */
+export interface ElectoralRollImportSummary {
+  message: string
+  totalRows: number
+  registered: number
+  alreadyRegistered: number
+  notFound: number
+  invalidRows: number
+  errors: ElectoralRollImportRowError[]
+}
+
 /** Elección completa de `GET /api/v1/elections/{id}` (vista de detalle). */
 export interface ElectionDetail {
   id: string

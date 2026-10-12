@@ -1,4 +1,5 @@
 export { createCandidacy, deleteCandidacy } from './candidacy.service'
+export { importElectoralRoll } from './electoral-roll.service'
 export {
   cancelElection,
   closeElection,

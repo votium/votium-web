@@ -105,6 +105,23 @@ export interface ElectionsListResponse {
   meta: ElectionsMeta
 }
 
+/** Error por fila de `POST /api/v1/elections/{id}/electoral-roll/import`. */
+export interface ElectoralRollImportRowErrorDTO {
+  row: number
+  reason: string
+}
+
+/** Respuesta plana de `POST /api/v1/elections/{id}/electoral-roll/import`. */
+export interface ElectoralRollImportResponseDTO {
+  message: string
+  totalRows: number
+  registered: number
+  alreadyRegistered: number
+  notFound: number
+  invalidRows: number
+  errors?: ElectoralRollImportRowErrorDTO[]
+}
+
 /** Query params admitidos por `GET /api/v1/elections`. */
 export interface ElectionListQueryParams {
   name?: string
