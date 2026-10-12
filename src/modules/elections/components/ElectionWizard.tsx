@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import type { FieldErrors, FieldValues, Path } from 'react-hook-form'
@@ -14,6 +14,7 @@ import {
   BASIC_INFO_PATHS,
   BASIC_INFO_STEP_INDEX,
   CANDIDACIES_STEP_INDEX,
+  ELECTORAL_ROLL_STEP_INDEX,
   ELECTION_STATUS_LABELS,
   ELECTION_WIZARD_STEPS,
 } from '../election.constants'
@@ -25,7 +26,7 @@ import { createElection, updateElection } from '../services'
 import type { ElectionStatusKey } from '../types'
 import { ElectionBasicInfoStep } from './ElectionBasicInfoStep'
 import { ElectionCandidaciesStep } from './ElectionCandidaciesStep'
-import { ElectionWizardPlaceholder } from './ElectionWizardPlaceholder'
+import { ElectionElectoralRollStep } from './ElectionElectoralRollStep'
 import { ElectionWizardStepper } from './ElectionWizardStepper'
 
 const LAST_STEP_INDEX = ELECTION_WIZARD_STEPS.length - 1
@@ -105,6 +106,9 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
     () => draft?.electionId ?? null,
   )
   const targetId = electionId ?? createdId ?? undefined
+  // El padrón se importa en el servidor; aquí solo se recuerda si la sesión
+  // actual completó el import para habilitar «Finalizar».
+  const [electoralRollImported, setElectoralRollImported] = useState(false)
   const {
     election,
     isLoading,
@@ -209,11 +213,21 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
     focusFirstInvalidField,
   )
 
+  const finishWizard = () => {
+    clearDraft()
+    navigate(ROUTES.protected.management.elections)
+  }
+
   const step = ELECTION_WIZARD_STEPS[currentStep]
   const isBasicInfo = currentStep === BASIC_INFO_STEP_INDEX
   const isCandidacies = currentStep === CANDIDACIES_STEP_INDEX
+  const isElectoralRoll = currentStep === ELECTORAL_ROLL_STEP_INDEX
   const isEditable =
     !isResume || (election ? isEditableStatus(election.currentStatus) : true)
+  // «Finalizar» se habilita tras un import exitoso en esta sesión o, al
+  // reanudar, si el backend ya transicionó la elección a `CREATED`.
+  const canFinishElectoralRoll =
+    electoralRollImported || (isResume && election?.currentStatus === 'CREATED')
 
   if (isResume && isLoading) {
     return (
@@ -291,12 +305,21 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
             No se pudo identificar la elección. Vuelve a la lista de elecciones
             y reanuda la creación.
           </Alert>
-        ) : (
-          <ElectionWizardPlaceholder
-            step={step}
-            stepNumber={currentStep + 1}
-            totalSteps={ELECTION_WIZARD_STEPS.length}
+        ) : isElectoralRoll && targetId ? (
+          <ElectionElectoralRollStep
+            electionId={targetId}
+            disabled={!isEditable}
+            onImportSuccess={() => setElectoralRollImported(true)}
           />
+        ) : isElectoralRoll ? (
+          <Alert variant="error" title="Elección no identificada">
+            No se pudo identificar la elección. Vuelve a la lista de elecciones
+            y reanuda la creación.
+          </Alert>
+        ) : (
+          <Alert variant="error" title="Paso no disponible">
+            Este paso no está disponible.
+          </Alert>
         )}
 
         <div className="grid grid-cols-1 gap-2 border-t border-neutral-200 pt-4 sm:flex sm:items-center sm:justify-between">
@@ -339,6 +362,16 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
                 onClick={() => goToStep(currentStep + 1)}
               >
                 Siguiente
+              </Button>
+            ) : isElectoralRoll ? (
+              <Button
+                type="button"
+                variant="primary"
+                icon={<Check className="h-4 w-4" aria-hidden="true" />}
+                disabled={!isEditable || !canFinishElectoralRoll}
+                onClick={finishWizard}
+              >
+                Finalizar
               </Button>
             ) : (
               <Button
