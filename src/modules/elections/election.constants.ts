@@ -56,6 +56,7 @@ export const ELECTION_WIZARD_STEPS: readonly ElectionWizardStep[] = [
 
 export const BASIC_INFO_STEP_INDEX = 0
 export const CANDIDACIES_STEP_INDEX = 1
+export const ELECTORAL_ROLL_STEP_INDEX = 2
 
 /**
  * Vocabulario de estados del ciclo de vida de una elección
@@ -131,6 +132,10 @@ export const ELECTION_RESULTS_TOOLTIP =
 
 export const ELECTION_ELECTORAL_ROLL_TOOLTIP =
   'Consulta del padrón de votantes de la elección disponible en una versión futura'
+
+/** Descarga de la plantilla CSV del padrón: endpoint aún no disponible. */
+export const ELECTION_ROLL_TEMPLATE_TOOLTIP =
+  'La descarga de la plantilla estará disponible en una versión futura'
 
 /** Acción de ciclo de vida de la vista de detalle (solo `ADMINISTRATOR`). */
 export interface ElectionLifecycleAction {

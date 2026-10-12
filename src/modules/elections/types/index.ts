@@ -1,6 +1,8 @@
 export type {
   ElectionBasicInfo,
   ElectionCandidacy,
+  ElectoralRollImportRowError,
+  ElectoralRollImportSummary,
   ElectionDetail,
   ElectionDetailCandidacy,
   ElectionDraft,
@@ -18,6 +20,8 @@ export type {
   ElectionCreatedDTO,
   ElectionCreatePayloadDTO,
   ElectionDetailDTO,
+  ElectoralRollImportResponseDTO,
+  ElectoralRollImportRowErrorDTO,
   ElectionListItemDTO,
   ElectionListQueryParams,
   ElectionsListResponse,

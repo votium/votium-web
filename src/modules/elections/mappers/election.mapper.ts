@@ -14,6 +14,8 @@ import type {
   ElectionsListResponse,
   ElectionStatusHistoryEntry,
   ElectionStatusKey,
+  ElectoralRollImportResponseDTO,
+  ElectoralRollImportSummary,
   StatusHistoryEntryDTO,
 } from '../types'
 
@@ -177,6 +179,23 @@ export const electionMapper = {
       endDate: values.endDate,
       endTime: toApiTime(values.endTime),
       blankVoteEnabled: values.blankVoteEnabled,
+    }
+  },
+  /** Resumen del import del padrón (`errors` defensivo si no viene). */
+  toElectoralRollImportSummary(
+    dto: ElectoralRollImportResponseDTO,
+  ): ElectoralRollImportSummary {
+    return {
+      message: dto.message,
+      totalRows: dto.totalRows,
+      registered: dto.registered,
+      alreadyRegistered: dto.alreadyRegistered,
+      notFound: dto.notFound,
+      invalidRows: dto.invalidRows,
+      errors: (dto.errors ?? []).map((error) => ({
+        row: error.row,
+        reason: error.reason,
+      })),
     }
   },
 }
