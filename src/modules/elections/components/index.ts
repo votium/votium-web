@@ -16,6 +16,8 @@ export { ElectionLifecycleConfirmDialog } from './ElectionLifecycleConfirmDialog
 export type { ElectionLifecycleConfirmDialogProps } from './ElectionLifecycleConfirmDialog'
 export { ElectionStatusHistory } from './ElectionStatusHistory'
 export type { ElectionStatusHistoryProps } from './ElectionStatusHistory'
+export { ElectionSummaryStep } from './ElectionSummaryStep'
+export type { ElectionSummaryStepProps } from './ElectionSummaryStep'
 export { ElectionWizard } from './ElectionWizard'
 export type { ElectionWizardProps } from './ElectionWizard'
 export { ElectionWizardStepper } from './ElectionWizardStepper'
