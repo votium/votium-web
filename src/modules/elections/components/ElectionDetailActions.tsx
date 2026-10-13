@@ -41,7 +41,7 @@ export function ElectionDetailActions({
   const [pendingAction, setPendingAction] = useState<LifecycleKey | null>(null)
   const canManage = user?.role === USER_ROLES.ADMINISTRATOR
   const status = election.currentStatus
-  const isEditable = status === 'PENDING' || status === 'CREATED'
+  const isEditable = status === 'PENDING'
   const showResults = status === 'CLOSED' || status === 'PUBLISHED'
   const name = election.name
 
