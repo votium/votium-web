@@ -2,6 +2,7 @@ import type { ElectionBasicInfoFormData } from '../schemas'
 import type {
   CandidacyDTO,
   ElectionBasicInfo,
+  ElectionCandidaciesListResponse,
   ElectionCandidacy,
   ElectionCreatedDTO,
   ElectionCreatePayloadDTO,
@@ -16,6 +17,8 @@ import type {
   ElectionStatusKey,
   ElectoralRollImportResponseDTO,
   ElectoralRollImportSummary,
+  ElectoralRollSummary,
+  ElectoralRollSummaryDTO,
   StatusHistoryEntryDTO,
 } from '../types'
 
@@ -44,6 +47,13 @@ function resolveStatusAlias(value: string): string {
 /** Resultado del listado paginado de elecciones. */
 export interface ElectionListResult {
   elections: ElectionListItem[]
+  total: number
+  totalPages: number
+}
+
+/** Resultado del listado de candidaturas de la elección (paso 4). */
+export interface ElectionCandidaciesListResult {
+  candidacies: ElectionDetailCandidacy[]
   total: number
   totalPages: number
 }
@@ -211,6 +221,23 @@ export const electionMapper = {
         row: error.row,
         reason: error.reason,
       })),
+    }
+  },
+  /** Resumen del padrón de la elección (paso 4, respuesta plana). */
+  toElectoralRollSummary(dto: ElectoralRollSummaryDTO): ElectoralRollSummary {
+    return {
+      electionName: dto.electionName,
+      registeredVoters: dto.registeredVoters,
+    }
+  },
+  /** Listado de candidaturas con envelope `{ data, meta }` (paso 4). */
+  toCandidaciesListResult(
+    response: ElectionCandidaciesListResponse,
+  ): ElectionCandidaciesListResult {
+    return {
+      candidacies: electionMapper.toDetailCandidacies(response.data),
+      total: response.meta.total,
+      totalPages: response.meta.totalPages,
     }
   },
 }

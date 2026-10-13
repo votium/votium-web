@@ -63,7 +63,7 @@ export interface ElectionDetailDTO {
   registeredVoters?: number
 }
 
-/** Respuesta plana de `POST /api/v1/candidacies` (201). */
+/** Respuesta plana de `POST /api/v1/elections/{id}/candidacies` (201). */
 export interface CandidacyCreatedDTO {
   id: string
   electionId: string
@@ -120,6 +120,18 @@ export interface ElectoralRollImportResponseDTO {
   notFound: number
   invalidRows: number
   errors?: ElectoralRollImportRowErrorDTO[]
+}
+
+/** Respuesta plana de `GET /api/v1/elections/{id}/electoral-roll` (paso 4). */
+export interface ElectoralRollSummaryDTO {
+  electionName: string
+  registeredVoters: number
+}
+
+/** Respuesta de `GET /api/v1/elections/{id}/candidacies` (envelope, paso 4). */
+export interface ElectionCandidaciesListResponse {
+  data: CandidacyDTO[]
+  meta: ElectionsMeta
 }
 
 /** Query params admitidos por `GET /api/v1/elections`. */

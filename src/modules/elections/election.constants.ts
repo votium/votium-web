@@ -133,9 +133,8 @@ export const ELECTION_RESULTS_TOOLTIP =
 export const ELECTION_ELECTORAL_ROLL_TOOLTIP =
   'Consulta del padrón de votantes de la elección disponible en una versión futura'
 
-/** Descarga de la plantilla CSV del padrón: endpoint aún no disponible. */
-export const ELECTION_ROLL_TEMPLATE_TOOLTIP =
-  'La descarga de la plantilla estará disponible en una versión futura'
+/** Nombre de fallback de la plantilla CSV del padrón (si el backend no envía `Content-Disposition`). */
+export const ELECTION_ROLL_TEMPLATE_FILE_NAME = 'plantilla_padron_eleccion.csv'
 
 /** Acción de ciclo de vida de la vista de detalle (solo `ADMINISTRATOR`). */
 export interface ElectionLifecycleAction {
