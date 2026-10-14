@@ -89,6 +89,8 @@ export interface DataTableProps<TData> {
   toolbarActions?: ReactNode
   isRowSelectable?: (row: TData) => boolean
   selection?: DataTableSelection
+  /** Accessible name of each row checkbox; default `Seleccionar fila {key}`. */
+  selectionLabel?: (row: TData) => string
   empty?: DataTableEmpty
   labels?: DataTableLabels
   className?: string
@@ -172,6 +174,7 @@ export function DataTable<TData>({
   toolbarActions,
   isRowSelectable,
   selection,
+  selectionLabel,
   empty,
   labels,
   className,
@@ -478,7 +481,11 @@ export function DataTable<TData>({
                                   size="sm"
                                   checked={isSelected}
                                   disabled={isLoading || !selectable}
-                                  aria-label={`Seleccionar fila ${key}`}
+                                  aria-label={
+                                    selectionLabel
+                                      ? selectionLabel(row)
+                                      : `Seleccionar fila ${key}`
+                                  }
                                   onChange={() => toggleRow(key)}
                                 />
                               </td>
@@ -557,7 +564,11 @@ export function DataTable<TData>({
                                   size="sm"
                                   checked={isSelected}
                                   disabled={isLoading || !selectable}
-                                  aria-label={`Seleccionar fila ${key}`}
+                                  aria-label={
+                                    selectionLabel
+                                      ? selectionLabel(row)
+                                      : `Seleccionar fila ${key}`
+                                  }
                                   onChange={() => toggleRow(key)}
                                 />
                               </div>
