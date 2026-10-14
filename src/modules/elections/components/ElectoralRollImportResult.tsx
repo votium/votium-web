@@ -47,20 +47,29 @@ function StatCard({ label, value, icon, emphasis = 'neutral' }: StatCardProps) {
 interface ElectoralRollImportResultProps {
   result: ElectoralRollImportSummary
   onReset: () => void
+  /** Título del `Alert` de resultado (por defecto, el flujo de import CSV). */
+  resultTitle?: string
+  /** Rótulo del botón de reset (por defecto, el flujo de import CSV). */
+  resetLabel?: string
+  /** `aria-label` de la sección de resultado. */
+  resultAriaLabel?: string
 }
 
 export function ElectoralRollImportResult({
   result,
   onReset,
+  resultTitle = 'Padrón importado',
+  resetLabel = 'Cargar otro archivo',
+  resultAriaLabel = 'Resultado de la importación',
 }: ElectoralRollImportResultProps) {
   const hasRowErrors = result.invalidRows > 0 && result.errors.length > 0
 
   return (
-    <section aria-label="Resultado de la importación" className="space-y-4">
+    <section aria-label={resultAriaLabel} className="space-y-4">
       <Alert
         variant={result.invalidRows > 0 ? 'warning' : 'success'}
         role="status"
-        title="Padrón importado"
+        title={resultTitle}
       >
         Se procesaron <span className="font-medium">{result.totalRows}</span>{' '}
         filas: {result.registered} registradas, {result.alreadyRegistered} ya
@@ -117,7 +126,7 @@ export function ElectoralRollImportResult({
           icon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
           onClick={onReset}
         >
-          Cargar otro archivo
+          {resetLabel}
         </Button>
       </div>
     </section>

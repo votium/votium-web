@@ -1,3 +1,8 @@
+import { electorMapper } from '@/modules/electors'
+import type {
+  ElectorListResult,
+  ElectorsListResponse,
+} from '@/modules/electors'
 import {
   API_ENDPOINTS,
   ELECTOR_IMPORT_TIMEOUT_MS,
@@ -13,6 +18,7 @@ import { electionMapper } from '../mappers'
 import type {
   ElectoralRollImportResponseDTO,
   ElectoralRollImportSummary,
+  ElectoralRollRegisterPayload,
   ElectoralRollSummary,
   ElectoralRollSummaryDTO,
 } from '../types'
@@ -55,6 +61,39 @@ export async function getElectoralRollSummary(
     `${API_ENDPOINTS.elections.root}/${electionId}/electoral-roll`,
   )
   return electionMapper.toElectoralRollSummary(data)
+}
+
+/**
+ * `GET /api/v1/elections/{id}/electoral-roll/electors` — electores ya
+ * inscritos en el padrón de la elección (mismo envelope `{ data, meta }` que
+ * `GET /api/v1/electors`). Sin filtros: el set completo se recorre en el hook
+ * de selección para precargar y proteger los votantes registrados.
+ */
+export async function getElectoralRollElectors(
+  electionId: string,
+  page: number,
+  limit: number,
+): Promise<ElectorListResult> {
+  const { data } = await apiClient.get<ElectorsListResponse>(
+    `${API_ENDPOINTS.elections.root}/${electionId}/electoral-roll/electors`,
+    { params: { page, limit } },
+  )
+  return electorMapper.toListResult(data)
+}
+
+/**
+ * `POST /api/v1/elections/{id}/electoral-roll` — alta manual del padrón
+ * (selección en el paso 3). Devuelve el mismo resumen que el import CSV.
+ */
+export async function registerElectoralRoll(
+  electionId: string,
+  payload: ElectoralRollRegisterPayload,
+): Promise<ElectoralRollImportSummary> {
+  const { data } = await apiClient.post<ElectoralRollImportResponseDTO>(
+    `${API_ENDPOINTS.elections.root}/${electionId}/electoral-roll`,
+    electionMapper.toElectoralRollRegisterPayload(payload.electors),
+  )
+  return electionMapper.toElectoralRollImportSummary(data)
 }
 
 /**

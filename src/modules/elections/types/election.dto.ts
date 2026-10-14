@@ -122,6 +122,17 @@ export interface ElectoralRollImportResponseDTO {
   errors?: ElectoralRollImportRowErrorDTO[]
 }
 
+/** Fila de `POST /api/v1/elections/{id}/electoral-roll` (selección manual). */
+export interface ElectoralRollRegisterRowDTO {
+  studentCode: string
+  programCode: string
+}
+
+/** Body de `POST /api/v1/elections/{id}/electoral-roll`. */
+export interface ElectoralRollRegisterPayloadDTO {
+  electors: ElectoralRollRegisterRowDTO[]
+}
+
 /** Respuesta plana de `GET /api/v1/elections/{id}/electoral-roll` (paso 4). */
 export interface ElectoralRollSummaryDTO {
   electionName: string

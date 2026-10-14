@@ -17,6 +17,8 @@ import type {
   ElectionStatusKey,
   ElectoralRollImportResponseDTO,
   ElectoralRollImportSummary,
+  ElectoralRollRegisterPayloadDTO,
+  ElectoralRollRegisterRow,
   ElectoralRollSummary,
   ElectoralRollSummaryDTO,
   StatusHistoryEntryDTO,
@@ -220,6 +222,17 @@ export const electionMapper = {
       errors: (dto.errors ?? []).map((error) => ({
         row: error.row,
         reason: error.reason,
+      })),
+    }
+  },
+  /** Body del alta manual del padrón (paso 3, selección). */
+  toElectoralRollRegisterPayload(
+    rows: ElectoralRollRegisterRow[],
+  ): ElectoralRollRegisterPayloadDTO {
+    return {
+      electors: rows.map((row) => ({
+        studentCode: row.studentCode,
+        programCode: row.programCode,
       })),
     }
   },

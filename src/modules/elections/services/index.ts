@@ -1,8 +1,10 @@
 export { createCandidacy, deleteCandidacy } from './candidacy.service'
 export {
   downloadElectoralRollTemplate,
+  getElectoralRollElectors,
   getElectoralRollSummary,
   importElectoralRoll,
+  registerElectoralRoll,
   removeElectoralRollElector,
 } from './electoral-roll.service'
 export {
