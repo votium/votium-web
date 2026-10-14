@@ -109,6 +109,17 @@ export interface ElectoralRollImportSummary {
   errors: ElectoralRollImportRowError[]
 }
 
+/** Par código de estudiante/programa enviado al guardar la selección manual. */
+export interface ElectoralRollRegisterRow {
+  studentCode: string
+  programCode: string
+}
+
+/** Body del alta manual del padrón (`POST …/electoral-roll`). */
+export interface ElectoralRollRegisterPayload {
+  electors: ElectoralRollRegisterRow[]
+}
+
 /** Resumen del padrón de la elección (`GET …/electoral-roll`, paso 4). */
 export interface ElectoralRollSummary {
   electionName: string
