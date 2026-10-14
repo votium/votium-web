@@ -52,11 +52,18 @@ export const ELECTION_WIZARD_STEPS: readonly ElectionWizardStep[] = [
     title: 'Padrón de votantes',
     description: 'Define quiénes están habilitados para votar en la elección.',
   },
+  {
+    id: 'review',
+    title: 'Resumen y confirmación',
+    description:
+      'Revisa la configuración completa y finaliza la creación de la elección.',
+  },
 ]
 
 export const BASIC_INFO_STEP_INDEX = 0
 export const CANDIDACIES_STEP_INDEX = 1
 export const ELECTORAL_ROLL_STEP_INDEX = 2
+export const REVIEW_STEP_INDEX = 3
 
 /**
  * Vocabulario de estados del ciclo de vida de una elección
@@ -133,9 +140,8 @@ export const ELECTION_RESULTS_TOOLTIP =
 export const ELECTION_ELECTORAL_ROLL_TOOLTIP =
   'Consulta del padrón de votantes de la elección disponible en una versión futura'
 
-/** Descarga de la plantilla CSV del padrón: endpoint aún no disponible. */
-export const ELECTION_ROLL_TEMPLATE_TOOLTIP =
-  'La descarga de la plantilla estará disponible en una versión futura'
+/** Nombre de fallback de la plantilla CSV del padrón (si el backend no envía `Content-Disposition`). */
+export const ELECTION_ROLL_TEMPLATE_FILE_NAME = 'plantilla_padron_eleccion.csv'
 
 /** Acción de ciclo de vida de la vista de detalle (solo `ADMINISTRATOR`). */
 export interface ElectionLifecycleAction {
@@ -207,9 +213,22 @@ export const ELECTION_LIFECYCLE_CONFIRMATIONS: Record<
     title: 'Cancelar elección',
     description:
       'La elección quedará en estado Cancelada: no podrá iniciarse ni editarse y sus resultados no se publicarán. Esta acción no se puede deshacer.',
-    confirmLabel: 'Cancelar elección',
+    confirmLabel: 'Cancelar',
     loadingText: 'Cancelando…',
     successMessage: 'Elección cancelada',
     destructive: true,
   },
 }
+
+/**
+ * Copy del `ConfirmDialog` de «Finalizar elección» (paso 4 del wizard):
+ * el `POST /finalize` es el hito `PENDING → CREATED`.
+ */
+export const ELECTION_FINALIZE_CONFIRMATION = {
+  title: 'Finalizar elección',
+  description:
+    'Al finalizar, la elección pasará al estado Creada y quedará lista para iniciarse. Esta acción no se puede deshacer desde el wizard.',
+  confirmLabel: 'Finalizar',
+  loadingText: 'Finalizando…',
+  destructive: false,
+} as const

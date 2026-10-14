@@ -2,6 +2,7 @@ import type { ElectionBasicInfoFormData } from '../schemas'
 import type {
   CandidacyDTO,
   ElectionBasicInfo,
+  ElectionCandidaciesListResponse,
   ElectionCandidacy,
   ElectionCreatedDTO,
   ElectionCreatePayloadDTO,
@@ -16,6 +17,8 @@ import type {
   ElectionStatusKey,
   ElectoralRollImportResponseDTO,
   ElectoralRollImportSummary,
+  ElectoralRollSummary,
+  ElectoralRollSummaryDTO,
   StatusHistoryEntryDTO,
 } from '../types'
 
@@ -28,9 +31,29 @@ const ELECTION_STATUS_KEYS: readonly ElectionStatusKey[] = [
   'CANCELED',
 ]
 
+/**
+ * Alias tolerados porque el backend envía variantes de escritura
+ * (mismo precedente que `ACTIVED` en `dashboard.mapper.ts`).
+ */
+const ELECTION_STATUS_ALIASES: Record<string, ElectionStatusKey> = {
+  CANCELLED: 'CANCELED',
+}
+
+/** Resuelve alias sin normalizar valores desconocidos. */
+function resolveStatusAlias(value: string): string {
+  return ELECTION_STATUS_ALIASES[value] ?? value
+}
+
 /** Resultado del listado paginado de elecciones. */
 export interface ElectionListResult {
   elections: ElectionListItem[]
+  total: number
+  totalPages: number
+}
+
+/** Resultado del listado de candidaturas de la elección (paso 4). */
+export interface ElectionCandidaciesListResult {
+  candidacies: ElectionDetailCandidacy[]
   total: number
   totalPages: number
 }
@@ -52,8 +75,9 @@ export function toApiTime(value: string): string {
 
 export const electionMapper = {
   toStatusKey(value: string | undefined): ElectionStatusKey {
-    return ELECTION_STATUS_KEYS.includes(value as ElectionStatusKey)
-      ? (value as ElectionStatusKey)
+    const resolved = resolveStatusAlias(value ?? '')
+    return ELECTION_STATUS_KEYS.includes(resolved as ElectionStatusKey)
+      ? (resolved as ElectionStatusKey)
       : 'PENDING'
   },
   toCreatedId(dto: ElectionCreatedDTO): string {
@@ -127,7 +151,8 @@ export const electionMapper = {
   },
   /**
    * `statusHistory` ordenado de forma ascendente (más antiguo → actual).
-   * La clave se conserva crudo: no pasa por `toStatusKey`.
+   * Se resuelven alias (p. ej. `CANCELLED`) para que el badge encuentre la
+   * clave; valores desconocidos se conservan crudos.
    */
   toStatusHistory(
     dtos: StatusHistoryEntryDTO[] | undefined,
@@ -135,7 +160,7 @@ export const electionMapper = {
     if (!dtos) return []
     return dtos
       .map((dto) => ({
-        status: dto.status,
+        status: resolveStatusAlias(dto.status),
         timestamp: new Date(dto.timestamp),
       }))
       .sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
@@ -196,6 +221,23 @@ export const electionMapper = {
         row: error.row,
         reason: error.reason,
       })),
+    }
+  },
+  /** Resumen del padrón de la elección (paso 4, respuesta plana). */
+  toElectoralRollSummary(dto: ElectoralRollSummaryDTO): ElectoralRollSummary {
+    return {
+      electionName: dto.electionName,
+      registeredVoters: dto.registeredVoters,
+    }
+  },
+  /** Listado de candidaturas con envelope `{ data, meta }` (paso 4). */
+  toCandidaciesListResult(
+    response: ElectionCandidaciesListResponse,
+  ): ElectionCandidaciesListResult {
+    return {
+      candidacies: electionMapper.toDetailCandidacies(response.data),
+      total: response.meta.total,
+      totalPages: response.meta.totalPages,
     }
   },
 }

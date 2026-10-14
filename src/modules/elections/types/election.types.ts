@@ -1,7 +1,8 @@
 export type ElectionStatusKey =
   'PENDING' | 'CREATED' | 'ACTIVE' | 'CLOSED' | 'PUBLISHED' | 'CANCELED'
 
-export type ElectionStepId = 'basic-info' | 'candidacies' | 'electoral-roll'
+export type ElectionStepId =
+  'basic-info' | 'candidacies' | 'electoral-roll' | 'review'
 
 export interface ElectionBasicInfo {
   name: string
@@ -106,6 +107,12 @@ export interface ElectoralRollImportSummary {
   notFound: number
   invalidRows: number
   errors: ElectoralRollImportRowError[]
+}
+
+/** Resumen del padrón de la elección (`GET …/electoral-roll`, paso 4). */
+export interface ElectoralRollSummary {
+  electionName: string
+  registeredVoters: number
 }
 
 /** Elección completa de `GET /api/v1/elections/{id}` (vista de detalle). */

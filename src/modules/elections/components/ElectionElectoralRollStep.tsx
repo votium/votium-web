@@ -1,26 +1,27 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown, Download, Upload } from 'lucide-react'
+import { ChevronDown, Download, Upload, Users } from 'lucide-react'
 import {
   Alert,
   Button,
   FileInput,
   Note,
   notify,
-  Tooltip,
+  Skeleton,
 } from '@/shared/components/ui'
 import {
   ELECTOR_CSV_ACCEPT,
   ELECTOR_CSV_MAX_SIZE_BYTES,
   ROUTES,
 } from '@/shared/config/constants'
-import { ELECTION_ROLL_TEMPLATE_TOOLTIP } from '../election.constants'
-import { useElectoralRollImport } from '../hooks'
+import { useAsyncAction } from '@/shared/hooks/useAsyncAction'
+import { downloadElectoralRollTemplate } from '../services'
+import { useElectoralRollImport, useElectoralRollSummary } from '../hooks'
 import { ElectoralRollImportProgress } from './ElectoralRollImportProgress'
 import { ElectoralRollImportResult } from './ElectoralRollImportResult'
 
 const STEPS: readonly string[] = [
-  'Descarga la plantilla CSV cuando esté disponible e ingresa los códigos de estudiante respetando el formato.',
+  'Descarga la plantilla CSV e ingresa los códigos de estudiante respetando el formato.',
   'El archivo debe contener una sola columna con el encabezado studentCode y los códigos de los votantes creados en el módulo de votantes.',
   'Carga el archivo .csv en la zona de selección y confirma el envío.',
   'Espera el resultado: la pantalla mostrará el resumen del padrón registrado.',
@@ -32,7 +33,20 @@ function isBusyPhase(
   return phase === 'uploading' || phase === 'processing'
 }
 
-function InstructionsSection() {
+function InstructionsSection({ electionId }: { electionId: string }) {
+  const download = useAsyncAction(
+    () => downloadElectoralRollTemplate(electionId),
+    {
+      onSuccess: (fileName) =>
+        notify.success(
+          'Plantilla CSV descargada',
+          `Se descargó el archivo ${fileName}.`,
+        ),
+      onError: (error) =>
+        notify.error('No se pudo descargar la plantilla', error.message),
+    },
+  )
+
   return (
     <section className="space-y-4">
       <details className="group">
@@ -51,19 +65,18 @@ function InstructionsSection() {
       </details>
 
       <div className="space-y-2">
-        <Tooltip label={ELECTION_ROLL_TEMPLATE_TOOLTIP} side="top">
-          <Button
-            type="button"
-            variant="secondary"
-            size="md"
-            className="w-full cursor-not-allowed opacity-60 sm:w-auto"
-            icon={<Download className="h-4 w-4" aria-hidden="true" />}
-            aria-disabled="true"
-            onClick={() => {}}
-          >
-            Descargar plantilla CSV
-          </Button>
-        </Tooltip>
+        <Button
+          type="button"
+          variant="secondary"
+          size="md"
+          className="w-full cursor-pointer sm:w-auto"
+          isLoading={download.isLoading}
+          loadingText="Descargando…"
+          icon={<Download className="h-4 w-4" aria-hidden="true" />}
+          onClick={() => void download.run()}
+        >
+          Descargar plantilla CSV
+        </Button>
         <Note variant="info">
           Los votantes deben existir previamente en el{' '}
           <Link
@@ -84,16 +97,61 @@ function InstructionsSection() {
 interface ElectionElectoralRollStepProps {
   electionId: string
   disabled: boolean
-  onImportSuccess: () => void
+}
+
+/**
+ * Estado actual del padrón (`GET …/electoral-roll`): informa cuántos votantes
+ * ya están registrados antes de importar. Un error de consulta no bloquea el
+ * paso: simplemente no se muestra el contador.
+ */
+function RegisteredVotersNote({
+  isLoading,
+  count,
+  hasError,
+}: {
+  isLoading: boolean
+  count: number | undefined
+  hasError: boolean
+}) {
+  if (isLoading) {
+    return (
+      <div role="status" className="space-y-2">
+        <p className="sr-only">Consultando votantes registrados…</p>
+        <Skeleton className="h-5 w-2/3 max-w-xs" variant="text" />
+      </div>
+    )
+  }
+  if (hasError || count === undefined) return null
+  if (count === 0) {
+    return (
+      <Note variant="warning">
+        Aún no hay votantes registrados en el padrón de esta elección.
+      </Note>
+    )
+  }
+  return (
+    <Note variant="success" icon={<Users />} title="Padrón electoral en curso">
+      <span className="tabular-nums">{count}</span>{' '}
+      {count === 1
+        ? 'votante ya está registrado'
+        : 'votantes ya están registrados'}{' '}
+      en esta elección.
+    </Note>
+  )
 }
 
 export function ElectionElectoralRollStep({
   electionId,
   disabled,
-  onImportSuccess,
 }: ElectionElectoralRollStepProps) {
   const { phase, uploadProgress, errorMessage, result, run, reset } =
     useElectoralRollImport(electionId)
+  const {
+    summary,
+    error: rollError,
+    isLoading: isLoadingRoll,
+    reload: reloadRoll,
+  } = useElectoralRollSummary(electionId)
   const [file, setFile] = useState<File | null>(null)
   const [typeError, setTypeError] = useState<string | null>(null)
   const busy = isBusyPhase(phase)
@@ -120,7 +178,8 @@ export function ElectionElectoralRollStep({
     const success = await run(file)
     if (!success) return
     notify.success('Padrón electoral importado')
-    onImportSuccess()
+    // Refresca el contador de votantes tras el import.
+    reloadRoll()
   }
 
   const loadingText = phase === 'uploading' ? 'Subiendo…' : 'Procesando…'
@@ -128,7 +187,12 @@ export function ElectionElectoralRollStep({
   if (phase === 'success' && result) {
     return (
       <div className="space-y-4">
-        <InstructionsSection />
+        <InstructionsSection electionId={electionId} />
+        <RegisteredVotersNote
+          isLoading={isLoadingRoll}
+          count={summary?.registeredVoters}
+          hasError={rollError !== null}
+        />
         <ElectoralRollImportResult result={result} onReset={clearFile} />
       </div>
     )
@@ -136,7 +200,13 @@ export function ElectionElectoralRollStep({
 
   return (
     <div className="space-y-4">
-      <InstructionsSection />
+      <InstructionsSection electionId={electionId} />
+
+      <RegisteredVotersNote
+        isLoading={isLoadingRoll}
+        count={summary?.registeredVoters}
+        hasError={rollError !== null}
+      />
 
       <section
         aria-label="Carga del archivo"
