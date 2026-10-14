@@ -1,31 +1,42 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import type { FieldErrors, FieldValues, Path } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
-import { Alert, Button, notify, SkeletonText } from '@/shared/components/ui'
+import {
+  Alert,
+  Button,
+  ConfirmDialog,
+  notify,
+  SkeletonText,
+} from '@/shared/components/ui'
 import { ERROR_MESSAGES, ROUTES } from '@/shared/config/constants'
 import { useAsyncAction } from '@/shared/hooks/useAsyncAction'
 import type { ApiError } from '@/shared/types/api.types'
 import { applyServerErrors } from '@/shared/utils/apply-server-errors'
+import { routeTo } from '@/shared/utils/routes'
 import {
   BASIC_INFO_FIELDS,
   BASIC_INFO_PATHS,
   BASIC_INFO_STEP_INDEX,
   CANDIDACIES_STEP_INDEX,
+  ELECTORAL_ROLL_STEP_INDEX,
+  ELECTION_FINALIZE_CONFIRMATION,
   ELECTION_STATUS_LABELS,
   ELECTION_WIZARD_STEPS,
+  REVIEW_STEP_INDEX,
 } from '../election.constants'
 import { useElection, useElectionWizardDraft } from '../hooks'
 import { electionMapper } from '../mappers'
 import { basicInfoSchema, EMPTY_BASIC_INFO } from '../schemas'
 import type { ElectionBasicInfoFormData } from '../schemas'
-import { createElection, updateElection } from '../services'
+import { createElection, finalizeElection, updateElection } from '../services'
 import type { ElectionStatusKey } from '../types'
 import { ElectionBasicInfoStep } from './ElectionBasicInfoStep'
 import { ElectionCandidaciesStep } from './ElectionCandidaciesStep'
-import { ElectionWizardPlaceholder } from './ElectionWizardPlaceholder'
+import { ElectionElectoralRollStep } from './ElectionElectoralRollStep'
+import { ElectionSummaryStep } from './ElectionSummaryStep'
 import { ElectionWizardStepper } from './ElectionWizardStepper'
 
 const LAST_STEP_INDEX = ELECTION_WIZARD_STEPS.length - 1
@@ -57,8 +68,19 @@ function submitErrorMessage(error: ApiError): string {
   return error.message
 }
 
+/** Mensaje del error de `POST /finalize` (el 409 distingue la causa). */
+function finalizeErrorMessage(error: ApiError): string {
+  if (error.status === 400) return ERROR_MESSAGES.electionInvalidIdFormat
+  if (error.status === 403) return ERROR_MESSAGES.electionRequiresAdmin
+  if (error.status === 404) return ERROR_MESSAGES.electionNotFound
+  if (error.status === 409)
+    return error.rawMessage ?? ERROR_MESSAGES.electionInvalidState
+  return error.message
+}
+
+/** Solo las elecciones `PENDING` se completan desde el wizard. */
 function isEditableStatus(status: ElectionStatusKey): boolean {
-  return status === 'PENDING' || status === 'CREATED'
+  return status === 'PENDING'
 }
 
 /**
@@ -117,6 +139,10 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
   )
   const headingRef = useRef<HTMLHeadingElement>(null)
 
+  // Finalización (Paso 4): el POST /finalize es el hito PENDING → CREATED.
+  const [isFinalizeDialogOpen, setIsFinalizeDialogOpen] = useState(false)
+  const [finalizeError, setFinalizeError] = useState<string | null>(null)
+
   const form = useForm<ElectionBasicInfoFormData>({
     resolver: zodResolver(basicInfoSchema),
     defaultValues: draft?.values ?? EMPTY_BASIC_INFO,
@@ -125,7 +151,15 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
     mode: 'onTouched',
   })
 
-  const { reset, setError, trigger, handleSubmit } = form
+  const { reset, setError, trigger, handleSubmit, control } = form
+  // Valores reactivos del Paso 1 para el resumen (el hijo no lee `formState`:
+  // trampa del React Compiler del plan 140 §5.3). `useWatch` sin `name`
+  // devuelve un partial: se completa con los defaults para tipado pleno.
+  const watchedValues = useWatch({ control })
+  const basicInfoValues: ElectionBasicInfoFormData = {
+    ...EMPTY_BASIC_INFO,
+    ...watchedValues,
+  }
 
   // Precarga del detalle al reanudar una elección pendiente.
   useEffect(() => {
@@ -146,6 +180,8 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
       const clamped = Math.min(Math.max(nextStep, 0), LAST_STEP_INDEX)
       setCurrentStep(clamped)
       setStep(clamped)
+      // Un error de finalize previo no debe seguir visible al re-entrar.
+      setFinalizeError(null)
       focusStepHeading()
     },
     [focusStepHeading, setStep],
@@ -209,9 +245,32 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
     focusFirstInvalidField,
   )
 
+  const { run: runFinalize, isLoading: isFinalizing } = useAsyncAction(
+    async () => {
+      if (!targetId) throw new Error('Missing election id')
+      await finalizeElection(targetId)
+      return targetId
+    },
+    {
+      onSuccess: (id) => {
+        setIsFinalizeDialogOpen(false)
+        notify.success('Elección finalizada correctamente')
+        clearDraft()
+        navigate(routeTo(ROUTES.protected.management.electionShow, { id }))
+      },
+      onError: (err) => {
+        // El diálogo se cierra para mostrar el Alert del paso con el detalle.
+        setIsFinalizeDialogOpen(false)
+        setFinalizeError(finalizeErrorMessage(err))
+      },
+    },
+  )
+
   const step = ELECTION_WIZARD_STEPS[currentStep]
   const isBasicInfo = currentStep === BASIC_INFO_STEP_INDEX
   const isCandidacies = currentStep === CANDIDACIES_STEP_INDEX
+  const isElectoralRoll = currentStep === ELECTORAL_ROLL_STEP_INDEX
+  const isReview = currentStep === REVIEW_STEP_INDEX
   const isEditable =
     !isResume || (election ? isEditableStatus(election.currentStatus) : true)
 
@@ -227,7 +286,7 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
 
   if (isResume && (loadError || !election)) {
     return (
-      <div className="mx-auto w-full max-w-3xl space-y-3">
+      <div className="mx-auto w-full max-w-5xl space-y-3">
         <Alert variant="error" title="No se pudo cargar la elección">
           {loadError ? loadErrorMessage(loadError) : ''}
         </Alert>
@@ -239,7 +298,7 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6 rounded-lg border border-neutral-200 bg-white p-6">
       <ElectionWizardStepper
         steps={ELECTION_WIZARD_STEPS}
         currentIndex={currentStep}
@@ -257,7 +316,7 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
         >
           Esta elección está en estado{' '}
           {ELECTION_STATUS_LABELS[election.currentStatus]}. Solo las elecciones
-          pendientes o creadas pueden editarse desde el wizard.
+          pendientes pueden completarse desde el wizard.
         </Alert>
       )}
 
@@ -291,17 +350,43 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
             No se pudo identificar la elección. Vuelve a la lista de elecciones
             y reanuda la creación.
           </Alert>
-        ) : (
-          <ElectionWizardPlaceholder
-            step={step}
-            stepNumber={currentStep + 1}
-            totalSteps={ELECTION_WIZARD_STEPS.length}
+        ) : isElectoralRoll && targetId ? (
+          <ElectionElectoralRollStep
+            electionId={targetId}
+            disabled={!isEditable}
           />
+        ) : isElectoralRoll ? (
+          <Alert variant="error" title="Elección no identificada">
+            No se pudo identificar la elección. Vuelve a la lista de elecciones
+            y reanuda la creación.
+          </Alert>
+        ) : isReview && targetId ? (
+          <ElectionSummaryStep
+            electionId={targetId}
+            basicInfo={basicInfoValues}
+            onEditStep={goToStep}
+          />
+        ) : isReview ? (
+          <Alert variant="error" title="Elección no identificada">
+            No se pudo identificar la elección. Vuelve a la lista de elecciones
+            y reanuda la creación.
+          </Alert>
+        ) : (
+          <Alert variant="error" title="Paso no disponible">
+            Este paso no está disponible.
+          </Alert>
+        )}
+
+        {isReview && finalizeError && (
+          <Alert variant="error" title="No se pudo finalizar la elección">
+            {finalizeError}
+          </Alert>
         )}
 
         <div className="grid grid-cols-1 gap-2 border-t border-neutral-200 pt-4 sm:flex sm:items-center sm:justify-between">
           <Button
             variant="secondary"
+            className="cursor-pointer"
             icon={<ArrowLeft className="h-4 w-4" aria-hidden="true" />}
             disabled={currentStep === BASIC_INFO_STEP_INDEX || isSaving}
             onClick={() => goToStep(currentStep - 1)}
@@ -313,6 +398,7 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
             {(isBasicInfo || isCandidacies) && (
               <Button
                 variant="ghost"
+                className="cursor-pointer"
                 disabled={isSaving || !isEditable}
                 onClick={() => void submitToSaveAndExit()}
               >
@@ -323,6 +409,7 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
               <Button
                 type="submit"
                 variant="primary"
+                className="cursor-pointer"
                 icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
                 isLoading={isSaving}
                 loadingText="Guardando…"
@@ -334,11 +421,39 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
               <Button
                 type="button"
                 variant="primary"
+                className="cursor-pointer"
                 icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
                 disabled={!isEditable}
                 onClick={() => goToStep(currentStep + 1)}
               >
                 Siguiente
+              </Button>
+            ) : isElectoralRoll ? (
+              <Button
+                type="button"
+                variant="primary"
+                className="cursor-pointer"
+                icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                disabled={!isEditable}
+                onClick={() => goToStep(currentStep + 1)}
+              >
+                Siguiente
+              </Button>
+            ) : isReview && isEditable ? (
+              <Button
+                type="button"
+                variant="primary"
+                className="cursor-pointer"
+                icon={<Check className="h-4 w-4" aria-hidden="true" />}
+                disabled={!targetId || isFinalizing}
+                isLoading={isFinalizing}
+                loadingText={ELECTION_FINALIZE_CONFIRMATION.loadingText}
+                onClick={() => {
+                  setFinalizeError(null)
+                  setIsFinalizeDialogOpen(true)
+                }}
+              >
+                Finalizar elección
               </Button>
             ) : (
               <Button
@@ -352,6 +467,18 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
           </div>
         </div>
       </form>
+
+      <ConfirmDialog
+        open={isFinalizeDialogOpen}
+        onOpenChange={setIsFinalizeDialogOpen}
+        title={ELECTION_FINALIZE_CONFIRMATION.title}
+        description={ELECTION_FINALIZE_CONFIRMATION.description}
+        confirmLabel={ELECTION_FINALIZE_CONFIRMATION.confirmLabel}
+        destructive={ELECTION_FINALIZE_CONFIRMATION.destructive}
+        isLoading={isFinalizing}
+        loadingText={ELECTION_FINALIZE_CONFIRMATION.loadingText}
+        onConfirm={() => void runFinalize()}
+      />
     </div>
   )
 }

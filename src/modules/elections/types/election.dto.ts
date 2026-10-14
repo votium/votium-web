@@ -63,7 +63,7 @@ export interface ElectionDetailDTO {
   registeredVoters?: number
 }
 
-/** Respuesta plana de `POST /api/v1/candidacies` (201). */
+/** Respuesta plana de `POST /api/v1/elections/{id}/candidacies` (201). */
 export interface CandidacyCreatedDTO {
   id: string
   electionId: string
@@ -102,6 +102,46 @@ export interface ElectionsMeta {
 /** Respuesta de `GET /api/v1/elections` (envelope `{ data, meta }`). */
 export interface ElectionsListResponse {
   data: ElectionListItemDTO[]
+  meta: ElectionsMeta
+}
+
+/** Error por fila de `POST /api/v1/elections/{id}/electoral-roll/import`. */
+export interface ElectoralRollImportRowErrorDTO {
+  row: number
+  reason: string
+}
+
+/** Respuesta plana de `POST /api/v1/elections/{id}/electoral-roll/import`. */
+export interface ElectoralRollImportResponseDTO {
+  message: string
+  totalRows: number
+  registered: number
+  alreadyRegistered: number
+  notFound: number
+  invalidRows: number
+  errors?: ElectoralRollImportRowErrorDTO[]
+}
+
+/** Fila de `POST /api/v1/elections/{id}/electoral-roll` (selección manual). */
+export interface ElectoralRollRegisterRowDTO {
+  studentCode: string
+  programCode: string
+}
+
+/** Body de `POST /api/v1/elections/{id}/electoral-roll`. */
+export interface ElectoralRollRegisterPayloadDTO {
+  electors: ElectoralRollRegisterRowDTO[]
+}
+
+/** Respuesta plana de `GET /api/v1/elections/{id}/electoral-roll` (paso 4). */
+export interface ElectoralRollSummaryDTO {
+  electionName: string
+  registeredVoters: number
+}
+
+/** Respuesta de `GET /api/v1/elections/{id}/candidacies` (envelope, paso 4). */
+export interface ElectionCandidaciesListResponse {
+  data: CandidacyDTO[]
   meta: ElectionsMeta
 }
 

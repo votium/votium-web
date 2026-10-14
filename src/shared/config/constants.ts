@@ -58,9 +58,6 @@ export const API_ENDPOINTS = {
   candidates: {
     root: '/api/v1/candidates',
   },
-  candidacies: {
-    root: '/api/v1/candidacies',
-  },
   elections: {
     root: '/api/v1/elections',
   },

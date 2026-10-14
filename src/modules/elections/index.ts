@@ -3,9 +3,11 @@ export {
   BASIC_INFO_PATHS,
   BASIC_INFO_STEP_INDEX,
   CANDIDACIES_STEP_INDEX,
+  ELECTORAL_ROLL_STEP_INDEX,
   ELECTION_STATUS_LABELS,
   ELECTION_WIZARD_SESSION_KEY,
   ELECTION_WIZARD_STEPS,
+  REVIEW_STEP_INDEX,
 } from './election.constants'
 export {
   ElectionBasicInfoStep,
@@ -15,9 +17,10 @@ export {
   ElectionDetailCard,
   ElectionDetailView,
   ElectionsTable,
+  ElectionElectoralRollStep,
   ElectionStatusHistory,
+  ElectionSummaryStep,
   ElectionWizard,
-  ElectionWizardPlaceholder,
   ElectionWizardStepper,
 } from './components'
 export type { ElectionWizardProps } from './components'
@@ -27,6 +30,7 @@ export {
   useElectionCandidacies,
   useElectionDetail,
   useElections,
+  useElectionSummary,
   useElectionWizardDraft,
   useWizardCandidates,
 } from './hooks'
@@ -43,10 +47,17 @@ export {
   createCandidacy,
   createElection,
   deleteCandidacy,
+  downloadElectoralRollTemplate,
+  finalizeElection,
   getElection,
+  getElectionCandidacies,
   getElectionDetail,
   getElections,
+  getElectoralRollElectors,
+  getElectoralRollSummary,
   publishElection,
+  registerElectoralRoll,
+  removeElectoralRollElector,
   startElection,
   updateElection,
 } from './services'
@@ -68,5 +79,7 @@ export type {
   ElectionStepId,
   ElectionWizardDraft,
   ElectionWizardStep,
+  ElectoralRollImportSummary,
+  ElectoralRollSummary,
   StatusHistoryEntryDTO,
 } from './types'

@@ -1,8 +1,12 @@
 import { API_ENDPOINTS } from '@/shared/config/constants'
 import { apiClient } from '@/shared/lib/api'
 import { electionMapper } from '../mappers'
-import type { ElectionListResult } from '../mappers'
 import type {
+  ElectionCandidaciesListResult,
+  ElectionListResult,
+} from '../mappers'
+import type {
+  ElectionCandidaciesListResponse,
   ElectionCreatedDTO,
   ElectionCreatePayloadDTO,
   ElectionDetail,
@@ -60,6 +64,22 @@ export async function getElectionDetail(id: string): Promise<ElectionDetail> {
   return electionMapper.toDetailDomain(data)
 }
 
+/**
+ * `GET /api/v1/elections/{id}/candidacies` — listado paginado de
+ * candidaturas de la elección (envelope `{ data, meta }`, paso 4).
+ */
+export async function getElectionCandidacies(
+  id: string,
+  page: number,
+  limit: number,
+): Promise<ElectionCandidaciesListResult> {
+  const { data } = await apiClient.get<ElectionCandidaciesListResponse>(
+    `${API_ENDPOINTS.elections.root}/${id}/candidacies`,
+    { params: { page, limit } },
+  )
+  return electionMapper.toCandidaciesListResult(data)
+}
+
 /** `POST /api/v1/elections` — deja la elección en estado `PENDING`. */
 export async function createElection(
   payload: ElectionCreatePayloadDTO,
@@ -87,7 +107,7 @@ export async function updateElection(
  */
 async function transitionElection(
   id: string,
-  path: 'start' | 'close' | 'publish' | 'cancel',
+  path: 'start' | 'close' | 'publish' | 'cancel' | 'finalize',
 ): Promise<ElectionDetail> {
   const { data } = await apiClient.post<ElectionDetailDTO>(
     `${API_ENDPOINTS.elections.root}/${id}/${path}`,
@@ -113,4 +133,9 @@ export async function publishElection(id: string): Promise<ElectionDetail> {
 /** `POST /api/v1/elections/{id}/cancel` — `PENDING`/`CREATED → CANCELED`. */
 export async function cancelElection(id: string): Promise<ElectionDetail> {
   return transitionElection(id, 'cancel')
+}
+
+/** `POST /api/v1/elections/{id}/finalize` — hito `PENDING → CREATED`. */
+export async function finalizeElection(id: string): Promise<ElectionDetail> {
+  return transitionElection(id, 'finalize')
 }

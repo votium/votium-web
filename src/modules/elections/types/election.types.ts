@@ -1,7 +1,8 @@
 export type ElectionStatusKey =
   'PENDING' | 'CREATED' | 'ACTIVE' | 'CLOSED' | 'PUBLISHED' | 'CANCELED'
 
-export type ElectionStepId = 'basic-info' | 'candidacies' | 'electoral-roll'
+export type ElectionStepId =
+  'basic-info' | 'candidacies' | 'electoral-roll' | 'review'
 
 export interface ElectionBasicInfo {
   name: string
@@ -89,6 +90,40 @@ export interface ElectionDetailCandidacy {
     firstName: string
     lastName: string
   }
+}
+
+/** Error por fila del import del padrón (`row` + motivo del backend). */
+export interface ElectoralRollImportRowError {
+  row: number
+  reason: string
+}
+
+/** Resumen del procesamiento del import del padrón electoral. */
+export interface ElectoralRollImportSummary {
+  message: string
+  totalRows: number
+  registered: number
+  alreadyRegistered: number
+  notFound: number
+  invalidRows: number
+  errors: ElectoralRollImportRowError[]
+}
+
+/** Par código de estudiante/programa enviado al guardar la selección manual. */
+export interface ElectoralRollRegisterRow {
+  studentCode: string
+  programCode: string
+}
+
+/** Body del alta manual del padrón (`POST …/electoral-roll`). */
+export interface ElectoralRollRegisterPayload {
+  electors: ElectoralRollRegisterRow[]
+}
+
+/** Resumen del padrón de la elección (`GET …/electoral-roll`, paso 4). */
+export interface ElectoralRollSummary {
+  electionName: string
+  registeredVoters: number
 }
 
 /** Elección completa de `GET /api/v1/elections/{id}` (vista de detalle). */

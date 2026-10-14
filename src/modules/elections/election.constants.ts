@@ -52,10 +52,18 @@ export const ELECTION_WIZARD_STEPS: readonly ElectionWizardStep[] = [
     title: 'Padrón de votantes',
     description: 'Define quiénes están habilitados para votar en la elección.',
   },
+  {
+    id: 'review',
+    title: 'Resumen y confirmación',
+    description:
+      'Revisa la configuración completa y finaliza la creación de la elección.',
+  },
 ]
 
 export const BASIC_INFO_STEP_INDEX = 0
 export const CANDIDACIES_STEP_INDEX = 1
+export const ELECTORAL_ROLL_STEP_INDEX = 2
+export const REVIEW_STEP_INDEX = 3
 
 /**
  * Vocabulario de estados del ciclo de vida de una elección
@@ -132,6 +140,43 @@ export const ELECTION_RESULTS_TOOLTIP =
 export const ELECTION_ELECTORAL_ROLL_TOOLTIP =
   'Consulta del padrón de votantes de la elección disponible en una versión futura'
 
+/** Nombre de fallback de la plantilla CSV del padrón (si el backend no envía `Content-Disposition`). */
+export const ELECTION_ROLL_TEMPLATE_FILE_NAME = 'plantilla_padron_eleccion.csv'
+
+/** Identificadores de las pestañas del Paso 3 (selección manual / CSV). */
+export const ELECTORAL_ROLL_TAB_MANUAL = 'manual'
+export const ELECTORAL_ROLL_TAB_CSV = 'csv'
+
+/** Páginas de 100 filas al recorrer el padrón ya registrado (set de protección). */
+export const ELECTORAL_ROLL_REGISTERED_FETCH_LIMIT = 100
+
+/** Opciones del filtro de estado del listado manual (`value` = query param). */
+export const ELECTORAL_ROLL_STATUS_FILTER_OPTIONS: {
+  value: string
+  label: string
+}[] = [
+  { value: '', label: 'Todos los estados' },
+  { value: 'ACTIVE', label: 'Activo' },
+  { value: 'INACTIVE', label: 'Inactivo' },
+]
+
+/** Copy de la selección por página y su persistencia entre filtros/páginas. */
+export const ELECTION_ROLL_SELECTION_NOTE =
+  'El botón «Seleccionar todos» de la cabecera marca solo los votantes de la página visible, aunque apliques filtros: la selección se conserva al cambiar de página, filtros o pestañas hasta que guardes o la quites.'
+
+/** Copy sobre la protección de los votantes ya inscritos en el padrón. */
+export const ELECTION_ROLL_PROTECTED_NOTE =
+  'Los votantes ya registrados en esta elección aparecen marcados y protegidos: quitarlos de esta lista requiere confirmación y los elimina del padrón.'
+
+/** Copy del diálogo de confirmación para quitar un votante registrado. */
+export const ELECTION_ROLL_REMOVE_CONFIRMATION = {
+  title: 'Quitar votante del padrón',
+  description:
+    'El votante dejará de pertenecer al padrón de esta elección y podrás volver a seleccionarlo más adelante. Esta acción no se puede deshacer desde el wizard.',
+  confirmLabel: 'Quitar del padrón',
+  loadingText: 'Quitando…',
+} as const
+
 /** Acción de ciclo de vida de la vista de detalle (solo `ADMINISTRATOR`). */
 export interface ElectionLifecycleAction {
   key: 'start' | 'close' | 'publish' | 'cancel'
@@ -202,9 +247,22 @@ export const ELECTION_LIFECYCLE_CONFIRMATIONS: Record<
     title: 'Cancelar elección',
     description:
       'La elección quedará en estado Cancelada: no podrá iniciarse ni editarse y sus resultados no se publicarán. Esta acción no se puede deshacer.',
-    confirmLabel: 'Cancelar elección',
+    confirmLabel: 'Cancelar',
     loadingText: 'Cancelando…',
     successMessage: 'Elección cancelada',
     destructive: true,
   },
 }
+
+/**
+ * Copy del `ConfirmDialog` de «Finalizar elección» (paso 4 del wizard):
+ * el `POST /finalize` es el hito `PENDING → CREATED`.
+ */
+export const ELECTION_FINALIZE_CONFIRMATION = {
+  title: 'Finalizar elección',
+  description:
+    'Al finalizar, la elección pasará al estado Creada y quedará lista para iniciarse. Esta acción no se puede deshacer desde el wizard.',
+  confirmLabel: 'Finalizar',
+  loadingText: 'Finalizando…',
+  destructive: false,
+} as const

@@ -22,6 +22,8 @@ export {
   validateCsvStructure,
 } from './services'
 export type { CsvValidation } from './services'
+export { electorMapper } from './mappers'
+export type { ElectorListResult } from './mappers'
 export { updateElectorSchema } from './schemas'
 export type { UpdateElectorFormData } from './schemas'
 export type {
