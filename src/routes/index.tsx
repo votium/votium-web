@@ -5,6 +5,10 @@ import { ROUTES, USER_ROLES } from '@/shared/config/constants'
 import { lazyImport } from './helpers/lazy'
 import { LazilyLoaded } from './helpers/LazilyLoaded'
 import { RootRedirect } from './helpers/RootRedirect'
+import {
+  anonymousLabRoute,
+  anonymousVotingRoutes,
+} from './anonymous-voting.routes'
 
 const ElectorLoginPage = lazyImport(() =>
   import('@/pages/auth/ElectorLoginPage').then((m) => ({
@@ -212,6 +216,11 @@ export const router = createBrowserRouter([
         path: 'results',
         element: <LazilyLoaded component={ElectorResultsPage} />,
       },
+      ...anonymousVotingRoutes(),
+      // Compile-time condition: in builds without VITE_LAB_MODE=true this branch is removed.
+      ...(import.meta.env.VITE_LAB_MODE === 'true'
+        ? [anonymousLabRoute()]
+        : []),
     ],
   },
   {

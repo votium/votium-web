@@ -75,6 +75,10 @@ export const API_ENDPOINTS = {
   users: {
     root: '/api/v1/users',
   },
+  anonymousVoting: {
+    // Base for /api/v1/elections/:id/anonymous-voting/... (see votium-api specs/anonymous-voting-spec.md)
+    base: '/api/v1/elections',
+  },
 } as const
 
 // TODO: sustituir por el id del rol resuelto desde `GET /api/v1/roles`

@@ -33,7 +33,7 @@ export async function electorLogin(
 
 export async function electorVerifyMfa(
   payload: MfaVerifyRequestDTO,
-): Promise<string> {
+): Promise<string | undefined> {
   const { data } = await apiClient.post<MfaVerifyResponseDTO>(
     API_ENDPOINTS.electorAuth.mfaVerify,
     payload,

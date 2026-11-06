@@ -22,7 +22,9 @@ export interface MfaResendRequestDTO {
 }
 
 export interface MfaVerifyResponseDTO {
-  accessToken: string
+  // Cookie-only auth: the JWT travels in an HttpOnly cookie and is no longer
+  // returned in the body. Kept optional for backwards compatibility.
+  accessToken?: string
   expiresIn: number
 }
 

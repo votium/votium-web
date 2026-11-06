@@ -10,11 +10,12 @@ import {
 
 interface StoredSession {
   user: AuthUser
-  token: string
+  // Cookie-only auth: there is no client-side JWT, so the token may be null.
+  token?: string | null
 }
 
 const stored = readSession<StoredSession>(AUTH_SESSION_KEY)
-const hasStoredSession = Boolean(stored?.user && stored.token)
+const hasStoredSession = Boolean(stored?.user)
 
 interface AuthState {
   user: AuthUser | null
@@ -32,12 +33,10 @@ export const useAuthStore = create<AuthState>()(
       token: stored?.token ?? null,
       status: hasStoredSession ? 'authenticated' : 'unknown',
       setAuth: (user, token) => {
-        const nextToken = token ?? get().token
-        if (nextToken) {
-          writeSession(AUTH_SESSION_KEY, { user, token: nextToken })
-        } else {
-          removeSession(AUTH_SESSION_KEY)
-        }
+        const nextToken = token ?? get().token ?? null
+        // Persist the session even without a token: with cookie-only auth the
+        // JWT lives in an HttpOnly cookie and never reaches the browser code.
+        writeSession(AUTH_SESSION_KEY, { user, token: nextToken })
         set(
           { user, token: nextToken, status: 'authenticated' },
           false,

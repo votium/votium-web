@@ -38,7 +38,9 @@ export async function managementLogin(
   }
 }
 
-export async function verifyMfa(payload: MfaVerifyRequestDTO): Promise<string> {
+export async function verifyMfa(
+  payload: MfaVerifyRequestDTO,
+): Promise<string | undefined> {
   const { data } = await apiClient.post<MfaVerifyResponseDTO>(
     API_ENDPOINTS.auth.mfaVerify,
     payload,

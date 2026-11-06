@@ -7,7 +7,7 @@ import type { AuthUser } from '@/shared/types/auth.types'
 
 interface StoredSession {
   user: AuthUser
-  token: string
+  token?: string | null
 }
 
 interface SessionRestorerProps {
@@ -20,20 +20,25 @@ export function SessionRestorer({ children }: SessionRestorerProps) {
   useEffect(() => {
     let cancelled = false
     const stored = readSession<StoredSession>(AUTH_SESSION_KEY)
-    const restore =
-      stored?.user?.role === USER_ROLES.ELECTOR
-        ? electorGetCurrentUser
-        : getCurrentUser
-    restore().then((user) => {
+    const token = stored?.token ?? useAuthStore.getState().token ?? undefined
+    const isElector = stored?.user?.role === USER_ROLES.ELECTOR
+    const primary = isElector ? electorGetCurrentUser : getCurrentUser
+    // Fall back to the other identity endpoint: a management /auth/me call
+    // answers 403 for electors ("Missing role") and must not kill the session.
+    const secondary = isElector ? getCurrentUser : electorGetCurrentUser
+
+    void (async () => {
+      const user = (await primary(token)) ?? (await secondary(token))
       if (cancelled) return
-      const { token } = useAuthStore.getState()
+      const state = useAuthStore.getState()
       if (user) {
-        useAuthStore.getState().setAuth(user, token ?? undefined)
-      } else if (!token) {
-        useAuthStore.getState().clearAuth()
+        state.setAuth(user, token)
+      } else if (!state.token && !state.user) {
+        state.clearAuth()
       }
       setReady(true)
-    })
+    })()
+
     return () => {
       cancelled = true
     }
