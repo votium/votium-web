@@ -184,6 +184,15 @@ export interface ElectoralRollSummaryDTO {
   registeredVoters: number
 }
 
+/** Query params admitidos por `GET …/electoral-roll/electors`. */
+export interface ElectoralRollElectorQueryParams {
+  studentCode?: string
+  programCode?: string
+  identification?: string
+  page: number
+  limit: number
+}
+
 /** Respuesta de `GET /api/v1/elections/{id}/candidacies` (envelope, paso 4). */
 export interface ElectionCandidaciesListResponse {
   data: CandidacyDTO[]

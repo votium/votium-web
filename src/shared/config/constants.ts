@@ -23,6 +23,7 @@ export const ROUTES = {
       electionShow: '/management/elections/:id',
       electionCreate: '/management/elections/new',
       electionEdit: '/management/elections/:id/edit',
+      electionElectoralRoll: '/management/elections/:id/electoral-roll',
       candidates: '/management/candidates',
       candidateShow: '/management/candidates/:id',
       electors: '/management/electors',

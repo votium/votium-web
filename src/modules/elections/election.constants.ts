@@ -149,11 +149,9 @@ export const ELECTOR_HISTORY_PRIVACY_NOTE = {
 } as const
 
 /** Motivos de los controles diferidos (sin endpoints ni ruta aún). */
+/** Motivo del control diferido de resultados (sin endpoint ni ruta aún). */
 export const ELECTION_RESULTS_TOOLTIP =
   'Consulta de resultados disponible en una versión futura'
-
-export const ELECTION_ELECTORAL_ROLL_TOOLTIP =
-  'Consulta del padrón de votantes de la elección disponible en una versión futura'
 
 /** Nombre de fallback de la plantilla CSV del padrón (si el backend no envía `Content-Disposition`). */
 export const ELECTION_ROLL_TEMPLATE_FILE_NAME = 'plantilla_padron_eleccion.csv'
