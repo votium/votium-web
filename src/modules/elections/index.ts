@@ -26,6 +26,8 @@ export {
   ElectorElectionCandidacies,
   ElectorElectionDetailCard,
   ElectorElectionDetailView,
+  ElectorHistoryCard,
+  ElectorHistoryView,
 } from './components'
 export type { ElectionWizardProps } from './components'
 export {
@@ -35,6 +37,7 @@ export {
   useElectionDetail,
   useElectionParticipation,
   useElections,
+  useElectorElectionHistory,
   useElectionSummary,
   useElectionWizardDraft,
   useWizardCandidates,
@@ -59,6 +62,7 @@ export {
   getElectionDetail,
   getElectionParticipation,
   getElections,
+  getElectorElectionHistory,
   getElectoralRollElectors,
   getElectoralRollSummary,
   publishElection,
@@ -83,6 +87,11 @@ export type {
   ElectionParticipation,
   ElectionParticipationDTO,
   ElectionParticipationRequestDTO,
+  ElectorElectionHistoryFilters,
+  ElectorElectionHistoryItem,
+  ElectorElectionHistoryItemDTO,
+  ElectorElectionHistoryQueryParams,
+  ElectorElectionHistoryResponse,
   ElectionStatusHistoryEntry,
   ElectionStatusKey,
   ElectionStepId,

@@ -5,6 +5,7 @@ import { Alert, Button, Note } from '@/shared/components/ui'
 import { ERROR_MESSAGES, ROUTES } from '@/shared/config/constants'
 import type { ApiError } from '@/shared/types/api.types'
 import { routeTo } from '@/shared/utils/routes'
+import { isElectionResultsAvailable } from '../election.constants'
 import type {
   ElectionDetail,
   ElectionParticipation,
@@ -54,7 +55,7 @@ export function ElectorElectionActions({
     election.currentStatus === 'ACTIVE' &&
     participation !== null &&
     !participation.hasVoted
-  const showResults = election.currentStatus === 'PUBLISHED'
+  const showResults = isElectionResultsAvailable(election.currentStatus)
   const unavailableMessage = unavailableVoteMessage(election.currentStatus)
 
   return (
