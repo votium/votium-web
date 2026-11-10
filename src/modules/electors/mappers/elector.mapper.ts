@@ -16,6 +16,7 @@ export const electorMapper = {
   toDomain(dto: ElectorDTO): Elector {
     return {
       ...dto,
+      identification: dto.identification ?? undefined,
       createdAt: new Date(dto.createdAt),
     }
   },

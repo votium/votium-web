@@ -126,6 +126,13 @@ export interface ElectoralRollSummary {
   registeredVoters: number
 }
 
+/** Filtros del listado de electores del padrón. Cadena vacía = sin filtro. */
+export interface ElectoralRollElectorFilters {
+  studentCode: string
+  programCode: string
+  identification: string
+}
+
 /** Elección completa de `GET /api/v1/elections/{id}` (vista de detalle). */
 export interface ElectionDetail {
   id: string

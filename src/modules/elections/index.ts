@@ -18,6 +18,7 @@ export {
   ElectionDetailView,
   ElectionsTable,
   ElectionElectoralRollStep,
+  ElectionElectoralRollTable,
   ElectionStatusHistory,
   ElectionSummaryStep,
   ElectionWizard,
@@ -32,6 +33,7 @@ export {
   useElections,
   useElectionSummary,
   useElectionWizardDraft,
+  useElectoralRollElectors,
   useWizardCandidates,
 } from './hooks'
 export { electionMapper } from './mappers'
@@ -79,6 +81,7 @@ export type {
   ElectionStepId,
   ElectionWizardDraft,
   ElectionWizardStep,
+  ElectoralRollElectorFilters,
   ElectoralRollImportSummary,
   ElectoralRollSummary,
   StatusHistoryEntryDTO,
