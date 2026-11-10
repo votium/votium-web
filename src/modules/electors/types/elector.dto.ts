@@ -7,6 +7,7 @@ export interface ElectorDTO {
   studentCode: string
   programCode: string
   email: string
+  identification?: string | null
   status: ElectorStatus
   createdAt: string
 }
