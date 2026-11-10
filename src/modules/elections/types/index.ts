@@ -11,6 +11,8 @@ export type {
   ElectionDraft,
   ElectionFilters,
   ElectionListItem,
+  ElectorElectionHistoryFilters,
+  ElectorElectionHistoryItem,
   ElectionParticipation,
   ElectionStatusHistoryEntry,
   ElectionStatusKey,
@@ -36,5 +38,8 @@ export type {
   ElectionParticipationRequestDTO,
   ElectionsListResponse,
   ElectionsMeta,
+  ElectorElectionHistoryItemDTO,
+  ElectorElectionHistoryQueryParams,
+  ElectorElectionHistoryResponse,
   StatusHistoryEntryDTO,
 } from './election.dto'

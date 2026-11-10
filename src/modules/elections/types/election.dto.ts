@@ -118,6 +118,38 @@ export interface ElectionsListResponse {
   meta: ElectionsMeta
 }
 
+/** Item de `data` en `GET /api/v1/electors/{id}/elections`. */
+export interface ElectorElectionHistoryItemDTO {
+  id: string
+  electionCode: string
+  name: string
+  description: string
+  /** `YYYY-MM-DD` */
+  startDate: string
+  /** `HH:mm:ss` */
+  startTime: string
+  /** `YYYY-MM-DD` */
+  endDate: string
+  /** `HH:mm:ss` */
+  endTime: string
+  /** Clave cruda del estado (p. ej. `PUBLISHED`). */
+  currentStatus: string
+  blankVoteEnabled: boolean
+  createdAt: string
+  statusHistory?: StatusHistoryEntryDTO[]
+  candidacies?: CandidacyDTO[]
+  registeredVoters?: number
+  hasVoted: boolean
+  /** ISO-8601. Fecha y hora de la participación del votante. */
+  participationDate?: string | null
+}
+
+/** Respuesta de `GET /api/v1/electors/{id}/elections` (envelope). */
+export interface ElectorElectionHistoryResponse {
+  data: ElectorElectionHistoryItemDTO[]
+  meta: ElectionsMeta
+}
+
 /** Error por fila de `POST /api/v1/elections/{id}/electoral-roll/import`. */
 export interface ElectoralRollImportRowErrorDTO {
   row: number
@@ -164,6 +196,18 @@ export interface ElectionListQueryParams {
   status?: string
   /** `YYYY-MM-DD` — fecha "desde". */
   startDate?: string
+  page: number
+  limit: number
+}
+
+/** Query params admitidos por `GET /api/v1/electors/{id}/elections`. */
+export interface ElectorElectionHistoryQueryParams {
+  electionCode?: string
+  status?: string
+  /** `YYYY-MM-DD` — fecha "desde". */
+  startDate?: string
+  /** `YYYY-MM-DD` — fecha "hasta". */
+  endDate?: string
   page: number
   limit: number
 }

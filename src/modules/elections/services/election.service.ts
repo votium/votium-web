@@ -4,6 +4,7 @@ import { electionMapper } from '../mappers'
 import type {
   ElectionCandidaciesListResult,
   ElectionListResult,
+  ElectorElectionHistoryListResult,
 } from '../mappers'
 import type {
   ElectionCandidaciesListResponse,
@@ -18,6 +19,9 @@ import type {
   ElectionParticipationDTO,
   ElectionParticipationRequestDTO,
   ElectionsListResponse,
+  ElectorElectionHistoryFilters,
+  ElectorElectionHistoryQueryParams,
+  ElectorElectionHistoryResponse,
 } from '../types'
 
 function toListQueryParams(
@@ -46,6 +50,38 @@ export async function getElections(
     { params: toListQueryParams(filters, page, limit) },
   )
   return electionMapper.toListResult(data)
+}
+
+function toHistoryQueryParams(
+  filters: ElectorElectionHistoryFilters,
+  page: number,
+  limit: number,
+): ElectorElectionHistoryQueryParams {
+  return {
+    electionCode: filters.electionCode.trim() || undefined,
+    status: filters.status || undefined,
+    startDate: filters.startDate.trim() || undefined,
+    endDate: filters.endDate.trim() || undefined,
+    page,
+    limit,
+  }
+}
+
+/**
+ * `GET /api/v1/electors/{id}/elections` — elecciones en las que el votante
+ * participó (envelope `{ data, meta }`). No devuelve ni expone el voto emitido.
+ */
+export async function getElectorElectionHistory(
+  electorId: string,
+  filters: ElectorElectionHistoryFilters,
+  page: number,
+  limit: number,
+): Promise<ElectorElectionHistoryListResult> {
+  const { data } = await apiClient.get<ElectorElectionHistoryResponse>(
+    `${API_ENDPOINTS.electors.root}/${electorId}/elections`,
+    { params: toHistoryQueryParams(filters, page, limit) },
+  )
+  return electionMapper.toHistoryListResult(data)
 }
 
 /** `GET /api/v1/elections/{id}` — respuesta plana, sin envelope `data`. */

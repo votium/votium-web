@@ -17,6 +17,7 @@ export {
   getElectionDetail,
   getElectionParticipation,
   getElections,
+  getElectorElectionHistory,
   publishElection,
   startElection,
   updateElection,

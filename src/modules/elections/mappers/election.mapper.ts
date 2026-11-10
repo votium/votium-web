@@ -16,6 +16,9 @@ import type {
   ElectionParticipationDTO,
   ElectionsListResponse,
   ElectionStatusHistoryEntry,
+  ElectorElectionHistoryItem,
+  ElectorElectionHistoryItemDTO,
+  ElectorElectionHistoryResponse,
   ElectionStatusKey,
   ElectoralRollImportResponseDTO,
   ElectoralRollImportSummary,
@@ -58,6 +61,13 @@ export interface ElectionListResult {
 /** Resultado del listado de candidaturas de la elección (paso 4). */
 export interface ElectionCandidaciesListResult {
   candidacies: ElectionDetailCandidacy[]
+  total: number
+  totalPages: number
+}
+
+/** Resultado del historial de elecciones del votante. */
+export interface ElectorElectionHistoryListResult {
+  elections: ElectorElectionHistoryItem[]
   total: number
   totalPages: number
 }
@@ -175,6 +185,42 @@ export const electionMapper = {
       electionId: dto.electionId,
       electorId: dto.electorId,
       hasVoted: dto.hasVoted,
+    }
+  },
+  /**
+   * Item del historial de elecciones del votante. Deliberadamente no mapea
+   * `candidacies` ni el contenido del voto: solo la participación.
+   */
+  toHistoryItem(
+    dto: ElectorElectionHistoryItemDTO,
+  ): ElectorElectionHistoryItem {
+    return {
+      id: dto.id,
+      electionCode: dto.electionCode,
+      name: dto.name,
+      description: dto.description,
+      currentStatus: electionMapper.toStatusKey(dto.currentStatus),
+      startDate: dto.startDate,
+      startTime: dto.startTime,
+      endDate: dto.endDate,
+      endTime: dto.endTime,
+      blankVoteEnabled: dto.blankVoteEnabled,
+      registeredVoters: dto.registeredVoters ?? 0,
+      createdAt: new Date(dto.createdAt),
+      hasVoted: dto.hasVoted,
+      participationDate: dto.participationDate
+        ? new Date(dto.participationDate)
+        : null,
+    }
+  },
+  /** Desenvuelve el historial paginado `{ data, meta }` del votante. */
+  toHistoryListResult(
+    response: ElectorElectionHistoryResponse,
+  ): ElectorElectionHistoryListResult {
+    return {
+      elections: response.data.map(electionMapper.toHistoryItem),
+      total: response.meta.total,
+      totalPages: response.meta.totalPages,
     }
   },
   /** Detalle completo de la vista (`GET /{id}`). Defensivo en campos opcionales. */
