@@ -205,6 +205,14 @@ export const router = createBrowserRouter([
         element: <LazilyLoaded component={ElectorElectionPage} />,
       },
       {
+        path: 'elections/:id/vote',
+        element: <LazilyLoaded component={ElectorProcessPage} />,
+      },
+      {
+        path: 'elections/:id/results',
+        element: <LazilyLoaded component={ElectorResultsPage} />,
+      },
+      {
         path: 'history',
         element: <LazilyLoaded component={ElectorHistoryPage} />,
       },

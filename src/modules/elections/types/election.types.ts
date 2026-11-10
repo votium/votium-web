@@ -126,6 +126,50 @@ export interface ElectoralRollSummary {
   registeredVoters: number
 }
 
+/** Participación de un votante en una elección (`POST /electors/{id}/has-voted`). */
+export interface ElectionParticipation {
+  electionId: string
+  electorId: string
+  hasVoted: boolean
+}
+
+/**
+ * Filtros del historial de elecciones del votante
+ * (`GET /api/v1/electors/{id}/elections`). Cadena vacía = sin filtro.
+ */
+export interface ElectorElectionHistoryFilters {
+  electionCode: string
+  status: ElectionStatusKey | ''
+  /** `YYYY-MM-DD` — fecha "desde". */
+  startDate: string
+  /** `YYYY-MM-DD` — fecha "hasta". */
+  endDate: string
+}
+
+/**
+ * Elección en la que participó el votante. No incluye candidaturas ni datos
+ * del voto emitido: `hasVoted` solo refleja la participación.
+ */
+export interface ElectorElectionHistoryItem {
+  id: string
+  electionCode: string
+  name: string
+  description: string
+  currentStatus: ElectionStatusKey
+  /** `YYYY-MM-DD` */
+  startDate: string
+  /** `HH:mm:ss` */
+  startTime: string
+  /** `YYYY-MM-DD` */
+  endDate: string
+  /** `HH:mm:ss` */
+  endTime: string
+  blankVoteEnabled: boolean
+  registeredVoters: number
+  createdAt: Date
+  hasVoted: boolean
+  /** Fecha y hora en que el votante registró su participación. */
+  participationDate: Date | null
 /** Filtros del listado de electores del padrón. Cadena vacía = sin filtro. */
 export interface ElectoralRollElectorFilters {
   studentCode: string
@@ -136,6 +180,7 @@ export interface ElectoralRollElectorFilters {
 /** Elección completa de `GET /api/v1/elections/{id}` (vista de detalle). */
 export interface ElectionDetail {
   id: string
+  electionCode: string
   name: string
   description: string
   currentStatus: ElectionStatusKey

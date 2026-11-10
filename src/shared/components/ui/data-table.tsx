@@ -74,6 +74,8 @@ export interface DataTableProps<TData> {
   total: number
   page: number
   pageSize: number
+  /** Backend-provided page count. Falls back to `total / pageSize` when omitted. */
+  totalPages?: number
   onPageChange: (page: number) => void
   onPageSizeChange?: (pageSize: number) => void
   pageSizeOptions?: number[]
@@ -160,6 +162,7 @@ export function DataTable<TData>({
   total,
   page,
   pageSize,
+  totalPages: providedTotalPages,
   onPageChange,
   onPageSizeChange,
   pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
@@ -265,7 +268,10 @@ export function DataTable<TData>({
     }
   }, [rows, columns, total, isLoading, error])
 
-  const totalPages = Math.max(1, Math.ceil(total / pageSize))
+  const totalPages = Math.max(
+    1,
+    providedTotalPages ?? Math.ceil(total / pageSize),
+  )
 
   const summary: string = isLoading
     ? (labels?.loading ?? `Cargando ${noun}…`)
