@@ -6,7 +6,6 @@ import { ROUTES, USER_ROLES } from '@/shared/config/constants'
 import { useAuth } from '@/shared/hooks/useAuth'
 import { routeTo } from '@/shared/utils/routes'
 import {
-  ELECTION_ELECTORAL_ROLL_TOOLTIP,
   ELECTION_LIFECYCLE_ACTIONS,
   ELECTION_RESULTS_TOOLTIP,
   type ElectionLifecycleAction,
@@ -121,19 +120,21 @@ export function ElectionDetailActions({
       )}
 
       {canManage && (
-        <Tooltip label={ELECTION_ELECTORAL_ROLL_TOOLTIP} side="top">
-          <Button
-            size="sm"
-            variant="secondary"
-            icon={<UserCheck className="h-4 w-4" />}
-            aria-label={`Ver padrón de votantes de ${name}`}
-            aria-disabled="true"
-            className="cursor-not-allowed opacity-60"
-            onClick={() => {}}
-          >
-            Ver padrón de votantes
-          </Button>
-        </Tooltip>
+        <Button
+          size="sm"
+          variant="secondary"
+          icon={<UserCheck className="h-4 w-4" />}
+          aria-label={`Ver padrón de votantes de ${name}`}
+          onClick={() =>
+            navigate(
+              routeTo(ROUTES.protected.management.electionElectoralRoll, {
+                id: election.id,
+              }),
+            )
+          }
+        >
+          Ver padrón de votantes
+        </Button>
       )}
     </div>
   )

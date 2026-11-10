@@ -83,6 +83,11 @@ const ElectionEditPage = lazyImport(() =>
     default: m.ElectionEditPage,
   })),
 )
+const ElectionElectoralRollPage = lazyImport(() =>
+  import('@/pages/management/ElectionElectoralRollPage').then((m) => ({
+    default: m.ElectionElectoralRollPage,
+  })),
+)
 const CandidatesPage = lazyImport(() =>
   import('@/pages/management/CandidatesPage').then((m) => ({
     default: m.CandidatesPage,
@@ -246,6 +251,17 @@ export const router = createBrowserRouter([
             redirectTo={ROUTES.protected.management.elections}
           >
             <LazilyLoaded component={ElectionEditPage} />
+          </AuthGuard>
+        ),
+      },
+      {
+        path: 'elections/:id/electoral-roll',
+        element: (
+          <AuthGuard
+            allowedRoles={[USER_ROLES.ADMINISTRATOR]}
+            redirectTo={ROUTES.protected.management.elections}
+          >
+            <LazilyLoaded component={ElectionElectoralRollPage} />
           </AuthGuard>
         ),
       },
