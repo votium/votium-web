@@ -16,6 +16,8 @@ import {
 import { ELECTION_ROLL_TEMPLATE_FILE_NAME } from '../election.constants'
 import { electionMapper } from '../mappers'
 import type {
+  ElectoralRollElectorFilters,
+  ElectoralRollElectorQueryParams,
   ElectoralRollImportResponseDTO,
   ElectoralRollImportSummary,
   ElectoralRollRegisterPayload,
@@ -63,6 +65,23 @@ export async function getElectoralRollSummary(
   return electionMapper.toElectoralRollSummary(data)
 }
 
+function toElectoralRollElectorQueryParams(
+  filters: ElectoralRollElectorFilters | undefined,
+  page: number,
+  limit: number,
+): ElectoralRollElectorQueryParams {
+  const studentCode = filters?.studentCode.trim() ?? ''
+  const programCode = filters?.programCode.trim() ?? ''
+  const identification = filters?.identification.trim() ?? ''
+  return {
+    studentCode: studentCode || undefined,
+    programCode: programCode || undefined,
+    identification: identification || undefined,
+    page,
+    limit,
+  }
+}
+
 /**
  * `GET /api/v1/elections/{id}/electoral-roll/electors` — electores ya
  * inscritos en el padrón de la elección (mismo envelope `{ data, meta }` que
@@ -73,10 +92,11 @@ export async function getElectoralRollElectors(
   electionId: string,
   page: number,
   limit: number,
+  filters?: ElectoralRollElectorFilters,
 ): Promise<ElectorListResult> {
   const { data } = await apiClient.get<ElectorsListResponse>(
     `${API_ENDPOINTS.elections.root}/${electionId}/electoral-roll/electors`,
-    { params: { page, limit } },
+    { params: toElectoralRollElectorQueryParams(filters, page, limit) },
   )
   return electorMapper.toListResult(data)
 }
