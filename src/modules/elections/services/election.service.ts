@@ -14,6 +14,9 @@ import type {
   ElectionDraft,
   ElectionFilters,
   ElectionListQueryParams,
+  ElectionParticipation,
+  ElectionParticipationDTO,
+  ElectionParticipationRequestDTO,
   ElectionsListResponse,
 } from '../types'
 
@@ -62,6 +65,22 @@ export async function getElectionDetail(id: string): Promise<ElectionDetail> {
     `${API_ENDPOINTS.elections.root}/${id}`,
   )
   return electionMapper.toDetailDomain(data)
+}
+
+/**
+ * `POST /api/v1/electors/{id}/has-voted` — consulta si el votante ya
+ * participó en la elección indicada en el body.
+ */
+export async function getElectionParticipation(
+  electorId: string,
+  electionId: string,
+): Promise<ElectionParticipation> {
+  const payload: ElectionParticipationRequestDTO = { electionId }
+  const { data } = await apiClient.post<ElectionParticipationDTO>(
+    `${API_ENDPOINTS.electors.root}/${electorId}/has-voted`,
+    payload,
+  )
+  return electionMapper.toParticipation(data)
 }
 
 /**

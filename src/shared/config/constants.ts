@@ -9,6 +9,8 @@ export const ROUTES = {
     elector: {
       index: '/portal',
       election: '/portal/elections/:id',
+      electionVote: '/portal/elections/:id/vote',
+      electionResults: '/portal/elections/:id/results',
       history: '/portal/history',
       guide: '/portal/guide',
       process: '/portal/process',

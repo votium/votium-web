@@ -126,9 +126,17 @@ export interface ElectoralRollSummary {
   registeredVoters: number
 }
 
+/** Participación de un votante en una elección (`POST /electors/{id}/has-voted`). */
+export interface ElectionParticipation {
+  electionId: string
+  electorId: string
+  hasVoted: boolean
+}
+
 /** Elección completa de `GET /api/v1/elections/{id}` (vista de detalle). */
 export interface ElectionDetail {
   id: string
+  electionCode: string
   name: string
   description: string
   currentStatus: ElectionStatusKey

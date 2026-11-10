@@ -12,6 +12,8 @@ import type {
   ElectionDraft,
   ElectionListItem,
   ElectionListItemDTO,
+  ElectionParticipation,
+  ElectionParticipationDTO,
   ElectionsListResponse,
   ElectionStatusHistoryEntry,
   ElectionStatusKey,
@@ -167,10 +169,19 @@ export const electionMapper = {
       }))
       .sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
   },
+  /** Participación del votante en la elección (`POST /electors/{id}/has-voted`). */
+  toParticipation(dto: ElectionParticipationDTO): ElectionParticipation {
+    return {
+      electionId: dto.electionId,
+      electorId: dto.electorId,
+      hasVoted: dto.hasVoted,
+    }
+  },
   /** Detalle completo de la vista (`GET /{id}`). Defensivo en campos opcionales. */
   toDetailDomain(dto: ElectionDetailDTO): ElectionDetail {
     return {
       id: dto.id,
+      electionCode: dto.electionCode ?? '',
       name: dto.name,
       description: dto.description,
       currentStatus: electionMapper.toStatusKey(dto.currentStatus),

@@ -45,6 +45,7 @@ export interface StatusHistoryEntryDTO {
  */
 export interface ElectionDetailDTO {
   id: string
+  electionCode: string
   name: string
   description: string
   /** `YYYY-MM-DD` */
@@ -61,6 +62,18 @@ export interface ElectionDetailDTO {
   candidacies?: CandidacyDTO[]
   statusHistory?: StatusHistoryEntryDTO[]
   registeredVoters?: number
+}
+
+/** Body de `POST /api/v1/electors/{id}/has-voted`. */
+export interface ElectionParticipationRequestDTO {
+  electionId: string
+}
+
+/** Respuesta plana de `POST /api/v1/electors/{id}/has-voted`. */
+export interface ElectionParticipationDTO {
+  electionId: string
+  electorId: string
+  hasVoted: boolean
 }
 
 /** Respuesta plana de `POST /api/v1/elections/{id}/candidacies` (201). */

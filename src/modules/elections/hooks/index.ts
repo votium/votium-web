@@ -1,6 +1,7 @@
 export { useElection } from './useElection'
 export { useElectionCandidacies } from './useElectionCandidacies'
 export { useElectionDetail } from './useElectionDetail'
+export { useElectionParticipation } from './useElectionParticipation'
 export { useElections, PAGE_SIZE_OPTIONS } from './useElections'
 export { useElectoralRollImport } from './useElectoralRollImport'
 export type { ElectoralRollImportPhase } from './useElectoralRollImport'
