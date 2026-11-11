@@ -75,6 +75,9 @@ export const API_ENDPOINTS = {
     upcoming: '/api/v1/dashboard/elections/upcoming',
     recentActivity: '/api/v1/dashboard/activity/recent',
   },
+  logs: {
+    root: '/api/v1/logs',
+  },
   users: {
     root: '/api/v1/users',
   },

@@ -170,6 +170,8 @@ export interface ElectorElectionHistoryItem {
   hasVoted: boolean
   /** Fecha y hora en que el votante registró su participación. */
   participationDate: Date | null
+}
+
 /** Filtros del listado de electores del padrón. Cadena vacía = sin filtro. */
 export interface ElectoralRollElectorFilters {
   studentCode: string

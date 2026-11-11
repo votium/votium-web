@@ -201,9 +201,20 @@ export function SidebarNav({ nav, ariaLabel, onNavigate }: SidebarNavProps) {
       {nav
         .filter((item) => item.available !== false)
         .map((item) => {
-          const isActive = isRouteActive(location.pathname, item.to, {
-            exact: item.exact ?? false,
-          })
+          const hasActiveChild =
+            item.children?.some(
+              (child) =>
+                child.available !== false &&
+                !child.disabled &&
+                isRouteActive(location.pathname, child.to, {
+                  exact: child.exact ?? true,
+                }),
+            ) ?? false
+          const isActive =
+            hasActiveChild ||
+            isRouteActive(location.pathname, item.to, {
+              exact: item.exact ?? false,
+            })
 
           if (item.children && item.children.length > 0) {
             return (
