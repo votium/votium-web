@@ -34,14 +34,15 @@ const baseManagementNav: NavItem[] = [
     to: ROUTES.protected.management.electors,
     icon: UserCheck,
   },
-  {
-    label: 'Registros',
-    to: ROUTES.protected.management.logs,
-    icon: ScrollText,
-  },
 ]
 
-const settingsNavItem: NavItem = {
+const logsNavItem: NavItem = {
+  label: 'Registros',
+  to: ROUTES.protected.management.logs,
+  icon: ScrollText,
+}
+
+const adminSettingsNavItem: NavItem = {
   label: 'Configuración',
   to: ROUTES.protected.management.settings,
   icon: Settings,
@@ -56,12 +57,23 @@ const settingsNavItem: NavItem = {
       to: ROUTES.protected.management.settingsAuditors,
       icon: ShieldCheck,
     },
+    logsNavItem,
   ],
+}
+
+const auditorSettingsNavItem: NavItem = {
+  label: 'Configuración',
+  to: ROUTES.protected.management.settings,
+  icon: Settings,
+  children: [logsNavItem],
 }
 
 export function getManagementNav(role: UserRole | undefined): NavItem[] {
   if (role === USER_ROLES.ADMINISTRATOR) {
-    return [...baseManagementNav, settingsNavItem]
+    return [...baseManagementNav, adminSettingsNavItem]
+  }
+  if (role === USER_ROLES.AUDITOR) {
+    return [...baseManagementNav, auditorSettingsNavItem]
   }
   return baseManagementNav
 }
