@@ -141,6 +141,14 @@ export function isElectionResultsAvailable(status: ElectionStatusKey): boolean {
   return status === 'PUBLISHED'
 }
 
+/** Regla compartida para habilitar la participación en una elección. */
+export function canVoteInElection(
+  status: ElectionStatusKey,
+  hasVoted: boolean,
+): boolean {
+  return status === 'ACTIVE' && !hasVoted
+}
+
 /** Aviso obligatorio de privacidad del historial de votaciones. */
 export const ELECTOR_HISTORY_PRIVACY_NOTE = {
   title: 'Tu voto es secreto',
