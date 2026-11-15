@@ -68,6 +68,8 @@ export const API_ENDPOINTS = {
     root: '/api/v1/electors',
     import: '/api/v1/electors/import',
     templateCsv: '/api/v1/electors/template/csv',
+    upcomingElections: '/api/v1/electors/me/elections/upcoming',
+    participation: '/api/v1/electors/me/participation',
   },
   dashboard: {
     summary: '/api/v1/dashboard/summary',

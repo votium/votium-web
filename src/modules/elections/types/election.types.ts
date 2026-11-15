@@ -172,6 +172,39 @@ export interface ElectorElectionHistoryItem {
   participationDate: Date | null
 }
 
+/**
+ * Elección activa en la que el votante autenticado puede participar
+ * (`GET /api/v1/electors/me/elections/upcoming`).
+ */
+export interface ElectorUpcomingElection {
+  id: string
+  electionCode: string
+  name: string
+  description: string
+  /** `YYYY-MM-DD` */
+  startDate: string
+  /** `HH:mm:ss` */
+  startTime: string
+  /** `YYYY-MM-DD` */
+  endDate: string
+  /** `HH:mm:ss` */
+  endTime: string
+  currentStatus: ElectionStatusKey
+  blankVoteEnabled: boolean
+  createdAt: Date
+  participantsCount: number
+  registeredVotersCount: number
+  participationPercentage: number
+  hasVoted: boolean
+}
+
+/** Resumen de participación del votante autenticado. */
+export interface ElectorParticipationSummary {
+  participatedElections: number
+  activeElections: number
+  participation: number
+}
+
 /** Filtros del listado de electores del padrón. Cadena vacía = sin filtro. */
 export interface ElectoralRollElectorFilters {
   studentCode: string

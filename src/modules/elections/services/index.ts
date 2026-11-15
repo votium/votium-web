@@ -18,6 +18,8 @@ export {
   getElectionParticipation,
   getElections,
   getElectorElectionHistory,
+  getElectorParticipationSummary,
+  getElectorUpcomingElections,
   publishElection,
   startElection,
   updateElection,
