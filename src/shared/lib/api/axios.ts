@@ -1,7 +1,8 @@
 import axios from 'axios'
+
 import { envConfig } from '@/shared/config/env.config'
 import { API_ENDPOINTS } from '@/shared/config/constants'
-import { useAuthStore } from '@/shared/stores/useAuthStore'
+
 import { normalizeError } from './normalize'
 import { handleUnauthorized } from './auth401'
 
@@ -16,15 +17,34 @@ const AUTH_401_ENDPOINTS: readonly string[] = [
 
 function isAuthEndpoint(url: string | undefined): boolean {
   if (!url) return false
+
   const path = url.split('?')[0]
+
   return AUTH_401_ENDPOINTS.some((endpoint) => path.endsWith(endpoint))
 }
 
+/**
+ * Cliente para endpoints protegidos.
+ * Utiliza cookies HttpOnly para autenticación.
+ */
 export const apiClient = axios.create({
   baseURL: envConfig.apiUrl,
   timeout: 10_000,
   withCredentials: true,
-  headers: { Accept: 'application/json' },
+  headers: {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+  },
+})
+
+/**
+ * Cliente para endpoints públicos.
+ * No utiliza Authorization ni headers adicionales.
+ */
+export const publicApiClient = axios.create({
+  baseURL: envConfig.apiUrl,
+  timeout: 10_000,
+  withCredentials: false,
 })
 
 if (envConfig.isMissingApiUrl && envConfig.isDev) {
@@ -33,21 +53,20 @@ if (envConfig.isMissingApiUrl && envConfig.isDev) {
   )
 }
 
-apiClient.interceptors.request.use((config) => {
-  const token = useAuthStore.getState().token
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
-  }
-  return config
-})
+function configureResponseInterceptor(client: typeof apiClient): void {
+  client.interceptors.response.use(
+    (response) => response,
+    (error) => {
+      const normalized = normalizeError(error)
 
-apiClient.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    const normalized = normalizeError(error)
-    if (normalized.status === 401 && !isAuthEndpoint(error.config?.url)) {
-      handleUnauthorized()
-    }
-    return Promise.reject(normalized)
-  },
-)
+      if (normalized.status === 401 && !isAuthEndpoint(error.config?.url)) {
+        handleUnauthorized()
+      }
+
+      return Promise.reject(normalized)
+    },
+  )
+}
+
+configureResponseInterceptor(apiClient)
+configureResponseInterceptor(publicApiClient)

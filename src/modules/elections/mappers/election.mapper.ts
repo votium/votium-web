@@ -12,8 +12,13 @@ import type {
   ElectionDraft,
   ElectionListItem,
   ElectionListItemDTO,
+  ElectionParticipation,
+  ElectionParticipationDTO,
   ElectionsListResponse,
   ElectionStatusHistoryEntry,
+  ElectorElectionHistoryItem,
+  ElectorElectionHistoryItemDTO,
+  ElectorElectionHistoryResponse,
   ElectionStatusKey,
   ElectoralRollImportResponseDTO,
   ElectoralRollImportSummary,
@@ -60,6 +65,13 @@ export interface ElectionCandidaciesListResult {
   totalPages: number
 }
 
+/** Resultado del historial de elecciones del votante. */
+export interface ElectorElectionHistoryListResult {
+  elections: ElectorElectionHistoryItem[]
+  total: number
+  totalPages: number
+}
+
 /** `HH:mm:ss` → `HH:mm` (valor del input nativo de hora). */
 export function toFormTime(value: string | undefined): string {
   if (!value) return ''
@@ -73,6 +85,22 @@ export function toApiTime(value: string): string {
   const [hours, minutes] = value.split(':')
   if (!hours || !minutes) return value
   return `${hours}:${minutes}:00`
+}
+
+/** `YYYY-MM-DD` + `HH:mm[:ss]` en hora local → componentes de fecha/hora en UTC. */
+function toUtcDateTime(date: string, time: string): {
+  date: string
+  time: string
+} {
+  const parsed = new Date(`${date}T${toApiTime(time)}`)
+  if (Number.isNaN(parsed.getTime())) {
+    return { date, time: toApiTime(time) }
+  }
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return {
+    date: `${parsed.getUTCFullYear()}-${pad(parsed.getUTCMonth() + 1)}-${pad(parsed.getUTCDate())}`,
+    time: `${pad(parsed.getUTCHours())}:${pad(parsed.getUTCMinutes())}:${pad(parsed.getUTCSeconds())}`,
+  }
 }
 
 export const electionMapper = {
@@ -167,10 +195,55 @@ export const electionMapper = {
       }))
       .sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
   },
+  /** Participación del votante en la elección (`POST /electors/{id}/has-voted`). */
+  toParticipation(dto: ElectionParticipationDTO): ElectionParticipation {
+    return {
+      electionId: dto.electionId,
+      electorId: dto.electorId,
+      hasVoted: dto.hasVoted,
+    }
+  },
+  /**
+   * Item del historial de elecciones del votante. Deliberadamente no mapea
+   * `candidacies` ni el contenido del voto: solo la participación.
+   */
+  toHistoryItem(
+    dto: ElectorElectionHistoryItemDTO,
+  ): ElectorElectionHistoryItem {
+    return {
+      id: dto.id,
+      electionCode: dto.electionCode,
+      name: dto.name,
+      description: dto.description,
+      currentStatus: electionMapper.toStatusKey(dto.currentStatus),
+      startDate: dto.startDate,
+      startTime: dto.startTime,
+      endDate: dto.endDate,
+      endTime: dto.endTime,
+      blankVoteEnabled: dto.blankVoteEnabled,
+      registeredVoters: dto.registeredVoters ?? 0,
+      createdAt: new Date(dto.createdAt),
+      hasVoted: dto.hasVoted,
+      participationDate: dto.participationDate
+        ? new Date(dto.participationDate)
+        : null,
+    }
+  },
+  /** Desenvuelve el historial paginado `{ data, meta }` del votante. */
+  toHistoryListResult(
+    response: ElectorElectionHistoryResponse,
+  ): ElectorElectionHistoryListResult {
+    return {
+      elections: response.data.map(electionMapper.toHistoryItem),
+      total: response.meta.total,
+      totalPages: response.meta.totalPages,
+    }
+  },
   /** Detalle completo de la vista (`GET /{id}`). Defensivo en campos opcionales. */
   toDetailDomain(dto: ElectionDetailDTO): ElectionDetail {
     return {
       id: dto.id,
+      electionCode: dto.electionCode ?? '',
       name: dto.name,
       description: dto.description,
       currentStatus: electionMapper.toStatusKey(dto.currentStatus),
@@ -198,13 +271,15 @@ export const electionMapper = {
     }
   },
   toCreatePayload(values: ElectionBasicInfoFormData): ElectionCreatePayloadDTO {
+    const start = toUtcDateTime(values.startDate, values.startTime)
+    const end = toUtcDateTime(values.endDate, values.endTime)
     return {
       name: values.name.trim(),
       description: values.description.trim(),
-      startDate: values.startDate,
-      startTime: toApiTime(values.startTime),
-      endDate: values.endDate,
-      endTime: toApiTime(values.endTime),
+      startDate: start.date,
+      startTime: start.time,
+      endDate: end.date,
+      endTime: end.time,
       blankVoteEnabled: values.blankVoteEnabled,
     }
   },

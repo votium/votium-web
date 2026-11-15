@@ -133,12 +133,25 @@ export function electionStatusBadgeMeta(
   )
 }
 
+/**
+ * Disponibilidad de resultados en el portal del votante: solo cuando la
+ * elección fue publicada. La vista administrativa mantiene su propia regla.
+ */
+export function isElectionResultsAvailable(status: ElectionStatusKey): boolean {
+  return status === 'PUBLISHED'
+}
+
+/** Aviso obligatorio de privacidad del historial de votaciones. */
+export const ELECTOR_HISTORY_PRIVACY_NOTE = {
+  title: 'Tu voto es secreto',
+  description:
+    'Votium protege la confidencialidad de tu voto. Este historial solo muestra las elecciones en las que participaste; no registra ni muestra la opción que seleccionaste.',
+} as const
+
 /** Motivos de los controles diferidos (sin endpoints ni ruta aún). */
+/** Motivo del control diferido de resultados (sin endpoint ni ruta aún). */
 export const ELECTION_RESULTS_TOOLTIP =
   'Consulta de resultados disponible en una versión futura'
-
-export const ELECTION_ELECTORAL_ROLL_TOOLTIP =
-  'Consulta del padrón de votantes de la elección disponible en una versión futura'
 
 /** Nombre de fallback de la plantilla CSV del padrón (si el backend no envía `Content-Disposition`). */
 export const ELECTION_ROLL_TEMPLATE_FILE_NAME = 'plantilla_padron_eleccion.csv'

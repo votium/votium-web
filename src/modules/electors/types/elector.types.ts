@@ -7,6 +7,7 @@ export interface Elector {
   studentCode: string
   programCode: string
   email: string
+  identification?: string
   status: ElectorStatus
   createdAt: Date
 }

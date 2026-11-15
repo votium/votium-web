@@ -9,6 +9,8 @@ export const ROUTES = {
     elector: {
       index: '/portal',
       election: '/portal/elections/:id',
+      electionVote: '/portal/elections/:electionId/vote',
+      electionResults: '/portal/elections/:id/results',
       history: '/portal/history',
       guide: '/portal/guide',
       process: '/portal/process',
@@ -21,6 +23,7 @@ export const ROUTES = {
       electionShow: '/management/elections/:id',
       electionCreate: '/management/elections/new',
       electionEdit: '/management/elections/:id/edit',
+      electionElectoralRoll: '/management/elections/:id/electoral-roll',
       candidates: '/management/candidates',
       candidateShow: '/management/candidates/:id',
       electors: '/management/electors',
@@ -72,8 +75,14 @@ export const API_ENDPOINTS = {
     upcoming: '/api/v1/dashboard/elections/upcoming',
     recentActivity: '/api/v1/dashboard/activity/recent',
   },
+  logs: {
+    root: '/api/v1/logs',
+  },
   users: {
     root: '/api/v1/users',
+  },
+  voting: {
+    root: '/api/v1/vote-processing/elections',
   },
 } as const
 

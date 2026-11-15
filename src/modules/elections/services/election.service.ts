@@ -4,6 +4,7 @@ import { electionMapper } from '../mappers'
 import type {
   ElectionCandidaciesListResult,
   ElectionListResult,
+  ElectorElectionHistoryListResult,
 } from '../mappers'
 import type {
   ElectionCandidaciesListResponse,
@@ -14,7 +15,13 @@ import type {
   ElectionDraft,
   ElectionFilters,
   ElectionListQueryParams,
+  ElectionParticipation,
+  ElectionParticipationDTO,
+  ElectionParticipationRequestDTO,
   ElectionsListResponse,
+  ElectorElectionHistoryFilters,
+  ElectorElectionHistoryQueryParams,
+  ElectorElectionHistoryResponse,
 } from '../types'
 
 function toListQueryParams(
@@ -45,6 +52,38 @@ export async function getElections(
   return electionMapper.toListResult(data)
 }
 
+function toHistoryQueryParams(
+  filters: ElectorElectionHistoryFilters,
+  page: number,
+  limit: number,
+): ElectorElectionHistoryQueryParams {
+  return {
+    electionCode: filters.electionCode.trim() || undefined,
+    status: filters.status || undefined,
+    startDate: filters.startDate.trim() || undefined,
+    endDate: filters.endDate.trim() || undefined,
+    page,
+    limit,
+  }
+}
+
+/**
+ * `GET /api/v1/electors/{id}/elections` — elecciones en las que el votante
+ * participó (envelope `{ data, meta }`). No devuelve ni expone el voto emitido.
+ */
+export async function getElectorElectionHistory(
+  electorId: string,
+  filters: ElectorElectionHistoryFilters,
+  page: number,
+  limit: number,
+): Promise<ElectorElectionHistoryListResult> {
+  const { data } = await apiClient.get<ElectorElectionHistoryResponse>(
+    `${API_ENDPOINTS.electors.root}/${electorId}/elections`,
+    { params: toHistoryQueryParams(filters, page, limit) },
+  )
+  return electionMapper.toHistoryListResult(data)
+}
+
 /** `GET /api/v1/elections/{id}` — respuesta plana, sin envelope `data`. */
 export async function getElection(id: string): Promise<ElectionDraft> {
   const { data } = await apiClient.get<ElectionDetailDTO>(
@@ -62,6 +101,22 @@ export async function getElectionDetail(id: string): Promise<ElectionDetail> {
     `${API_ENDPOINTS.elections.root}/${id}`,
   )
   return electionMapper.toDetailDomain(data)
+}
+
+/**
+ * `POST /api/v1/electors/{id}/has-voted` — consulta si el votante ya
+ * participó en la elección indicada en el body.
+ */
+export async function getElectionParticipation(
+  electorId: string,
+  electionId: string,
+): Promise<ElectionParticipation> {
+  const payload: ElectionParticipationRequestDTO = { electionId }
+  const { data } = await apiClient.post<ElectionParticipationDTO>(
+    `${API_ENDPOINTS.electors.root}/${electorId}/has-voted`,
+    payload,
+  )
+  return electionMapper.toParticipation(data)
 }
 
 /**
