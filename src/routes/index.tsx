@@ -6,6 +6,12 @@ import { lazyImport } from './helpers/lazy'
 import { LazilyLoaded } from './helpers/LazilyLoaded'
 import { RootRedirect } from './helpers/RootRedirect'
 
+const BallotPage = lazyImport(() =>
+  import('@/pages/elector/BallotPage').then((m) => ({
+    default: m.BallotPage,
+  })),
+)
+
 const ElectorLoginPage = lazyImport(() =>
   import('@/pages/auth/ElectorLoginPage').then((m) => ({
     default: m.ElectorLoginPage,
@@ -205,8 +211,8 @@ export const router = createBrowserRouter([
         element: <LazilyLoaded component={ElectorElectionPage} />,
       },
       {
-        path: 'elections/:id/vote',
-        element: <LazilyLoaded component={ElectorProcessPage} />,
+        path: 'elections/:electionId/vote',
+        element: <LazilyLoaded component={BallotPage} />,
       },
       {
         path: 'elections/:id/results',
@@ -219,7 +225,7 @@ export const router = createBrowserRouter([
       { path: 'guide', element: <LazilyLoaded component={ElectorGuidePage} /> },
       {
         path: 'process',
-        element: <LazilyLoaded component={ElectorProcessPage} />,
+        element: <LazilyLoaded component={BallotPage} />,
       },
       {
         path: 'results',

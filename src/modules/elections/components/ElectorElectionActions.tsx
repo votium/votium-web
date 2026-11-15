@@ -111,7 +111,7 @@ export function ElectorElectionActions({
             onClick={() =>
               navigate(
                 routeTo(ROUTES.protected.elector.electionVote, {
-                  id: election.id,
+                  electionId: election.id,
                 }),
               )
             }

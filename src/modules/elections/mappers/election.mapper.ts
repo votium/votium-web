@@ -87,6 +87,22 @@ export function toApiTime(value: string): string {
   return `${hours}:${minutes}:00`
 }
 
+/** `YYYY-MM-DD` + `HH:mm[:ss]` en hora local → componentes de fecha/hora en UTC. */
+function toUtcDateTime(date: string, time: string): {
+  date: string
+  time: string
+} {
+  const parsed = new Date(`${date}T${toApiTime(time)}`)
+  if (Number.isNaN(parsed.getTime())) {
+    return { date, time: toApiTime(time) }
+  }
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return {
+    date: `${parsed.getUTCFullYear()}-${pad(parsed.getUTCMonth() + 1)}-${pad(parsed.getUTCDate())}`,
+    time: `${pad(parsed.getUTCHours())}:${pad(parsed.getUTCMinutes())}:${pad(parsed.getUTCSeconds())}`,
+  }
+}
+
 export const electionMapper = {
   toStatusKey(value: string | undefined): ElectionStatusKey {
     const resolved = resolveStatusAlias(value ?? '')
@@ -255,13 +271,15 @@ export const electionMapper = {
     }
   },
   toCreatePayload(values: ElectionBasicInfoFormData): ElectionCreatePayloadDTO {
+    const start = toUtcDateTime(values.startDate, values.startTime)
+    const end = toUtcDateTime(values.endDate, values.endTime)
     return {
       name: values.name.trim(),
       description: values.description.trim(),
-      startDate: values.startDate,
-      startTime: toApiTime(values.startTime),
-      endDate: values.endDate,
-      endTime: toApiTime(values.endTime),
+      startDate: start.date,
+      startTime: start.time,
+      endDate: end.date,
+      endTime: end.time,
       blankVoteEnabled: values.blankVoteEnabled,
     }
   },
