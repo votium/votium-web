@@ -9,7 +9,7 @@ export const ROUTES = {
     elector: {
       index: '/portal',
       election: '/portal/elections/:id',
-      electionVote: '/portal/elections/:id/vote',
+      electionVote: '/portal/elections/:electionId/vote',
       electionResults: '/portal/elections/:id/results',
       history: '/portal/history',
       guide: '/portal/guide',
@@ -80,6 +80,9 @@ export const API_ENDPOINTS = {
   },
   users: {
     root: '/api/v1/users',
+  },
+  voting: {
+    root: '/api/v1/vote-processing/elections',
   },
 } as const
 
