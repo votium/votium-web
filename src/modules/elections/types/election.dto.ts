@@ -1,13 +1,13 @@
 export interface ElectionCreatePayloadDTO {
   name: string
   description: string
-  /** `YYYY-MM-DD` */
+  /** `YYYY-MM-DD` en UTC */
   startDate: string
-  /** `HH:mm:ss` */
+  /** `HH:mm:ss` en UTC */
   startTime: string
-  /** `YYYY-MM-DD` */
+  /** `YYYY-MM-DD` en UTC */
   endDate: string
-  /** `HH:mm:ss` */
+  /** `HH:mm:ss` en UTC */
   endTime: string
   blankVoteEnabled: boolean
 }
