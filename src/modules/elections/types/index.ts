@@ -20,6 +20,8 @@ export type {
   ElectionStepId,
   ElectionWizardDraft,
   ElectionWizardStep,
+  ElectorParticipationSummary,
+  ElectorUpcomingElection,
 } from './election.types'
 export type {
   CandidacyCreatedDTO,
@@ -43,5 +45,7 @@ export type {
   ElectorElectionHistoryItemDTO,
   ElectorElectionHistoryQueryParams,
   ElectorElectionHistoryResponse,
+  ElectorParticipationSummaryDTO,
+  ElectorUpcomingElectionDTO,
   StatusHistoryEntryDTO,
 } from './election.dto'

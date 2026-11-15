@@ -20,6 +20,10 @@ import type {
   ElectorElectionHistoryItemDTO,
   ElectorElectionHistoryResponse,
   ElectionStatusKey,
+  ElectorParticipationSummary,
+  ElectorParticipationSummaryDTO,
+  ElectorUpcomingElection,
+  ElectorUpcomingElectionDTO,
   ElectoralRollImportResponseDTO,
   ElectoralRollImportSummary,
   ElectoralRollRegisterPayloadDTO,
@@ -88,7 +92,10 @@ export function toApiTime(value: string): string {
 }
 
 /** `YYYY-MM-DD` + `HH:mm[:ss]` en hora local → componentes de fecha/hora en UTC. */
-function toUtcDateTime(date: string, time: string): {
+function toUtcDateTime(
+  date: string,
+  time: string,
+): {
   date: string
   time: string
 } {
@@ -237,6 +244,42 @@ export const electionMapper = {
       elections: response.data.map(electionMapper.toHistoryItem),
       total: response.meta.total,
       totalPages: response.meta.totalPages,
+    }
+  },
+  /** Elección activa del votante: defensivo en campos opcionales del backend. */
+  toElectorUpcomingElection(
+    dto: ElectorUpcomingElectionDTO,
+  ): ElectorUpcomingElection {
+    return {
+      id: dto.id,
+      electionCode: dto.electionCode ?? '',
+      name: dto.name,
+      description: dto.description ?? '',
+      currentStatus: electionMapper.toStatusKey(dto.currentStatus),
+      startDate: dto.startDate,
+      startTime: dto.startTime,
+      endDate: dto.endDate,
+      endTime: dto.endTime,
+      blankVoteEnabled: dto.blankVoteEnabled ?? false,
+      createdAt: new Date(dto.createdAt),
+      participantsCount: dto.participantsCount ?? 0,
+      registeredVotersCount: dto.registeredVotersCount ?? 0,
+      participationPercentage: dto.participationPercentage ?? 0,
+      hasVoted: dto.hasVoted ?? false,
+    }
+  },
+  toElectorUpcomingElectionList(
+    dtos: ElectorUpcomingElectionDTO[],
+  ): ElectorUpcomingElection[] {
+    return dtos.map(electionMapper.toElectorUpcomingElection)
+  },
+  toElectorParticipationSummary(
+    dto: ElectorParticipationSummaryDTO,
+  ): ElectorParticipationSummary {
+    return {
+      participatedElections: dto.participatedElections ?? 0,
+      activeElections: dto.activeElections ?? 0,
+      participation: dto.participation ?? 0,
     }
   },
   /** Detalle completo de la vista (`GET /{id}`). Defensivo en campos opcionales. */
