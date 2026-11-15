@@ -53,11 +53,7 @@ const ElectorGuidePage = lazyImport(() =>
     default: m.ElectorGuidePage,
   })),
 )
-const ElectorProcessPage = lazyImport(() =>
-  import('@/pages/elector/ElectorProcessPage').then((m) => ({
-    default: m.ElectorProcessPage,
-  })),
-)
+
 const ElectorResultsPage = lazyImport(() =>
   import('@/pages/elector/ElectorResultsPage').then((m) => ({
     default: m.ElectorResultsPage,
