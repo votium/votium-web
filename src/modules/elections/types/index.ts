@@ -12,14 +12,20 @@ export type {
   ElectionDraft,
   ElectionFilters,
   ElectionListItem,
+  ElectorElectionCategoryKey,
+  ElectorElectionCategoryState,
+  ElectorElectionClassification,
   ElectorElectionHistoryFilters,
   ElectorElectionHistoryItem,
+  ElectorElectionsFilters,
   ElectionParticipation,
   ElectionStatusHistoryEntry,
   ElectionStatusKey,
   ElectionStepId,
   ElectionWizardDraft,
   ElectionWizardStep,
+  ElectorParticipationSummary,
+  ElectorUpcomingElection,
 } from './election.types'
 export type {
   CandidacyCreatedDTO,
@@ -43,5 +49,7 @@ export type {
   ElectorElectionHistoryItemDTO,
   ElectorElectionHistoryQueryParams,
   ElectorElectionHistoryResponse,
+  ElectorParticipationSummaryDTO,
+  ElectorUpcomingElectionDTO,
   StatusHistoryEntryDTO,
 } from './election.dto'

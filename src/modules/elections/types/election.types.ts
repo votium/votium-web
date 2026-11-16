@@ -1,5 +1,7 @@
+import type { ApiError } from '@/shared/types/api.types'
+
 export type ElectionStatusKey =
-  'PENDING' | 'CREATED' | 'ACTIVE' | 'CLOSED' | 'PUBLISHED' | 'CANCELED'
+  'PENDING' | 'CREATED' | 'ACTIVE' | 'CLOSED' | 'PUBLISHED' | 'CANCELLED'
 
 export type ElectionStepId =
   'basic-info' | 'candidacies' | 'electoral-roll' | 'review'
@@ -147,8 +149,8 @@ export interface ElectorElectionHistoryFilters {
 }
 
 /**
- * Elección en la que participó el votante. No incluye candidaturas ni datos
- * del voto emitido: `hasVoted` solo refleja la participación.
+ * Elección visible para el votante en el listado. No incluye candidaturas ni
+ * datos del voto emitido: `hasVoted` solo refleja la participación.
  */
 export interface ElectorElectionHistoryItem {
   id: string
@@ -166,10 +168,78 @@ export interface ElectorElectionHistoryItem {
   endTime: string
   blankVoteEnabled: boolean
   registeredVoters: number
+  /** Número de candidaturas si el backend las incluye; `null` si no hay datos. */
+  candidaciesCount: number | null
   createdAt: Date
   hasVoted: boolean
   /** Fecha y hora en que el votante registró su participación. */
   participationDate: Date | null
+}
+
+/** Categorías de la vista de elecciones del votante. */
+export type ElectorElectionCategoryKey =
+  'participations' | 'available' | 'finished'
+
+/** Filtros locales aplicados sobre la instantánea ya cargada. */
+export interface ElectorElectionsFilters {
+  electionCode: string
+  /** `YYYY-MM-DD` — fecha "desde". */
+  startDate: string
+  /** `YYYY-MM-DD` — fecha "hasta". */
+  endDate: string
+}
+
+/** Estado de carga de una categoría a partir de sus estados contribuyentes. */
+export interface ElectorElectionCategoryState {
+  key: ElectorElectionCategoryKey
+  items: ElectorElectionHistoryItem[]
+  isLoading: boolean
+  /** Algún estado contribuyente falló o la instantánea no es consistente. */
+  isPartial: boolean
+  /** Solo se informa cuando fallaron todos los estados de la categoría. */
+  error: ApiError | null
+}
+
+/** Resultado puro de deduplicar y clasificar la instantánea del votante. */
+export interface ElectorElectionClassification {
+  participations: ElectorElectionHistoryItem[]
+  available: ElectorElectionHistoryItem[]
+  finished: ElectorElectionHistoryItem[]
+  /** `PENDING`, `CANCELLED` o estados desconocidos sin participación. */
+  unclassified: ElectorElectionHistoryItem[]
+}
+
+/**
+ * Elección activa en la que el votante autenticado puede participar
+ * (`GET /api/v1/electors/me/elections/upcoming`).
+ */
+export interface ElectorUpcomingElection {
+  id: string
+  electionCode: string
+  name: string
+  description: string
+  /** `YYYY-MM-DD` */
+  startDate: string
+  /** `HH:mm:ss` */
+  startTime: string
+  /** `YYYY-MM-DD` */
+  endDate: string
+  /** `HH:mm:ss` */
+  endTime: string
+  currentStatus: ElectionStatusKey
+  blankVoteEnabled: boolean
+  createdAt: Date
+  participantsCount: number
+  registeredVotersCount: number
+  participationPercentage: number
+  hasVoted: boolean
+}
+
+/** Resumen de participación del votante autenticado. */
+export interface ElectorParticipationSummary {
+  participatedElections: number
+  activeElections: number
+  participation: number
 }
 
 /** Filtros del listado de electores del padrón. Cadena vacía = sin filtro. */

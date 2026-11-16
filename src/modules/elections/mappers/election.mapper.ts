@@ -20,6 +20,10 @@ import type {
   ElectorElectionHistoryItemDTO,
   ElectorElectionHistoryResponse,
   ElectionStatusKey,
+  ElectorParticipationSummary,
+  ElectorParticipationSummaryDTO,
+  ElectorUpcomingElection,
+  ElectorUpcomingElectionDTO,
   ElectoralRollImportResponseDTO,
   ElectoralRollImportSummary,
   ElectoralRollRegisterPayloadDTO,
@@ -35,7 +39,7 @@ const ELECTION_STATUS_KEYS: readonly ElectionStatusKey[] = [
   'ACTIVE',
   'CLOSED',
   'PUBLISHED',
-  'CANCELED',
+  'CANCELLED',
 ]
 
 /**
@@ -43,7 +47,7 @@ const ELECTION_STATUS_KEYS: readonly ElectionStatusKey[] = [
  * (mismo precedente que `ACTIVED` en `dashboard.mapper.ts`).
  */
 const ELECTION_STATUS_ALIASES: Record<string, ElectionStatusKey> = {
-  CANCELLED: 'CANCELED',
+  CANCELED: 'CANCELLED',
 }
 
 /** Resuelve alias sin normalizar valores desconocidos. */
@@ -88,7 +92,10 @@ export function toApiTime(value: string): string {
 }
 
 /** `YYYY-MM-DD` + `HH:mm[:ss]` en hora local → componentes de fecha/hora en UTC. */
-function toUtcDateTime(date: string, time: string): {
+function toUtcDateTime(
+  date: string,
+  time: string,
+): {
   date: string
   time: string
 } {
@@ -181,7 +188,7 @@ export const electionMapper = {
   },
   /**
    * `statusHistory` ordenado de forma ascendente (más antiguo → actual).
-   * Se resuelven alias (p. ej. `CANCELLED`) para que el badge encuentre la
+   * Se resuelven alias (p. ej. `CANCELED`) para que el badge encuentre la
    * clave; valores desconocidos se conservan crudos.
    */
   toStatusHistory(
@@ -222,6 +229,7 @@ export const electionMapper = {
       endTime: dto.endTime,
       blankVoteEnabled: dto.blankVoteEnabled,
       registeredVoters: dto.registeredVoters ?? 0,
+      candidaciesCount: dto.candidacies ? dto.candidacies.length : null,
       createdAt: new Date(dto.createdAt),
       hasVoted: dto.hasVoted,
       participationDate: dto.participationDate
@@ -237,6 +245,42 @@ export const electionMapper = {
       elections: response.data.map(electionMapper.toHistoryItem),
       total: response.meta.total,
       totalPages: response.meta.totalPages,
+    }
+  },
+  /** Elección activa del votante: defensivo en campos opcionales del backend. */
+  toElectorUpcomingElection(
+    dto: ElectorUpcomingElectionDTO,
+  ): ElectorUpcomingElection {
+    return {
+      id: dto.id,
+      electionCode: dto.electionCode ?? '',
+      name: dto.name,
+      description: dto.description ?? '',
+      currentStatus: electionMapper.toStatusKey(dto.currentStatus),
+      startDate: dto.startDate,
+      startTime: dto.startTime,
+      endDate: dto.endDate,
+      endTime: dto.endTime,
+      blankVoteEnabled: dto.blankVoteEnabled ?? false,
+      createdAt: new Date(dto.createdAt),
+      participantsCount: dto.participantsCount ?? 0,
+      registeredVotersCount: dto.registeredVotersCount ?? 0,
+      participationPercentage: dto.participationPercentage ?? 0,
+      hasVoted: dto.hasVoted ?? false,
+    }
+  },
+  toElectorUpcomingElectionList(
+    dtos: ElectorUpcomingElectionDTO[],
+  ): ElectorUpcomingElection[] {
+    return dtos.map(electionMapper.toElectorUpcomingElection)
+  },
+  toElectorParticipationSummary(
+    dto: ElectorParticipationSummaryDTO,
+  ): ElectorParticipationSummary {
+    return {
+      participatedElections: dto.participatedElections ?? 0,
+      activeElections: dto.activeElections ?? 0,
+      participation: dto.participation ?? 0,
     }
   },
   /** Detalle completo de la vista (`GET /{id}`). Defensivo en campos opcionales. */

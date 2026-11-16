@@ -32,7 +32,7 @@ export interface CandidacyDTO {
 
 /** Entrada de `statusHistory` dentro de `GET /api/v1/elections/{id}`. */
 export interface StatusHistoryEntryDTO {
-  /** Clave cruda del estado (p. ej. `CANCELED`). */
+  /** Clave cruda del estado (p. ej. `CANCELLED`). */
   status: string
   /** ISO-8601. */
   timestamp: string
@@ -91,7 +91,7 @@ export interface ElectionListItemDTO {
   id: string
   name: string
   description: string
-  /** Clave cruda del estado (p. ej. `CANCELED`). */
+  /** Clave cruda del estado (p. ej. `CANCELLED`). */
   currentStatus: string
   /** `YYYY-MM-DD` */
   startDate: string
@@ -148,6 +148,37 @@ export interface ElectorElectionHistoryItemDTO {
 export interface ElectorElectionHistoryResponse {
   data: ElectorElectionHistoryItemDTO[]
   meta: ElectionsMeta
+}
+
+/** Item plano de `GET /api/v1/electors/me/elections/upcoming`. */
+export interface ElectorUpcomingElectionDTO {
+  id: string
+  electionCode: string
+  name: string
+  description: string
+  /** `YYYY-MM-DD` */
+  startDate: string
+  /** `HH:mm:ss` */
+  startTime: string
+  /** `YYYY-MM-DD` */
+  endDate: string
+  /** `HH:mm:ss` */
+  endTime: string
+  /** Clave cruda del estado (el endpoint envía `ACTIVE`). */
+  currentStatus: string
+  blankVoteEnabled: boolean
+  createdAt: string
+  participantsCount: number
+  registeredVotersCount: number
+  participationPercentage: number
+  hasVoted: boolean
+}
+
+/** Respuesta plana de `GET /api/v1/electors/me/participation`. */
+export interface ElectorParticipationSummaryDTO {
+  participatedElections: number
+  activeElections: number
+  participation: number
 }
 
 /** Error por fila de `POST /api/v1/elections/{id}/electoral-roll/import`. */

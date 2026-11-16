@@ -349,8 +349,9 @@ Configured in `src/shared/lib/api/axios.ts`:
 
 - `baseURL` from `envConfig.apiUrl`
 - Timeout: 10 seconds
-- **Request interceptor:** adds the JWT token from localStorage to the `Authorization` header.
-- **Response interceptor:** on 401, clears the token and redirects to `/login`.
+- **Authentication:** protected requests (`apiClient`) rely on the HttpOnly session cookie sent with `withCredentials: true`. The client does not inject an `Authorization` header.
+- **Public requests:** `publicApiClient` is used for public endpoints and does not send credentials.
+- **Response interceptor:** on 401, clears the session and redirects to the appropriate login page.
 
 #### Environment Variables
 

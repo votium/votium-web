@@ -22,6 +22,10 @@ import type {
   ElectorElectionHistoryFilters,
   ElectorElectionHistoryQueryParams,
   ElectorElectionHistoryResponse,
+  ElectorParticipationSummary,
+  ElectorParticipationSummaryDTO,
+  ElectorUpcomingElection,
+  ElectorUpcomingElectionDTO,
 } from '../types'
 
 function toListQueryParams(
@@ -82,6 +86,30 @@ export async function getElectorElectionHistory(
     { params: toHistoryQueryParams(filters, page, limit) },
   )
   return electionMapper.toHistoryListResult(data)
+}
+
+/**
+ * `GET /api/v1/electors/me/elections/upcoming` — elecciones activas en las que
+ * el votante autenticado puede participar (respuesta plana).
+ */
+export async function getElectorUpcomingElections(): Promise<
+  ElectorUpcomingElection[]
+> {
+  const { data } = await apiClient.get<ElectorUpcomingElectionDTO[]>(
+    API_ENDPOINTS.electors.upcomingElections,
+  )
+  return electionMapper.toElectorUpcomingElectionList(data)
+}
+
+/**
+ * `GET /api/v1/electors/me/participation` — resumen de participación del
+ * votante autenticado (respuesta plana).
+ */
+export async function getElectorParticipationSummary(): Promise<ElectorParticipationSummary> {
+  const { data } = await apiClient.get<ElectorParticipationSummaryDTO>(
+    API_ENDPOINTS.electors.participation,
+  )
+  return electionMapper.toElectorParticipationSummary(data)
 }
 
 /** `GET /api/v1/elections/{id}` — respuesta plana, sin envelope `data`. */
@@ -185,7 +213,7 @@ export async function publishElection(id: string): Promise<ElectionDetail> {
   return transitionElection(id, 'publish')
 }
 
-/** `POST /api/v1/elections/{id}/cancel` — `PENDING`/`CREATED → CANCELED`. */
+/** `POST /api/v1/elections/{id}/cancel` — `PENDING`/`CREATED → CANCELLED`. */
 export async function cancelElection(id: string): Promise<ElectionDetail> {
   return transitionElection(id, 'cancel')
 }

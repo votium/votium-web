@@ -101,6 +101,11 @@ export interface DataTableProps<TData> {
    * (`DESIGN_SYSTEM.md` §12.1). Toolbar, states and pagination are shared.
    */
   renderCard?: (row: TData) => ReactNode
+  /**
+   * Grid classes used for `renderCard` rows. Defaults to
+   * `sm:grid-cols-2 xl:grid-cols-3` with a shared `gap-4`.
+   */
+  cardGridClassName?: string
 }
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100]
@@ -182,6 +187,7 @@ export function DataTable<TData>({
   labels,
   className,
   renderCard,
+  cardGridClassName,
 }: DataTableProps<TData>) {
   const uid = useId()
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -300,6 +306,10 @@ export function DataTable<TData>({
 
   const showToolbar = (filters?.length ?? 0) > 0 || toolbarActions != null
   const showEmpty = !isLoading && !error && total === 0
+  const cardGridClasses = cn(
+    'grid gap-4',
+    cardGridClassName ?? 'sm:grid-cols-2 xl:grid-cols-3',
+  )
 
   return (
     <div
@@ -382,7 +392,7 @@ export function DataTable<TData>({
                 <div
                   role="status"
                   aria-live="polite"
-                  className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+                  className={cardGridClasses}
                 >
                   <p className="sr-only">
                     {labels?.loading ?? `Cargando ${noun}…`}
@@ -398,7 +408,7 @@ export function DataTable<TData>({
                   ))}
                 </div>
               ) : (
-                <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <ul className={cardGridClasses}>
                   {rows.map((row) => (
                     <li key={rowKey(row)} className={rowClassName?.(row)}>
                       {renderCard(row)}

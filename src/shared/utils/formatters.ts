@@ -20,3 +20,13 @@ const dateTimeFormatter = new Intl.DateTimeFormat('es-ES', {
 export function formatDateTime(date: Date): string {
   return dateTimeFormatter.format(date)
 }
+
+const longDateTimeFormatter = new Intl.DateTimeFormat('es-ES', {
+  dateStyle: 'long',
+  timeStyle: 'short',
+})
+
+/** Fecha larga + hora en es-ES (p. ej. `29 de agosto de 2026, 15:00`). */
+export function formatLongDateTime(date: Date): string {
+  return longDateTimeFormatter.format(date)
+}
