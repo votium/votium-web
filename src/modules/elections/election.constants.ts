@@ -1,9 +1,21 @@
 import type { Path } from 'react-hook-form'
-import { Megaphone, Play, Square, XCircle } from 'lucide-react'
+import {
+  Flag,
+  Megaphone,
+  Play,
+  Square,
+  UserCheck,
+  Vote,
+  XCircle,
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { BadgeVariant } from '@/shared/components/ui'
 import type { ElectionBasicInfoFormData } from './schemas'
-import type { ElectionStatusKey, ElectionWizardStep } from './types'
+import type {
+  ElectionStatusKey,
+  ElectionWizardStep,
+  ElectorElectionCategoryKey,
+} from './types'
 
 /** Clave del borrador del wizard en `sessionStorage` (`shared/lib/sessionStorage.ts`). */
 export const ELECTION_WIZARD_SESSION_KEY = 'votium.election.wizard'
@@ -149,6 +161,84 @@ export function canVoteInElection(
   return status === 'ACTIVE' && !hasVoted
 }
 
+/** Estados oficiales que se consultan para construir la instantánea. */
+export const ELECTOR_ELECTION_ALL_STATUSES: readonly ElectionStatusKey[] = [
+  'PENDING',
+  'CREATED',
+  'ACTIVE',
+  'CLOSED',
+  'PUBLISHED',
+  'CANCELLED',
+]
+
+/** Orden de las categorías en las pestañas. */
+export const ELECTOR_ELECTION_CATEGORY_KEYS: readonly ElectorElectionCategoryKey[] =
+  ['participations', 'available', 'finished']
+
+export interface ElectorElectionCategoryMeta {
+  key: ElectorElectionCategoryKey
+  label: string
+  /** Etiqueta corta para la pestaña. */
+  tabLabel: string
+  description: string
+  emptyTitle: string
+  emptyDescription: string
+  icon: LucideIcon
+  contributingStatuses: readonly ElectionStatusKey[]
+}
+
+/**
+ * Metadatos de las tres categorías. «Mis participaciones» se alimenta de todos
+ * los estados porque `hasVoted` tiene prioridad; las otras dos son excluyentes.
+ */
+export const ELECTOR_ELECTION_CATEGORY_META: Record<
+  ElectorElectionCategoryKey,
+  ElectorElectionCategoryMeta
+> = {
+  participations: {
+    key: 'participations',
+    label: 'Mis participaciones',
+    tabLabel: 'Mis participaciones',
+    description:
+      'Consulta los procesos electorales en los que has participado.',
+    emptyTitle: 'Aún no tienes participaciones',
+    emptyDescription:
+      'Aquí aparecerán las elecciones en las que hayas registrado tu voto.',
+    icon: UserCheck,
+    contributingStatuses: ELECTOR_ELECTION_ALL_STATUSES,
+  },
+  available: {
+    key: 'available',
+    label: 'Elecciones disponibles',
+    tabLabel: 'Disponibles',
+    description:
+      'Participa en los procesos electorales que se encuentran habilitados.',
+    emptyTitle: 'No hay elecciones disponibles',
+    emptyDescription:
+      'Actualmente no tienes procesos electorales habilitados para participar. Vuelve pronto.',
+    icon: Vote,
+    contributingStatuses: ['CREATED', 'ACTIVE'],
+  },
+  finished: {
+    key: 'finished',
+    label: 'Elecciones finalizadas',
+    tabLabel: 'Finalizadas',
+    description:
+      'Consulta el historial de los procesos electorales que han concluido.',
+    emptyTitle: 'No hay elecciones finalizadas',
+    emptyDescription:
+      'Cuando los procesos electorales concluyan, podrás consultarlos aquí.',
+    icon: Flag,
+    contributingStatuses: ['CLOSED', 'PUBLISHED'],
+  },
+}
+
+/** Filas por página al recorrer cada estado del backend. */
+export const ELECTOR_ELECTIONS_SNAPSHOT_LIMIT = 100
+
+/** Solicitudes simultáneas al recuperar páginas restantes de un estado. */
+export const ELECTOR_ELECTIONS_SNAPSHOT_CONCURRENCY = 4
+
 /** Aviso obligatorio de privacidad del historial de votaciones. */
 export const ELECTOR_HISTORY_PRIVACY_NOTE = {
   title: 'Tu voto es secreto',
@@ -156,7 +246,6 @@ export const ELECTOR_HISTORY_PRIVACY_NOTE = {
     'Votium protege la confidencialidad de tu voto. Este historial solo muestra las elecciones en las que participaste; no registra ni muestra la opción que seleccionaste.',
 } as const
 
-/** Motivos de los controles diferidos (sin endpoints ni ruta aún). */
 /** Motivo del control diferido de resultados (sin endpoint ni ruta aún). */
 export const ELECTION_RESULTS_TOOLTIP =
   'Consulta de resultados disponible en una versión futura'

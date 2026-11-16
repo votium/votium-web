@@ -229,6 +229,7 @@ export const electionMapper = {
       endTime: dto.endTime,
       blankVoteEnabled: dto.blankVoteEnabled,
       registeredVoters: dto.registeredVoters ?? 0,
+      candidaciesCount: dto.candidacies ? dto.candidacies.length : null,
       createdAt: new Date(dto.createdAt),
       hasVoted: dto.hasVoted,
       participationDate: dto.participationDate
