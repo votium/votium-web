@@ -39,7 +39,7 @@ const ELECTION_STATUS_KEYS: readonly ElectionStatusKey[] = [
   'ACTIVE',
   'CLOSED',
   'PUBLISHED',
-  'CANCELED',
+  'CANCELLED',
 ]
 
 /**
@@ -47,7 +47,7 @@ const ELECTION_STATUS_KEYS: readonly ElectionStatusKey[] = [
  * (mismo precedente que `ACTIVED` en `dashboard.mapper.ts`).
  */
 const ELECTION_STATUS_ALIASES: Record<string, ElectionStatusKey> = {
-  CANCELLED: 'CANCELED',
+  CANCELED: 'CANCELLED',
 }
 
 /** Resuelve alias sin normalizar valores desconocidos. */
@@ -188,7 +188,7 @@ export const electionMapper = {
   },
   /**
    * `statusHistory` ordenado de forma ascendente (más antiguo → actual).
-   * Se resuelven alias (p. ej. `CANCELLED`) para que el badge encuentre la
+   * Se resuelven alias (p. ej. `CANCELED`) para que el badge encuentre la
    * clave; valores desconocidos se conservan crudos.
    */
   toStatusHistory(

@@ -1,5 +1,5 @@
 export type ElectionStatusKey =
-  'PENDING' | 'CREATED' | 'ACTIVE' | 'CLOSED' | 'PUBLISHED' | 'CANCELED'
+  'PENDING' | 'CREATED' | 'ACTIVE' | 'CLOSED' | 'PUBLISHED' | 'CANCELLED'
 
 export type ElectionStepId =
   'basic-info' | 'candidacies' | 'electoral-roll' | 'review'

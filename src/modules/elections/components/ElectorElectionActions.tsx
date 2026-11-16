@@ -31,7 +31,7 @@ function unavailableVoteMessage(status: ElectionStatusKey): string | null {
   if (status === 'PUBLISHED') {
     return 'La votación ya cerró y los resultados están publicados.'
   }
-  if (status === 'CANCELED') {
+  if (status === 'CANCELLED') {
     return 'Esta elección fue cancelada.'
   }
   return null

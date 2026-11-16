@@ -32,7 +32,7 @@ export interface CandidacyDTO {
 
 /** Entrada de `statusHistory` dentro de `GET /api/v1/elections/{id}`. */
 export interface StatusHistoryEntryDTO {
-  /** Clave cruda del estado (p. ej. `CANCELED`). */
+  /** Clave cruda del estado (p. ej. `CANCELLED`). */
   status: string
   /** ISO-8601. */
   timestamp: string
@@ -91,7 +91,7 @@ export interface ElectionListItemDTO {
   id: string
   name: string
   description: string
-  /** Clave cruda del estado (p. ej. `CANCELED`). */
+  /** Clave cruda del estado (p. ej. `CANCELLED`). */
   currentStatus: string
   /** `YYYY-MM-DD` */
   startDate: string

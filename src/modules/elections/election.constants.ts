@@ -76,7 +76,7 @@ export const ELECTION_STATUS_LABELS: Record<ElectionStatusKey, string> = {
   ACTIVE: 'Activa',
   CLOSED: 'Cerrada',
   PUBLISHED: 'Publicada',
-  CANCELED: 'Cancelada',
+  CANCELLED: 'Cancelada',
 }
 
 /** Variante visual de cada estado (vocabulario heredado del dashboard). */
@@ -100,7 +100,7 @@ export const ELECTION_STATUS_BADGE_META: Record<
   ACTIVE: { variant: 'accent', label: 'Activa', dot: true },
   CLOSED: { variant: 'neutral', label: 'Cerrada' },
   PUBLISHED: { variant: 'success', label: 'Publicada' },
-  CANCELED: { variant: 'error', label: 'Cancelada' },
+  CANCELLED: { variant: 'error', label: 'Cancelada' },
 }
 
 /** Opciones del filtro `status` del listado (`value` = query param). */
@@ -114,7 +114,7 @@ export const ELECTION_STATUS_FILTER_OPTIONS: {
   { value: 'ACTIVE', label: 'Activa' },
   { value: 'CLOSED', label: 'Cerrada' },
   { value: 'PUBLISHED', label: 'Publicada' },
-  { value: 'CANCELED', label: 'Cancelada' },
+  { value: 'CANCELLED', label: 'Cancelada' },
 ]
 
 /**

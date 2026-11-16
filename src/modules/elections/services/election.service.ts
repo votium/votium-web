@@ -213,7 +213,7 @@ export async function publishElection(id: string): Promise<ElectionDetail> {
   return transitionElection(id, 'publish')
 }
 
-/** `POST /api/v1/elections/{id}/cancel` — `PENDING`/`CREATED → CANCELED`. */
+/** `POST /api/v1/elections/{id}/cancel` — `PENDING`/`CREATED → CANCELLED`. */
 export async function cancelElection(id: string): Promise<ElectionDetail> {
   return transitionElection(id, 'cancel')
 }
