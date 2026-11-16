@@ -239,13 +239,6 @@ export const ELECTOR_ELECTIONS_SNAPSHOT_LIMIT = 100
 /** Solicitudes simultáneas al recuperar páginas restantes de un estado. */
 export const ELECTOR_ELECTIONS_SNAPSHOT_CONCURRENCY = 4
 
-/** Aviso obligatorio de privacidad del historial de votaciones. */
-export const ELECTOR_HISTORY_PRIVACY_NOTE = {
-  title: 'Tu voto es secreto',
-  description:
-    'Votium protege la confidencialidad de tu voto. Este historial solo muestra las elecciones en las que participaste; no registra ni muestra la opción que seleccionaste.',
-} as const
-
 /** Motivo del control diferido de resultados (sin endpoint ni ruta aún). */
 export const ELECTION_RESULTS_TOOLTIP =
   'Consulta de resultados disponible en una versión futura'
