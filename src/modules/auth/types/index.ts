@@ -6,4 +6,8 @@ export type {
   MfaVerifyResponseDTO,
   MfaResendRequestDTO,
   UserDTO,
+  RecoveryPortal,
+  ForgotPasswordRequestDTO,
+  ResetPasswordRequestDTO,
+  MessageResponseDTO,
 } from './auth.dto'

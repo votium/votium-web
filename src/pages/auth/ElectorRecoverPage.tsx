@@ -1,30 +1,30 @@
-import { Link } from 'react-router-dom'
-import { CenteredPage } from '@/shared/components/CenteredPage'
+import { Vote } from 'lucide-react'
 import { usePage } from '@/shared/hooks/usePage'
 import { ROUTES } from '@/shared/config/constants'
-import { RecoverForm } from '@/modules/auth/components'
+import { AuthShell } from '@/shared/components/auth'
+import { PasswordRecoveryFlow } from '@/modules/auth/components'
 
 export function ElectorRecoverPage() {
   usePage('Recuperar contraseña de elector')
 
   return (
-    <CenteredPage>
-      <h1 className="text-3xl font-bold text-neutral-900">
-        Recuperación de contraseña de elector
-      </h1>
-      <p className="mt-2 text-neutral-600">
-        Ingresa tu correo y te enviaremos las instrucciones.
-      </p>
-      <RecoverForm onSubmit={async () => {}} />
-      <p className="mt-4 text-sm text-neutral-600">
-        ¿Recordaste tu contraseña?{' '}
-        <Link
-          className="focus-visible:ring-primary-500 text-primary-500 rounded-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
-          to={ROUTES.public.electorLogin}
-        >
-          Volver al inicio de sesión
-        </Link>
-      </p>
-    </CenteredPage>
+    <AuthShell
+      badge="Portal electoral"
+      icon={Vote}
+      variant="primary"
+      links={[
+        {
+          label: 'Volver al inicio de sesión',
+          href: ROUTES.public.electorLogin,
+        },
+      ]}
+    >
+      <PasswordRecoveryFlow
+        portal="elector"
+        loginHref={ROUTES.public.electorLogin}
+        title="Recuperación de contraseña de elector"
+        subtitle="Ingresa tu correo y te enviaremos un código de recuperación."
+      />
+    </AuthShell>
   )
 }
