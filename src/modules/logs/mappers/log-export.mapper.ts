@@ -15,7 +15,7 @@ const HEADERS = [
   'Timestamp (ISO)',
   'Acción',
   'Código de acción',
-  'ID de usuario',
+  'Usuario',
   'Motivo',
   'Detalles',
 ] as const
@@ -45,7 +45,7 @@ function toRow(log: LogEntry): CellObject[] {
     textCell(log.timestamp.toISOString()),
     textCell(ACTIVITY_ACTION_LABELS[log.action] ?? log.action),
     textCell(log.action),
-    textCell(log.userId),
+    textCell(log.userName),
     textCell(log.reason),
     textCell(log.details),
   ]

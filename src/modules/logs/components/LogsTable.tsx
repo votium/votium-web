@@ -55,16 +55,16 @@ export function LogsTable() {
       },
     },
     {
-      id: 'userId',
+      id: 'userName',
       header: 'Usuario',
-      cell: (log) => (
-        <span
-          className="block max-w-40 truncate font-mono text-xs"
-          title={log.userId}
-        >
-          {log.userId}
-        </span>
-      ),
+      cell: (log) =>
+        log.userName ? (
+          <span className="block max-w-48 truncate" title={log.userName}>
+            {log.userName}
+          </span>
+        ) : (
+          '—'
+        ),
     },
     {
       id: 'reason',

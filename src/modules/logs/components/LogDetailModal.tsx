@@ -77,8 +77,8 @@ export function LogDetailModal({
           <DetailRow label="ID del registro">
             <span className="font-mono text-xs break-all">{log.id}</span>
           </DetailRow>
-          <DetailRow label="ID de usuario">
-            <span className="font-mono text-xs break-all">{log.userId}</span>
+          <DetailRow label="Usuario">
+            {log.userName || 'No disponible'}
           </DetailRow>
           <DetailRow label="Acción">
             <span className="flex flex-wrap items-center gap-2">

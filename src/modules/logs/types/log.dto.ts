@@ -1,6 +1,6 @@
 export interface LogDTO {
   id: string
-  userId: string
+  userName: string | null
   action: string
   reason?: string | null
   details?: string | null

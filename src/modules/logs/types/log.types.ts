@@ -1,6 +1,6 @@
 export interface LogEntry {
   id: string
-  userId: string
+  userName: string
   action: string
   reason: string
   details: string | null
