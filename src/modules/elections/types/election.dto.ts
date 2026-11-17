@@ -240,6 +240,25 @@ export interface ElectionListQueryParams {
   limit: number
 }
 
+/** Candidatura de `GET /api/v1/elections/{id}/results`. */
+export interface ElectionResultsCandidacyDTO {
+  candidateId: string
+  name: string
+  votes: number
+}
+
+/**
+ * Respuesta plana de `GET /api/v1/elections/{id}/results`. `total` incluye los
+ * votos en blanco, que el backend representa como una candidatura más.
+ */
+export interface ElectionResultsDTO {
+  electionId: string
+  total: number
+  registeredVoters?: number
+  electionStatus: string
+  candidacies?: ElectionResultsCandidacyDTO[]
+}
+
 /** Query params admitidos por `GET /api/v1/electors/{id}/elections`. */
 export interface ElectorElectionHistoryQueryParams {
   electionCode?: string

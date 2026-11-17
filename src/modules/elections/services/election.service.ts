@@ -18,6 +18,8 @@ import type {
   ElectionParticipation,
   ElectionParticipationDTO,
   ElectionParticipationRequestDTO,
+  ElectionResults,
+  ElectionResultsDTO,
   ElectionsListResponse,
   ElectorElectionHistoryFilters,
   ElectorElectionHistoryQueryParams,
@@ -161,6 +163,17 @@ export async function getElectionCandidacies(
     { params: { page, limit } },
   )
   return electionMapper.toCandidaciesListResult(data)
+}
+
+/**
+ * `GET /api/v1/elections/{id}/results` — resultados publicados de la elección.
+ * Solo se consulta desde la vista cuando el estado es `PUBLISHED`.
+ */
+export async function getElectionResults(id: string): Promise<ElectionResults> {
+  const { data } = await apiClient.get<ElectionResultsDTO>(
+    `${API_ENDPOINTS.elections.root}/${id}/results`,
+  )
+  return electionMapper.toElectionResults(data)
 }
 
 /** `POST /api/v1/elections` — deja la elección en estado `PENDING`. */
