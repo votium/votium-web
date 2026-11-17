@@ -41,3 +41,19 @@ export interface LoginResponseDTO {
   expiresIn?: number
   message?: string
 }
+
+export type RecoveryPortal = 'management' | 'elector'
+
+export interface ForgotPasswordRequestDTO {
+  email: string
+}
+
+export interface ResetPasswordRequestDTO {
+  email: string
+  code: string
+  newPassword: string
+}
+
+export interface MessageResponseDTO {
+  message: string
+}

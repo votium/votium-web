@@ -51,12 +51,16 @@ export const API_ENDPOINTS = {
     mfaResend: '/api/v1/auth/mfa/resend',
     logout: '/api/v1/auth/logout',
     me: '/api/v1/auth/me',
+    forgotPassword: '/api/v1/auth/forgot-password',
+    resetPassword: '/api/v1/auth/reset-password',
   },
   electorAuth: {
     login: '/api/v1/auth/electors/login',
     mfaVerify: '/api/v1/auth/electors/mfa/verify',
     mfaResend: '/api/v1/auth/electors/mfa/resend',
     me: '/api/v1/auth/electors/me',
+    forgotPassword: '/api/v1/auth/electors/forgot-password',
+    resetPassword: '/api/v1/auth/electors/reset-password',
   },
   candidates: {
     root: '/api/v1/candidates',
@@ -103,6 +107,12 @@ export const MFA_CODE_LENGTH = 6 as const
 export const MFA_CODE_TTL_SECONDS = 5 * 60
 
 export const MFA_RESEND_COOLDOWN_MS = 3 * 60 * 1000
+
+export const PASSWORD_RECOVERY_CODE_LENGTH = 6 as const
+
+export const PASSWORD_RECOVERY_CODE_TTL_SECONDS = 15 * 60
+
+export const PASSWORD_RECOVERY_RESEND_COOLDOWN_MS = 60_000
 
 export const ELECTOR_CSV_REQUIRED_COLUMNS: readonly string[] = [
   'firstName',
@@ -177,6 +187,12 @@ export const ERROR_MESSAGES = {
   auditorNotActivatable:
     'El auditor ya se encuentra desactivado o no se puede activar.',
   auditorNotDeletable: 'El auditor ya fue eliminado o no se puede eliminar.',
+  recoveryCodeInvalid:
+    'El código es inválido o expiró. Solicita uno nuevo o revisa el código más reciente.',
+  recoveryCodeExpired: 'El código expiró. Solicita uno nuevo.',
+  recoveryCodeAlreadyUsed: 'Este código ya fue utilizado. Solicita uno nuevo.',
+  recoveryCodeResent: 'Se envió un nuevo código.',
+  recoveryPasswordUpdated: 'Tu contraseña se actualizó correctamente.',
   tooManyRequests: 'Too many requests. Please try again shortly.',
   server: 'Something went wrong. Please try again.',
   unexpected: 'An unexpected error occurred. Please try again.',

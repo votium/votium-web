@@ -1,6 +1,6 @@
 export { LoginForm } from './LoginForm'
 export type { LoginFormProps } from './LoginForm'
-export { RecoverForm } from './RecoverForm'
-export type { RecoverFormProps } from './RecoverForm'
 export { MfaVerification } from './MfaVerification'
 export type { MfaVerificationProps } from './MfaVerification'
+export { PasswordRecoveryFlow } from './PasswordRecoveryFlow'
+export type { PasswordRecoveryFlowProps } from './PasswordRecoveryFlow'

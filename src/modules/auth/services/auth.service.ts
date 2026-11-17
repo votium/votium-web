@@ -3,11 +3,15 @@ import { API_ENDPOINTS, MFA_CODE_TTL_SECONDS } from '@/shared/config/constants'
 import { toAuthUser } from '../mappers'
 import type { AuthUser } from '@/shared/types/auth.types'
 import type {
+  ForgotPasswordRequestDTO,
   LoginRequestDTO,
   LoginResponseDTO,
   MfaResendRequestDTO,
   MfaVerifyRequestDTO,
   MfaVerifyResponseDTO,
+  MessageResponseDTO,
+  RecoveryPortal,
+  ResetPasswordRequestDTO,
 } from '../types'
 export interface MfaPending {
   mfaRequired: true
@@ -69,4 +73,31 @@ export async function getCurrentUser(token?: string): Promise<AuthUser | null> {
   } catch {
     return null
   }
+}
+
+function recoveryEndpoints(portal: RecoveryPortal) {
+  return portal === 'elector' ? API_ENDPOINTS.electorAuth : API_ENDPOINTS.auth
+}
+
+export async function requestPasswordRecovery(
+  portal: RecoveryPortal,
+  email: string,
+): Promise<MessageResponseDTO> {
+  const payload: ForgotPasswordRequestDTO = { email }
+  const { data } = await apiClient.post<MessageResponseDTO>(
+    recoveryEndpoints(portal).forgotPassword,
+    payload,
+  )
+  return data
+}
+
+export async function resetPassword(
+  portal: RecoveryPortal,
+  payload: ResetPasswordRequestDTO,
+): Promise<MessageResponseDTO> {
+  const { data } = await apiClient.post<MessageResponseDTO>(
+    recoveryEndpoints(portal).resetPassword,
+    payload,
+  )
+  return data
 }
