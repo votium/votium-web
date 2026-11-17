@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { BarChart3, Pencil, UserCheck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Tooltip } from '@/shared/components/ui'
+import { Button } from '@/shared/components/ui'
 import { ROUTES, USER_ROLES } from '@/shared/config/constants'
 import { useAuth } from '@/shared/hooks/useAuth'
 import { routeTo } from '@/shared/utils/routes'
 import {
   ELECTION_LIFECYCLE_ACTIONS,
-  ELECTION_RESULTS_TOOLTIP,
   type ElectionLifecycleAction,
 } from '../election.constants'
 import { ElectionLifecycleConfirmDialog } from './ElectionLifecycleConfirmDialog'
@@ -26,9 +25,7 @@ interface ElectionDetailActionsProps {
 /**
  * Acciones de la vista de detalle. Las de gestión son exclusivas de
  * `ADMINISTRATOR`; `AUDITOR` solo ve "Ver resultados" (consulta).
- * El ciclo de vida abre un `ConfirmDialog` por acción; los controles sin
- * endpoint/ruta se renderizan con `aria-disabled` (sin `disabled` nativo)
- * para conservar la enfocabilidad del `Tooltip`.
+ * El ciclo de vida abre un `ConfirmDialog` por acción.
  */
 export function ElectionDetailActions({
   election,
@@ -41,7 +38,7 @@ export function ElectionDetailActions({
   const canManage = user?.role === USER_ROLES.ADMINISTRATOR
   const status = election.currentStatus
   const isEditable = status === 'PENDING'
-  const showResults = status === 'CLOSED' || status === 'PUBLISHED'
+  const showResults = status === 'PUBLISHED'
   const name = election.name
 
   const lifecycleActions = canManage
@@ -104,19 +101,21 @@ export function ElectionDetailActions({
       )}
 
       {showResults && (
-        <Tooltip label={ELECTION_RESULTS_TOOLTIP} side="top">
-          <Button
-            size="sm"
-            variant="secondary"
-            icon={<BarChart3 className="h-4 w-4" />}
-            aria-label={`Ver resultados de ${name}`}
-            aria-disabled="true"
-            className="cursor-not-allowed opacity-60"
-            onClick={() => {}}
-          >
-            Ver resultados
-          </Button>
-        </Tooltip>
+        <Button
+          size="sm"
+          variant="secondary"
+          icon={<BarChart3 className="h-4 w-4" />}
+          aria-label={`Ver resultados de ${name}`}
+          onClick={() =>
+            navigate(
+              routeTo(ROUTES.protected.management.electionResults, {
+                id: election.id,
+              }),
+            )
+          }
+        >
+          Ver resultados
+        </Button>
       )}
 
       {canManage && (

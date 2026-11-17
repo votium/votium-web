@@ -153,6 +153,12 @@ export function isElectionResultsAvailable(status: ElectionStatusKey): boolean {
   return status === 'PUBLISHED'
 }
 
+/** Textos compartidos cuando todavía no hay resultados publicados. */
+export const ELECTION_RESULTS_UNAVAILABLE_TITLE =
+  'Los resultados aún no están disponibles'
+export const ELECTION_RESULTS_UNAVAILABLE_MESSAGE =
+  'Se mostrarán cuando el proceso electoral sea publicado oficialmente.'
+
 /** Regla compartida para habilitar la participación en una elección. */
 export function canVoteInElection(
   status: ElectionStatusKey,
@@ -238,10 +244,6 @@ export const ELECTOR_ELECTIONS_SNAPSHOT_LIMIT = 100
 
 /** Solicitudes simultáneas al recuperar páginas restantes de un estado. */
 export const ELECTOR_ELECTIONS_SNAPSHOT_CONCURRENCY = 4
-
-/** Motivo del control diferido de resultados (sin endpoint ni ruta aún). */
-export const ELECTION_RESULTS_TOOLTIP =
-  'Consulta de resultados disponible en una versión futura'
 
 /** Nombre de fallback de la plantilla CSV del padrón (si el backend no envía `Content-Disposition`). */
 export const ELECTION_ROLL_TEMPLATE_FILE_NAME = 'plantilla_padron_eleccion.csv'

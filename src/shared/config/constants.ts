@@ -14,7 +14,6 @@ export const ROUTES = {
       history: '/portal/history',
       guide: '/portal/guide',
       process: '/portal/process',
-      results: '/portal/results',
     },
     management: {
       index: '/management',
@@ -24,6 +23,7 @@ export const ROUTES = {
       electionCreate: '/management/elections/new',
       electionEdit: '/management/elections/:id/edit',
       electionElectoralRoll: '/management/elections/:id/electoral-roll',
+      electionResults: '/management/elections/:id/results',
       candidates: '/management/candidates',
       candidateShow: '/management/candidates/:id',
       electors: '/management/electors',
