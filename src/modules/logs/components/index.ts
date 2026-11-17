@@ -1,3 +1,5 @@
 export { LogDetailModal } from './LogDetailModal'
 export type { LogDetailModalProps } from './LogDetailModal'
 export { LogsTable } from './LogsTable'
+export { ExportLogsButton } from './ExportLogsButton'
+export type { ExportLogsButtonProps } from './ExportLogsButton'

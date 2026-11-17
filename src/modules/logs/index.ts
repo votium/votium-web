@@ -1,9 +1,10 @@
-export { LogDetailModal, LogsTable } from './components'
-export type { LogDetailModalProps } from './components'
-export { PAGE_SIZE_OPTIONS, useLogs } from './hooks'
-export { logMapper } from './mappers'
+export { ExportLogsButton, LogDetailModal, LogsTable } from './components'
+export type { ExportLogsButtonProps, LogDetailModalProps } from './components'
+export { PAGE_SIZE_OPTIONS, useLogExport, useLogs } from './hooks'
+export { logExportMapper, logMapper } from './mappers'
 export type { LogListResult } from './mappers'
-export { getLogs } from './services'
+export { exportLogsToExcel, fetchLogsForExport, getLogs } from './services'
+export type { LogExportResult } from './services'
 export type {
   LogDTO,
   LogEntry,
