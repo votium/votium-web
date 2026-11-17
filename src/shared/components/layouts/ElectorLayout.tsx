@@ -28,6 +28,9 @@ export function ElectorLayout() {
   const isVoteRoute =
     matchPath(ROUTES.protected.elector.electionVote, location.pathname) !==
       null || location.pathname === ROUTES.protected.elector.process
+  const isResultsRoute =
+    matchPath(ROUTES.protected.elector.electionResults, location.pathname) !==
+    null
 
   function handleBack() {
     if (window.history.state?.idx > 0) {
@@ -123,8 +126,12 @@ export function ElectorLayout() {
           id="main-content"
           tabIndex={-1}
           className={cn(
-            'mx-auto w-full max-w-5xl flex-1 px-6',
-            isVoteRoute ? 'pt-4 pb-8' : 'py-8',
+            'mx-auto w-full flex-1 px-6',
+            isVoteRoute
+              ? 'max-w-5xl pt-4 pb-8'
+              : isResultsRoute
+                ? 'max-w-6xl py-8'
+                : 'max-w-5xl py-8',
           )}
         >
           <Outlet />

@@ -249,6 +249,29 @@ export interface ElectoralRollElectorFilters {
   identification: string
 }
 
+/** Candidatura con sus votos y porcentaje sobre el total emitido. */
+export interface ElectionCandidacyResult {
+  candidateId: string
+  name: string
+  votes: number
+  /** `null` cuando no hay votos emitidos. */
+  percentage: number | null
+}
+
+/**
+ * Resultados de `GET /api/v1/elections/{id}/results`.
+ * `totalVotes` incluye los votos en blanco y `eligibleVoters` procede del
+ * padrón electoral de la elección.
+ */
+export interface ElectionResults {
+  electionId: string
+  totalVotes: number
+  electionStatus: ElectionStatusKey
+  eligibleVoters: number | null
+  participationPercentage: number | null
+  candidacies: ElectionCandidacyResult[]
+}
+
 /** Elección completa de `GET /api/v1/elections/{id}` (vista de detalle). */
 export interface ElectionDetail {
   id: string
