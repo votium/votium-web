@@ -1,3 +1,9 @@
+import {
+  calculateParticipationPercentage,
+  toCandidacyResults,
+  toEligibleVoters,
+  toNonNegativeCount,
+} from '../lib/election-results'
 import type { ElectionBasicInfoFormData } from '../schemas'
 import type {
   CandidacyDTO,
@@ -14,6 +20,8 @@ import type {
   ElectionListItemDTO,
   ElectionParticipation,
   ElectionParticipationDTO,
+  ElectionResults,
+  ElectionResultsDTO,
   ElectionsListResponse,
   ElectionStatusHistoryEntry,
   ElectorElectionHistoryItem,
@@ -370,6 +378,22 @@ export const electionMapper = {
       candidacies: electionMapper.toDetailCandidacies(response.data),
       total: response.meta.total,
       totalPages: response.meta.totalPages,
+    }
+  },
+  /** Resultados publicados de `GET /api/v1/elections/{id}/results`. */
+  toElectionResults(dto: ElectionResultsDTO): ElectionResults {
+    const totalVotes = toNonNegativeCount(dto.total)
+    const eligibleVoters = toEligibleVoters(dto.registeredVoters)
+    return {
+      electionId: dto.electionId,
+      totalVotes,
+      electionStatus: electionMapper.toStatusKey(dto.electionStatus),
+      eligibleVoters,
+      participationPercentage: calculateParticipationPercentage(
+        totalVotes,
+        eligibleVoters,
+      ),
+      candidacies: toCandidacyResults(dto.candidacies, totalVotes),
     }
   },
 }
