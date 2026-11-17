@@ -181,3 +181,11 @@ export const ERROR_MESSAGES = {
   server: 'Something went wrong. Please try again.',
   unexpected: 'An unexpected error occurred. Please try again.',
 } as const
+
+export const LOG_EXPORT_PAGE_SIZE = 100 as const
+
+export const LOG_EXPORT_SHEET_NAME = 'Registros' as const
+
+export const LOG_EXPORT_FILE_PREFIX = 'registros-actividad' as const
+
+export const EXCEL_CELL_MAX_LENGTH = 32_767 as const
