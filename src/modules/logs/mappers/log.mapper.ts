@@ -11,7 +11,7 @@ export const logMapper = {
   toDomain(dto: LogDTO): LogEntry {
     return {
       id: dto.id,
-      userId: dto.userId,
+      userName: dto.userName ?? '',
       action: dto.action,
       reason: dto.reason ?? '',
       details: dto.details ?? null,

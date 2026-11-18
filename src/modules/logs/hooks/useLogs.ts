@@ -179,5 +179,6 @@ export function useLogs() {
     setPageSize,
     clearFilters,
     hasActiveFilters,
+    appliedFilters: debouncedFilters,
   }
 }

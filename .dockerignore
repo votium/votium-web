@@ -1,0 +1,36 @@
+# Dependencias y build local
+node_modules
+dist
+build
+coverage
+
+# Control de versiones y CI
+.git
+.gitignore
+.github
+
+# Variables de entorno locales (las VITE_* se pasan como build-args)
+.env
+.env.*
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# Editor / SO
+.vscode
+.idea
+.DS_Store
+
+# Logs y documentación
+*.log
+npm-debug.log*
+README.md
+docs
+plans
+review
+
+# Otros
+skills-lock.json
+.agents

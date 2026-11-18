@@ -6,6 +6,7 @@ import { ACTIVITY_ACTION_LABELS } from '@/shared/config/activity-labels'
 import { formatDateTime } from '@/shared/utils/formatters'
 import { PAGE_SIZE_OPTIONS, useLogs } from '../hooks'
 import type { LogEntry } from '../types'
+import { ExportLogsButton } from './ExportLogsButton'
 import { LogDetailModal } from './LogDetailModal'
 
 function actionLabel(action: string): string | undefined {
@@ -30,6 +31,7 @@ export function LogsTable() {
     setPageSize,
     clearFilters,
     hasActiveFilters,
+    appliedFilters,
   } = useLogs()
   const [selectedLog, setSelectedLog] = useState<LogEntry | null>(null)
 
@@ -53,16 +55,16 @@ export function LogsTable() {
       },
     },
     {
-      id: 'userId',
+      id: 'userName',
       header: 'Usuario',
-      cell: (log) => (
-        <span
-          className="block max-w-40 truncate font-mono text-xs"
-          title={log.userId}
-        >
-          {log.userId}
-        </span>
-      ),
+      cell: (log) =>
+        log.userName ? (
+          <span className="block max-w-48 truncate" title={log.userName}>
+            {log.userName}
+          </span>
+        ) : (
+          '—'
+        ),
     },
     {
       id: 'reason',
@@ -143,16 +145,23 @@ export function LogsTable() {
         }}
         filters={filtersDefinition}
         toolbarActions={
-          hasActiveFilters ? (
-            <Button
-              size="sm"
-              variant="secondary"
-              icon={<RotateCcw className="h-4 w-4" />}
-              onClick={clearFilters}
-            >
-              Limpiar filtros
-            </Button>
-          ) : undefined
+          <>
+            <ExportLogsButton
+              filters={appliedFilters}
+              total={total}
+              disabled={isLoading}
+            />
+            {hasActiveFilters && (
+              <Button
+                size="sm"
+                variant="secondary"
+                icon={<RotateCcw className="h-4 w-4" />}
+                onClick={clearFilters}
+              >
+                Limpiar filtros
+              </Button>
+            )}
+          </>
         }
         empty={
           hasActiveFilters
