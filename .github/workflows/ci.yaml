@@ -1,0 +1,260 @@
+name: CI & Release
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.14.1
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check format
+        run: npm run format:check
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.14.1
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint
+        run: npm run lint
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+
+    # Las variables VITE_* se incrustan en el bundle en tiempo de build.
+    env:
+      VITE_API_URL: ${{ vars.VITE_API_URL }}
+      VITE_ELECTOR_REGULATION_URL: ${{ vars.VITE_ELECTOR_REGULATION_URL }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.14.1
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: npm run build
+
+  # --------------------------------------------------
+  # RELEASE: BUILD & PUSH DOCKER IMAGE
+  # --------------------------------------------------
+
+  docker-build:
+    name: Docker Build & Push
+    runs-on: ubuntu-latest
+
+    # Only publish when a version tag is pushed.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+
+    needs:
+      - format
+      - lint
+      - build
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Verify that the tag points to a commit already integrated into main.
+      - name: Verify tag belongs to main
+        run: |
+          git fetch --no-tags origin main
+
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::The commit associated with $GITHUB_REF_NAME does not belong to main. Publication aborted."
+            exit 1
+          fi
+
+      - name: Validate version tag
+        id: meta
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid version tag: $VERSION. Expected format: v1.2.3"
+            exit 1
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      # Las variables VITE_* se incrustan en la imagen: si faltan, la app
+      # quedaría rota silenciosamente. Mejor fallar aquí.
+      - name: Validate build variables
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_ELECTOR_REGULATION_URL: ${{ vars.VITE_ELECTOR_REGULATION_URL }}
+        run: |
+          for name in VITE_API_URL VITE_ELECTOR_REGULATION_URL; do
+            if [ -z "${!name}" ]; then
+              echo "::error::GitHub variable $name is not defined."
+              exit 1
+            fi
+          done
+
+      # AWS authentication using GitHub OIDC.
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # Avoid publishing an image if its version already exists.
+      - name: Check if image already exists
+        id: exists
+        env:
+          REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          if output=$(aws ecr describe-images \
+            --repository-name "$REPOSITORY" \
+            --image-ids imageTag="$VERSION" 2>&1); then
+
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+
+            echo "::warning::Image $REPOSITORY:$VERSION already exists. Publication skipped."
+
+          elif grep -q "ImageNotFoundException" <<< "$output"; then
+
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+
+          else
+            echo "$output"
+            exit 1
+          fi
+
+      # QEMU enables cross-platform image builds.
+      - name: Set up QEMU
+        if: steps.exists.outputs.exists == 'false'
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - name: Set up Docker Buildx
+        if: steps.exists.outputs.exists == 'false'
+        uses: docker/setup-buildx-action@v3
+
+      # Build and publish both architectures.
+      - name: Build and push multi-platform image
+        id: docker
+        if: steps.exists.outputs.exists == 'false'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          provenance: false
+          sbom: false
+
+          build-args: |
+            VITE_API_URL=${{ vars.VITE_API_URL }}
+            VITE_ELECTOR_REGULATION_URL=${{ vars.VITE_ELECTOR_REGULATION_URL }}
+
+          tags: |
+            ${{ steps.ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ steps.meta.outputs.version }}
+
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.meta.outputs.version }}
+
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Start ECR vulnerability scanning after publication.
+      - name: Trigger ECR image scan
+        if: steps.exists.outputs.exists == 'false'
+        env:
+          REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          aws ecr start-image-scan \
+            --repository-name "$REPOSITORY" \
+            --image-id imageTag="$VERSION"
+
+      # Display release information in GitHub Actions.
+      - name: Release summary
+        if: always() && steps.meta.outputs.version != ''
+        env:
+          REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          EXISTS: ${{ steps.exists.outputs.exists }}
+          DIGEST: ${{ steps.docker.outputs.digest }}
+        run: |
+          {
+            if [ "$EXISTS" = "true" ]; then
+              echo "### Image already exists: $REPOSITORY:$VERSION"
+              echo "Publication skipped."
+            elif [ "$EXISTS" = "false" ] && [ -n "$DIGEST" ]; then
+              echo "### Image successfully published"
+              echo "- Image: \`$REGISTRY/$REPOSITORY:$VERSION\`"
+              echo "- Platforms: \`linux/amd64, linux/arm64\`"
+              echo "- Digest: \`$DIGEST\`"
+            else
+              echo "### Release did not complete successfully"
+            fi
+
+            echo "- Commit: \`$GITHUB_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"

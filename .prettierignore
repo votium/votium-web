@@ -1,0 +1,16 @@
+
+# Ignorar archivos Markdown
+*.md
+
+# Ignorar archivos JSON
+*.json
+
+# Ignorar archivos YAML
+*.yml
+*.yaml
+
+.agents
+dist
+node_modules
+review
+plans
