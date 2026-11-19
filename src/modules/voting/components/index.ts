@@ -1,6 +1,8 @@
 export { BallotSelection } from './BallotSelection'
 export type { BallotSelectionProps } from './BallotSelection'
 export { CandidateCard } from './CandidateCard'
+export { DownloadCertificateButton } from './DownloadCertificateButton'
+export type { DownloadCertificateButtonProps } from './DownloadCertificateButton'
 export { CandidatePhoto } from './CandidatePhoto'
 export type { CandidatePhotoProps } from './CandidatePhoto'
 export { VoteConfirmationDialog } from './VoteConfirmationDialog'
