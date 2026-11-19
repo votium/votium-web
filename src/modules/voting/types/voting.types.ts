@@ -33,3 +33,11 @@ export type SignatureState =
   | 'SIGNATURE_DELIVERED'
   | 'VOTE_REPORTED'
   | 'ALREADY_VOTED'
+
+export interface ParticipationCertificate {
+  electionName: string
+  votingDate: string
+  voterName: string
+  voterCode: string
+  verificationCode: string
+}

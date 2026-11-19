@@ -101,7 +101,13 @@ export function BallotPage() {
   }
 
   if (receipt) {
-    return <VoteSuccess electionName={ballot.name} txId={receipt.txId} />
+    return (
+      <VoteSuccess
+        electionName={ballot.name}
+        txId={receipt.txId}
+        electionId={electionId}
+      />
+    )
   }
 
   const state = status.data!.state

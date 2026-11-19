@@ -3,13 +3,19 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import { Badge } from '@/shared/components/ui'
 import { ROUTES } from '@/shared/config/constants'
+import { DownloadCertificateButton } from './DownloadCertificateButton'
 
 interface VoteSuccessProps {
   electionName: string
   txId: string
+  electionId: string
 }
 
-export function VoteSuccess({ electionName, txId }: VoteSuccessProps) {
+export function VoteSuccess({
+  electionName,
+  txId,
+  electionId,
+}: VoteSuccessProps) {
   const titleId = useId()
   const titleRef = useRef<HTMLHeadingElement>(null)
 
@@ -78,7 +84,7 @@ export function VoteSuccess({ electionName, txId }: VoteSuccessProps) {
         Puedes volver a tus elecciones para consultar tu participación.
       </p>
 
-      <div className="mt-4 flex justify-center">
+      <div className="mt-4 flex flex-col items-center gap-3">
         <Link
           to={ROUTES.protected.elector.history}
           className="bg-primary-500 hover:bg-primary-600 active:bg-primary-700 focus-visible:ring-ring focus-visible:ring-offset-ring-offset inline-flex h-12 w-full items-center justify-center gap-2 rounded-md px-6 text-base font-medium text-white transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:w-auto"
@@ -86,6 +92,7 @@ export function VoteSuccess({ electionName, txId }: VoteSuccessProps) {
           Volver a mis elecciones
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
+        <DownloadCertificateButton electionId={electionId} />
       </div>
     </section>
   )

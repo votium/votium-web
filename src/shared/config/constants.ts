@@ -74,6 +74,7 @@ export const API_ENDPOINTS = {
     templateCsv: '/api/v1/electors/template/csv',
     upcomingElections: '/api/v1/electors/me/elections/upcoming',
     participation: '/api/v1/electors/me/participation',
+    meElections: '/api/v1/electors/me/elections',
   },
   dashboard: {
     summary: '/api/v1/dashboard/summary',
@@ -205,3 +206,5 @@ export const LOG_EXPORT_SHEET_NAME = 'Registros' as const
 export const LOG_EXPORT_FILE_PREFIX = 'registros-actividad' as const
 
 export const EXCEL_CELL_MAX_LENGTH = 32_767 as const
+
+export const CERTIFICATE_FILE_PREFIX = 'certificado-votium' as const
