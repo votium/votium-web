@@ -13,6 +13,7 @@ export const ROUTES = {
       electionResults: '/portal/elections/:id/results',
       history: '/portal/history',
       guide: '/portal/guide',
+      certificates: '/portal/certificates',
       process: '/portal/process',
     },
     management: {
@@ -75,6 +76,7 @@ export const API_ENDPOINTS = {
     upcomingElections: '/api/v1/electors/me/elections/upcoming',
     participation: '/api/v1/electors/me/participation',
     meElections: '/api/v1/electors/me/elections',
+    meCertificates: '/api/v1/electors/me/certificates',
   },
   dashboard: {
     summary: '/api/v1/dashboard/summary',
@@ -178,6 +180,8 @@ export const ERROR_MESSAGES = {
   electorNotFound: 'El votante no fue encontrado.',
   electorRequiresAdmin:
     'Debes tener rol de administrador para realizar esta acción.',
+  certificatesRequiresElector:
+    'No tienes permisos para consultar estos certificados.',
   userEmailAlreadyRegistered: 'El correo electrónico ya está registrado.',
   userInvalidIdFormat: 'Formato de identificador inválido.',
   userSelfDisable: 'No puedes desactivar tu propia cuenta.',

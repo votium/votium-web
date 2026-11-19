@@ -48,6 +48,11 @@ const ElectorHistoryPage = lazyImport(() =>
     default: m.ElectorHistoryPage,
   })),
 )
+const ElectorCertificatesPage = lazyImport(() =>
+  import('@/pages/elector/ElectorCertificatesPage').then((m) => ({
+    default: m.ElectorCertificatesPage,
+  })),
+)
 const ElectorGuidePage = lazyImport(() =>
   import('@/pages/elector/ElectorGuidePage').then((m) => ({
     default: m.ElectorGuidePage,
@@ -222,6 +227,10 @@ export const router = createBrowserRouter([
       {
         path: 'history',
         element: <LazilyLoaded component={ElectorHistoryPage} />,
+      },
+      {
+        path: 'certificates',
+        element: <LazilyLoaded component={ElectorCertificatesPage} />,
       },
       { path: 'guide', element: <LazilyLoaded component={ElectorGuidePage} /> },
       {
