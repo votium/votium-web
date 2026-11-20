@@ -1,10 +1,13 @@
-import { AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react'
+import { AlertCircle, ArrowRight, CheckCircle2, Vote } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Badge, Card } from '@/shared/components/ui'
 import { ROUTES } from '@/shared/config/constants'
 import { formatLongDateTime } from '@/shared/utils/formatters'
 import { routeTo } from '@/shared/utils/routes'
-import { ELECTION_STATUS_BADGE_META } from '../election.constants'
+import {
+  canVoteInElection,
+  ELECTION_STATUS_BADGE_META,
+} from '../election.constants'
 import type { ElectorUpcomingElection } from '../types'
 
 const titleLinkClasses =
@@ -12,6 +15,9 @@ const titleLinkClasses =
 
 const primaryLinkClasses =
   'focus-visible:ring-ring inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary-500 px-4 text-sm font-medium text-white transition-colors hover:bg-primary-600 active:bg-primary-700 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none'
+
+const secondaryLinkClasses =
+  'focus-visible:ring-ring inline-flex h-11 w-full items-center justify-center gap-2 rounded-md border border-primary-500/20 bg-white px-4 text-sm font-medium text-primary-600 transition-colors hover:border-primary-500/30 hover:bg-primary-50 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none'
 
 function closingDate(election: ElectorUpcomingElection): string {
   const date = new Date(`${election.endDate}T${election.endTime}`)
@@ -32,6 +38,7 @@ export function ElectorActiveElectionCard({
   const detailPath = routeTo(ROUTES.protected.elector.election, {
     id: election.id,
   })
+  const canVote = canVoteInElection(election.currentStatus, election.hasVoted)
 
   return (
     <Card className="overflow-hidden">
@@ -89,10 +96,29 @@ export function ElectorActiveElectionCard({
           </span>
         </p>
 
-        <Link to={detailPath} className={primaryLinkClasses}>
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          Ver detalle de la elección
-        </Link>
+        {canVote ? (
+          <div className="flex flex-col gap-2">
+            <Link
+              to={routeTo(ROUTES.protected.elector.electionVote, {
+                electionId: election.id,
+              })}
+              aria-label={`Votar ahora en ${election.name}`}
+              className={primaryLinkClasses}
+            >
+              <Vote className="h-4 w-4" aria-hidden="true" />
+              Votar ahora
+            </Link>
+            <Link to={detailPath} className={secondaryLinkClasses}>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Ver detalle de la elección
+            </Link>
+          </div>
+        ) : (
+          <Link to={detailPath} className={primaryLinkClasses}>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Ver detalle de la elección
+          </Link>
+        )}
       </div>
     </Card>
   )
