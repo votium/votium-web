@@ -98,12 +98,12 @@ export const API_ENDPOINTS = {
 // TODO: sustituir por el id del rol resuelto desde `GET /api/v1/roles`
 // cuando ese endpoint exista.
 export const TEMPORARY_ADMINISTRATOR_ROLE_ID =
-  'e80ab5dd-7f8b-4dbe-a51b-1701d8d90de3' as const
+  'ae3407c9-de18-433b-8f74-b9f5ab370654' as const
 
 // TODO: sustituir por el id del rol AUDITOR resuelto desde `GET /api/v1/roles`
 // cuando ese endpoint exista.
 export const TEMPORARY_AUDITOR_ROLE_ID =
-  '1850ea99-04f6-4d35-920d-0ac8694d83ab' as const
+  'fcda6b62-5932-483a-a2ea-ab56a16f7626' as const
 
 export const MFA_CODE_LENGTH = 6 as const
 
