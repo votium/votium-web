@@ -8,6 +8,7 @@ import {
   canVoteInElection,
   ELECTION_STATUS_BADGE_META,
 } from '../election.constants'
+import { parseElectionDateTime } from '../lib/election-date-time'
 import type { ElectorUpcomingElection } from '../types'
 
 const titleLinkClasses =
@@ -20,8 +21,8 @@ const secondaryLinkClasses =
   'focus-visible:ring-ring inline-flex h-11 w-full items-center justify-center gap-2 rounded-md border border-primary-500/20 bg-white px-4 text-sm font-medium text-primary-600 transition-colors hover:border-primary-500/30 hover:bg-primary-50 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none'
 
 function closingDate(election: ElectorUpcomingElection): string {
-  const date = new Date(`${election.endDate}T${election.endTime}`)
-  if (Number.isNaN(date.getTime())) return 'Fecha no disponible'
+  const date = parseElectionDateTime(election.endDate, election.endTime)
+  if (!date) return 'Fecha no disponible'
   return formatLongDateTime(date)
 }
 
