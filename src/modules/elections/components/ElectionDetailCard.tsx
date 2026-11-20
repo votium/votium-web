@@ -1,8 +1,8 @@
 import { useId } from 'react'
 import { Badge } from '@/shared/components/ui'
 import { cn } from '@/shared/utils/cn'
-import { formatDateTime } from '@/shared/utils/formatters'
 import { ELECTION_STATUS_BADGE_META } from '../election.constants'
+import { formatElectionDateTime } from '../lib/election-date-time'
 import type { ElectionDetail } from '../types'
 
 interface DetailFieldProps {
@@ -27,11 +27,6 @@ function DetailField({ label, value, numeric, fullWidth }: DetailFieldProps) {
       </dd>
     </div>
   )
-}
-
-/** `YYYY-MM-DD` + `HH:mm:ss` → fecha/hora local (sin desfase horario). */
-function localDateTime(date: string, time: string): string {
-  return formatDateTime(new Date(`${date}T${time}`))
 }
 
 interface ElectionDetailCardProps {
@@ -74,12 +69,12 @@ export function ElectionDetailCard({ election }: ElectionDetailCardProps) {
         />
         <DetailField
           label="Inicio"
-          value={localDateTime(election.startDate, election.startTime)}
+          value={formatElectionDateTime(election.startDate, election.startTime)}
           numeric
         />
         <DetailField
           label="Fin"
-          value={localDateTime(election.endDate, election.endTime)}
+          value={formatElectionDateTime(election.endDate, election.endTime)}
           numeric
         />
         <DetailField

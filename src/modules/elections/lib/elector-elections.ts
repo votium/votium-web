@@ -1,3 +1,4 @@
+import { parseElectionDateTime } from './election-date-time'
 import type {
   ElectorElectionCategoryKey,
   ElectorElectionClassification,
@@ -27,8 +28,7 @@ export interface ElectorElectionMergeResult {
 }
 
 function dateTimeValue(date: string, time: string): number {
-  const value = new Date(`${date}T${time}`).getTime()
-  return Number.isNaN(value) ? 0 : value
+  return parseElectionDateTime(date, time)?.getTime() ?? 0
 }
 
 function endTimeValue(item: ElectorElectionHistoryItem): number {

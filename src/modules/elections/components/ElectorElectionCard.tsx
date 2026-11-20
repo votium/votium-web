@@ -23,6 +23,10 @@ import type {
   ElectorElectionCategoryKey,
   ElectorElectionHistoryItem,
 } from '../types'
+import {
+  formatElectionDateTime,
+  parseElectionDateTime,
+} from '../lib/election-date-time'
 import { ElectorParticipationIndicator } from './ElectorParticipationIndicator'
 
 const primaryActionClasses =
@@ -60,19 +64,9 @@ function categoryBadge(
   return null
 }
 
-function parseDateTime(date: string, time: string): Date | null {
-  const value = new Date(`${date}T${time}`)
-  return Number.isNaN(value.getTime()) ? null : value
-}
-
-function formatElectionDateTime(date: string, time: string): string {
-  const value = parseDateTime(date, time)
-  return value ? formatDateTime(value) : 'Fecha no disponible'
-}
-
 function formatPeriod(election: ElectorElectionHistoryItem): string {
-  const start = parseDateTime(election.startDate, election.startTime)
-  const end = parseDateTime(election.endDate, election.endTime)
+  const start = parseElectionDateTime(election.startDate, election.startTime)
+  const end = parseElectionDateTime(election.endDate, election.endTime)
   if (!start || !end) return 'Periodo no disponible'
   return `${formatDate(start)} – ${formatDate(end)}`
 }
