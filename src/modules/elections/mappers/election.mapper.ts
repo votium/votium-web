@@ -4,6 +4,7 @@ import {
   toEligibleVoters,
   toNonNegativeCount,
 } from '../lib/election-results'
+import { toLocalDateTimeParts } from '../lib/election-date-time'
 import type { ElectionBasicInfoFormData } from '../schemas'
 import type {
   CandidacyDTO,
@@ -162,16 +163,19 @@ export const electionMapper = {
     }))
   },
   toDraft(dto: ElectionDetailDTO): ElectionDraft {
+    // El backend guarda en UTC; el formulario trabaja en hora local.
+    const start = toLocalDateTimeParts(dto.startDate, dto.startTime)
+    const end = toLocalDateTimeParts(dto.endDate, dto.endTime)
     return {
       id: dto.id,
       currentStatus: electionMapper.toStatusKey(dto.currentStatus),
       basicInfo: {
         name: dto.name,
         description: dto.description,
-        startDate: dto.startDate,
-        startTime: toFormTime(dto.startTime),
-        endDate: dto.endDate,
-        endTime: toFormTime(dto.endTime),
+        startDate: start.date,
+        startTime: start.time,
+        endDate: end.date,
+        endTime: end.time,
         blankVoteEnabled: dto.blankVoteEnabled,
       },
       candidacies: electionMapper.toCandidacies(dto.candidacies),
