@@ -41,3 +41,19 @@ export interface ParticipationCertificate {
   voterCode: string
   verificationCode: string
 }
+
+export interface MyCertificateItem {
+  electionId: string
+  electionName: string
+  votingDate: string
+  verificationCode: string
+  issuedAt: string
+}
+
+export interface MyCertificatesResult {
+  certificates: MyCertificateItem[]
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+}
