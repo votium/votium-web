@@ -3,19 +3,13 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import { Badge } from '@/shared/components/ui'
 import { ROUTES } from '@/shared/config/constants'
-import { DownloadCertificateButton } from './DownloadCertificateButton'
 
 interface VoteSuccessProps {
   electionName: string
   txId: string
-  electionId: string
 }
 
-export function VoteSuccess({
-  electionName,
-  txId,
-  electionId,
-}: VoteSuccessProps) {
+export function VoteSuccess({ electionName, txId }: VoteSuccessProps) {
   const titleId = useId()
   const titleRef = useRef<HTMLHeadingElement>(null)
 
@@ -81,7 +75,8 @@ export function VoteSuccess({
       </dl>
 
       <p className="mt-6 text-center text-sm leading-6 text-neutral-600">
-        Puedes volver a tus elecciones para consultar tu participación.
+        Tu certificado estará disponible en "Mis certificados" cuando terminemos
+        de confirmar tu participación. Esto puede tardar unos minutos.
       </p>
 
       <div className="mt-4 flex flex-col items-center gap-3">
@@ -92,7 +87,12 @@ export function VoteSuccess({
           Volver a mis elecciones
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
-        <DownloadCertificateButton electionId={electionId} />
+        <Link
+          to={ROUTES.protected.elector.certificates}
+          className="focus-visible:ring-ring focus-visible:ring-offset-ring-offset inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-6 text-base font-medium text-neutral-800 transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:bg-neutral-200 sm:w-auto"
+        >
+          Ir a mis certificados
+        </Link>
       </div>
     </section>
   )

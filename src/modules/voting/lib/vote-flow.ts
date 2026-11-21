@@ -39,10 +39,8 @@ export async function runVote({
   const pub = await importPublicKey(ballot.signingPublicKey)
 
   // 1. Preparar. Se guarda ANTES de pedir la firma, para poder reintentar con el mismo mensaje cegado
-  // fv2NHWRs2j9n+8jSzkjLXl+/Dc46iP1pHlta5UC1SsVA0gddDw0iJqszfzWtDdObckR7bKradjZlCdbXK4FgZ7zdjxrVJJFll3w/SpAY9dcWW2Z2Myd8FGed5Nm0+vI4OSFdNfIhADbuAcI885qDYO81XEz3YNvvCelnl4KRWusGx8vn4wOdPKy6QkAvMD8HH43q7+TEHUV/SIgGjIEJVEHnQEE2ffUwE3lyYe+5I9SZtKlrIQSTKW/PZ9XNH+U1QkV5VsIGZ72R2vqMzCx6lfnANy0T99LB0yKlJd/whvy/HyVKauDlaaDkJD45/+QcOaIXZ8UCw7hNIMvRwzLgGA==
   onStep('PREPARING')
   let s: VoteSession | null = loadSession(userId, electionId)
-  console.log(voteMessage(electionId, s?.nullifier || ''))
   if (!s) {
     const nullifier = newNullifier()
     const { blindedMessage, inv } = await blindMessage(
@@ -70,7 +68,6 @@ export async function runVote({
       s.blindSignature,
       s.inv,
     )
-    console.log('finaleSignature:', finaleSignature)
     s.signature = finaleSignature
     s.castAfter = Date.now() + rand(WAIT_MIN, WAIT_MAX)
     saveSession(userId, electionId, s)
