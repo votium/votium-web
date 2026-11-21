@@ -102,11 +102,7 @@ export function BallotPage() {
 
   if (receipt) {
     return (
-      <VoteSuccess
-        electionName={ballot.name}
-        txId={receipt.txId}
-        electionId={electionId}
-      />
+      <VoteSuccess electionName={ballot.name} txId={receipt.txId} />
     )
   }
 

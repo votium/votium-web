@@ -46,8 +46,9 @@ export interface MyCertificateItem {
   electionId: string
   electionName: string
   votingDate: string
-  verificationCode: string
-  issuedAt: string
+  status: 'AVAILABLE' | 'PROCESSING'
+  verificationCode: string | null
+  issuedAt: string | null
 }
 
 export interface MyCertificatesResult {
