@@ -22,8 +22,9 @@ export const myCertificateItemSchema = z.object({
   electionId: z.uuid(),
   electionName: requiredText,
   votingDate: isoDate,
-  verificationCode: requiredText,
-  issuedAt: isoDate,
+  status: z.enum(['AVAILABLE', 'PROCESSING']),
+  verificationCode: requiredText.nullable(),
+  issuedAt: isoDate.nullable(),
 })
 
 export const myCertificatesResponseSchema = z.object({

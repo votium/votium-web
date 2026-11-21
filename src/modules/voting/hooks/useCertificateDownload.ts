@@ -8,6 +8,8 @@ import { generateParticipationCertificatePng } from '../lib/certificate'
 import { getParticipationCertificate } from '../services/certificate.service'
 
 const NO_VOTE_MESSAGE = 'No encontramos un voto registrado para esta elección.'
+const PROCESSING_MESSAGE =
+  'Aún estamos confirmando tu participación. Inténtalo de nuevo en unos minutos.'
 const GENERIC_MESSAGE = 'No pudimos generar el certificado. Inténtalo de nuevo.'
 
 function handleError(error: ApiError): void {
@@ -17,10 +19,17 @@ function handleError(error: ApiError): void {
     notify.error(NO_VOTE_MESSAGE)
     return
   }
+  if (error.status === 409) {
+    notify.error(PROCESSING_MESSAGE)
+    return
+  }
   notify.error(GENERIC_MESSAGE)
 }
 
-export function useCertificateDownload(electionId: string) {
+export function useCertificateDownload(
+  electionId: string,
+  onDownloaded?: () => void,
+) {
   // Returns void on purpose: certificate data is never kept in hook state.
   const action = useCallback(async (): Promise<void> => {
     const certificate = await getParticipationCertificate(electionId)
@@ -29,7 +38,8 @@ export function useCertificateDownload(electionId: string) {
       png,
       `${CERTIFICATE_FILE_PREFIX}-${certificate.voterCode}.png`,
     )
-  }, [electionId])
+    onDownloaded?.()
+  }, [electionId, onDownloaded])
 
   const { run, isLoading } = useAsyncAction(action, { onError: handleError })
 

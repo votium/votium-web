@@ -49,12 +49,12 @@ export function MyCertificatesView() {
         loading: 'Cargando certificados…',
       }}
       renderCard={(certificate) => (
-        <MyCertificateCard certificate={certificate} />
+        <MyCertificateCard certificate={certificate} onGenerated={reload} />
       )}
       empty={{
         title: 'Aún no tienes certificados',
         description:
-          'Cuando participes en una elección, tu certificado aparecerá aquí.',
+          'Si acabas de votar, tu certificado aparecerá aquí en unos minutos.',
         icon: <Award />,
         action: (
           <Link

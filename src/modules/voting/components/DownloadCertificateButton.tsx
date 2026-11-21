@@ -4,13 +4,17 @@ import { useCertificateDownload } from '../hooks/useCertificateDownload'
 
 interface DownloadCertificateButtonProps {
   electionId: string
+  onDownloaded?: () => void
 }
 
 export function DownloadCertificateButton({
   electionId,
+  onDownloaded,
 }: DownloadCertificateButtonProps) {
-  const { downloadCertificate, isGenerating } =
-    useCertificateDownload(electionId)
+  const { downloadCertificate, isGenerating } = useCertificateDownload(
+    electionId,
+    onDownloaded,
+  )
 
   return (
     <Button
