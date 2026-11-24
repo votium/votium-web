@@ -10,6 +10,7 @@ export {
 export type { MfaPending } from './auth.service'
 export {
   electorLogin,
+  electorLoginDirect,
   electorVerifyMfa,
   electorResendMfaCode,
   electorGetCurrentUser,
