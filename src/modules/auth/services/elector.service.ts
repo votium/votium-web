@@ -31,6 +31,16 @@ export async function electorLogin(
   }
 }
 
+export async function electorLoginDirect(
+  credentials: LoginRequestDTO,
+): Promise<string> {
+  const { data } = await apiClient.post<MfaVerifyResponseDTO>(
+    API_ENDPOINTS.electorAuth.loginDirect,
+    credentials,
+  )
+  return data.accessToken
+}
+
 export async function electorVerifyMfa(
   payload: MfaVerifyRequestDTO,
 ): Promise<string> {
