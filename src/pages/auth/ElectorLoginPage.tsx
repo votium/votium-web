@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Vote } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { usePage } from '@/shared/hooks/usePage'
+import { envConfig } from '@/shared/config/env.config'
+import { buildError, normalizeError } from '@/shared/lib/api'
+import { useAuthStore } from '@/shared/stores/useAuthStore'
+import { roleHome } from '@/shared/utils/routes'
 import { ROUTES } from '@/shared/config/constants'
-import { electorLogin } from '@/modules/auth'
+import { electorLogin, electorLoginDirect } from '@/modules/auth'
 import type { MfaPending } from '@/modules/auth'
 import type { LoginFormData } from '@/modules/auth/schemas'
 import { notify } from '@/shared/components/ui'
@@ -20,7 +25,11 @@ import {
   writeSession,
 } from '@/shared/lib/sessionStorage'
 
+const DIRECT_LOGIN_DISABLED = 'El inicio de sesión directo no está habilitado.'
+
 export function ElectorLoginPage() {
+  const navigate = useNavigate()
+  const setAuth = useAuthStore((s) => s.setAuth)
   const [mfa, setMfa] = useState<MfaPending | null>(() =>
     readSession<MfaPending>(ELECTOR_MFA_SESSION_KEY),
   )
@@ -37,7 +46,28 @@ export function ElectorLoginPage() {
     wasOnMfa.current = Boolean(mfa)
   }, [mfa])
 
+  async function handleDirectLogin(data: LoginFormData): Promise<void> {
+    let token: string
+    try {
+      token = await electorLoginDirect(data)
+    } catch (caught) {
+      const error = normalizeError(caught)
+      if (error.status === 404) {
+        throw buildError('business', DIRECT_LOGIN_DISABLED, { status: 404 })
+      }
+      throw error
+    }
+    const user = await electorGetCurrentUser(token)
+    if (!user) throw buildError('business', 'No se pudo cargar tu sesión.')
+    setAuth(user, token)
+    navigate(roleHome(user.role), { replace: true })
+  }
+
   async function handleCredentials(data: LoginFormData): Promise<void> {
+    if (envConfig.electorDirectLogin) {
+      await handleDirectLogin(data)
+      return
+    }
     const pending = await electorLogin(data)
     notify.success('Se envió un código de verificación a tu correo.')
     writeSession(ELECTOR_MFA_SESSION_KEY, pending)

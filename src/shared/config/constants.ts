@@ -57,6 +57,7 @@ export const API_ENDPOINTS = {
   },
   electorAuth: {
     login: '/api/v1/auth/electors/login',
+    loginDirect: '/api/v1/auth/electors/login-direct',
     mfaVerify: '/api/v1/auth/electors/mfa/verify',
     mfaResend: '/api/v1/auth/electors/mfa/resend',
     me: '/api/v1/auth/electors/me',
