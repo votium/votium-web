@@ -141,8 +141,9 @@ jobs:
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
           VITE_ELECTOR_REGULATION_URL: ${{ vars.VITE_ELECTOR_REGULATION_URL }}
+          VITE_ELECTOR_DIRECT_LOGIN: ${{ vars.VITE_ELECTOR_DIRECT_LOGIN }}
         run: |
-          for name in VITE_API_URL VITE_ELECTOR_REGULATION_URL; do
+          for name in VITE_API_URL VITE_ELECTOR_REGULATION_URL VITE_ELECTOR_DIRECT_LOGIN; do
             if [ -z "${!name}" ]; then
               echo "::error::GitHub variable $name is not defined."
               exit 1
@@ -210,6 +211,7 @@ jobs:
           build-args: |
             VITE_API_URL=${{ vars.VITE_API_URL }}
             VITE_ELECTOR_REGULATION_URL=${{ vars.VITE_ELECTOR_REGULATION_URL }}
+            VITE_ELECTOR_DIRECT_LOGIN=${{ vars.VITE_ELECTOR_DIRECT_LOGIN }}
 
           tags: |
             ${{ steps.ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ steps.meta.outputs.version }}
