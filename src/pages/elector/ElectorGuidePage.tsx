@@ -2,11 +2,10 @@ import { useId } from 'react'
 import { ListOrdered } from 'lucide-react'
 import {
   GUIDE_CONCEPTS,
-  getGuideSteps,
+  GUIDE_STEPS,
   VotingGuideConcepts,
   VotingGuideSteps,
 } from '@/modules/voting-guide'
-import { envConfig } from '@/shared/config/env.config'
 import { usePage } from '@/shared/hooks/usePage'
 
 export function ElectorGuidePage() {
@@ -46,7 +45,7 @@ export function ElectorGuidePage() {
             Pasos para votar
           </h2>
         </div>
-        <VotingGuideSteps steps={getGuideSteps(envConfig.electorDirectLogin)} />
+        <VotingGuideSteps steps={GUIDE_STEPS} />
       </section>
 
       <section aria-labelledby={conceptsHeadingId} className="space-y-4">
