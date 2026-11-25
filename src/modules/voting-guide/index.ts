@@ -11,4 +11,4 @@ export type {
   GuideTextSegment,
   GuideTextTone,
 } from './types'
-export { GUIDE_CONCEPTS, GUIDE_STEPS } from './data/voting-guide'
+export { GUIDE_CONCEPTS, getGuideSteps } from './data/voting-guide'
