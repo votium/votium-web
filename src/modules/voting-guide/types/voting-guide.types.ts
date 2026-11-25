@@ -5,7 +5,7 @@ export interface GuideTextSegment {
   tone?: GuideTextTone
 }
 
-export type GuideStepState = 'draft' | 'active' | 'published'
+export type GuideStepState = 'upcoming' | 'active' | 'finished'
 
 export interface GuideStep {
   id: string

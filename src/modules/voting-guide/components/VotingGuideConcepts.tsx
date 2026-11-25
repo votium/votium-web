@@ -9,11 +9,11 @@ export interface VotingGuideConceptsProps {
 
 const stateBadgeVariant: Record<
   GuideStepState,
-  'warning' | 'success' | 'primary'
+  'info' | 'success' | 'neutral'
 > = {
-  draft: 'warning',
+  upcoming: 'info',
   active: 'success',
-  published: 'primary',
+  finished: 'neutral',
 }
 
 export function VotingGuideConcepts({ concepts }: VotingGuideConceptsProps) {
@@ -39,8 +39,9 @@ export function VotingGuideConcepts({ concepts }: VotingGuideConceptsProps) {
         ))}
       </ul>
       <Note variant="info" title="¿Cuándo consulto los resultados?">
-        Cuando una elección esté <strong>finalizada</strong>, podrás consultar
-        los resultados desde el menú <strong>Resultados</strong> del portal.
+        Cuando una elección esté <strong>finalizada</strong> y sus resultados se
+        hayan publicado, ábrela desde la pestaña <strong>Finalizadas</strong> y
+        presiona <strong>Ver resultados</strong>.
       </Note>
     </div>
   )
