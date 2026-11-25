@@ -41,7 +41,7 @@ export function VotingGuideConcepts({ concepts }: VotingGuideConceptsProps) {
       <Note variant="info" title="¿Cuándo consulto los resultados?">
         Cuando una elección esté <strong>finalizada</strong> y sus resultados se
         hayan publicado, ábrela desde la pestaña <strong>Finalizadas</strong> y
-        presiona <strong>Ver resultados</strong>.
+        presiona <strong>Consultar resultados</strong>.
       </Note>
     </div>
   )
