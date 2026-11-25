@@ -45,7 +45,12 @@ export const GUIDE_STEPS: GuideStep[] = [
         text: 'una vez emitido, tu voto no se puede modificar',
         tone: 'highlight',
       },
-      { text: '.' },
+      { text: '. Mientras se emite tu voto, ' },
+      {
+        text: 'no recargues ni cierres la página',
+        tone: 'highlight',
+      },
+      { text: '; espera a ver la confirmación de tu participación.' },
     ],
   },
   {
