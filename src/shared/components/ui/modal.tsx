@@ -19,6 +19,7 @@ interface ModalProps {
   footer?: ReactNode
   closeOnEscape?: boolean
   closeOnBackdrop?: boolean
+  showCloseButton?: boolean
 }
 
 const sizeClasses: Record<ModalSize, string> = {
@@ -40,6 +41,7 @@ export function Modal({
   footer,
   closeOnEscape = true,
   closeOnBackdrop = true,
+  showCloseButton = true,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -127,14 +129,16 @@ export function Modal({
             </p>
           )}
         </div>
-        <button
-          type="button"
-          onClick={() => onOpenChange(false)}
-          aria-label="Close dialog"
-          className="focus-visible:ring-ring flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600 focus-visible:ring-2 focus-visible:outline-none"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </button>
+        {showCloseButton && (
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            aria-label="Close dialog"
+            className="focus-visible:ring-ring flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600 focus-visible:ring-2 focus-visible:outline-none"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
       </div>
       <div className="overflow-y-auto px-6 py-4">{children}</div>
       {footer && (

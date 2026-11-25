@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { Link, useBlocker, useParams } from 'react-router-dom'
 import {
   AlertCircle,
   ArrowLeft,
@@ -18,9 +18,11 @@ import { useSignatureStatus } from '../../modules/voting/hooks/useSignatureStatu
 import { useVote } from '../../modules/voting/hooks/useVote'
 import { loadSession } from '../../modules/voting/lib/vote-storage'
 import { hasPendingReport } from '../../modules/voting/lib/report-scheduler'
+import { useVoteFlowStore } from '../../modules/voting/stores/useVoteFlowStore'
 import {
   BallotSelection,
   VoteConfirmationDialog,
+  VoteNavigationBlockedDialog,
   VoteProcessing,
   VoteStateCard,
   VoteSuccess,
@@ -49,11 +51,26 @@ export function BallotPage() {
   const { user } = useAuth()
   const { ballot, error: ballotError } = useBallot(electionId)
   const status = useSignatureStatus(electionId)
-  const { vote, step, busy, error, receipt } = useVote(electionId)
+  const { vote, step, busy, error, receipt, attempted } = useVote(electionId)
   const [selected, setSelected] = useState<string | null>(null)
   const [confirmationOpen, setConfirmationOpen] = useState(false)
+  const setPhase = useVoteFlowStore((s) => s.setPhase)
+  const resetPhase = useVoteFlowStore((s) => s.reset)
+  const blocker = useBlocker(busy)
 
   usePage(ballot ? `Votar en ${ballot.name}` : 'Votación')
+
+  useLayoutEffect(() => {
+    if (busy) setPhase('processing')
+    else if (attempted) setPhase('finished')
+    else setPhase('idle')
+  }, [busy, attempted, setPhase])
+
+  useLayoutEffect(() => () => resetPhase(), [resetPhase])
+
+  useEffect(() => {
+    if (!busy && blocker.state === 'blocked') blocker.reset()
+  }, [busy, blocker])
 
   const selectedCandidate =
     ballot?.candidates.find(
@@ -107,8 +124,16 @@ export function BallotPage() {
   const state = status.data!.state
   const resumable = loadSession(user?.id ?? '', electionId) !== null
 
-  if (busy && activeStep) {
-    return <VoteProcessing step={activeStep} />
+  if (busy) {
+    return (
+      <>
+        <VoteProcessing step={activeStep ?? 'PREPARING'} />
+        <VoteNavigationBlockedDialog
+          open={blocker.state === 'blocked'}
+          step={activeStep}
+        />
+      </>
+    )
   }
 
   if (state === 'NOT_ELIGIBLE') {
@@ -222,6 +247,11 @@ export function BallotPage() {
           setConfirmationOpen(false)
           if (selected) void vote(selected)
         }}
+      />
+
+      <VoteNavigationBlockedDialog
+        open={blocker.state === 'blocked'}
+        step={activeStep}
       />
     </>
   )

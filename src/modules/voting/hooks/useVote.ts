@@ -6,12 +6,16 @@ import { useAuth } from '@/shared/hooks/useAuth'
 
 export function useVote(electionId: string) {
   const { user } = useAuth()
+  const userId = user?.id ?? ''
   const [step, setStep] = useState<VoteStep | 'IDLE'>('IDLE')
+  const [inProgress, setInProgress] = useState(false)
+  const [attempted, setAttempted] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [receipt, setReceipt] = useState<{ txId: string } | null>(null)
   const running = useRef(false)
 
   const busy =
+    inProgress ||
     step === 'PREPARING' ||
     step === 'SIGNING' ||
     step === 'WAITING' ||
@@ -33,10 +37,12 @@ export function useVote(electionId: string) {
       if (running.current) return
       running.current = true
       setError(null)
+      setAttempted(true)
+      setInProgress(true)
       try {
         setReceipt(
           await runVote({
-            userId: user?.id ?? '',
+            userId,
             electionId,
             candidateId,
             onStep: setStep,
@@ -46,11 +52,12 @@ export function useVote(electionId: string) {
         setStep('IDLE')
         setError(errorMessage(e))
       } finally {
+        setInProgress(false)
         running.current = false
       }
     },
-    [user?.id],
+    [userId, electionId],
   )
 
-  return { vote, step, busy, error, receipt }
+  return { vote, step, busy, error, receipt, attempted }
 }
