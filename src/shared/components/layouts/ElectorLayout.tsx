@@ -14,6 +14,7 @@ import { ROUTES, USER_ROLES } from '@/shared/config/constants'
 import { useAuth } from '@/shared/hooks/useAuth'
 import { useAuthStore } from '@/shared/stores/useAuthStore'
 import { logout } from '@/modules/auth'
+import { useVoteFlowStore } from '@/modules/voting/stores/useVoteFlowStore'
 import { isRouteActive, roleLogin } from '@/shared/utils/routes'
 import { cn } from '@/shared/utils/cn'
 import { ELECTOR_NAV } from './elector-nav'
@@ -31,8 +32,15 @@ export function ElectorLayout() {
   const isResultsRoute =
     matchPath(ROUTES.protected.elector.electionResults, location.pathname) !==
     null
+  const phase = useVoteFlowStore((s) => s.phase)
+  const processing = isVoteRoute && phase === 'processing'
+  const finished = isVoteRoute && phase === 'finished'
 
   function handleBack() {
+    if (finished) {
+      navigate(ROUTES.protected.elector.history)
+      return
+    }
     if (window.history.state?.idx > 0) {
       navigate(-1)
       return
@@ -59,8 +67,18 @@ export function ElectorLayout() {
             <button
               type="button"
               onClick={handleBack}
-              aria-label="Volver a la página anterior"
-              className="focus-visible:ring-ring focus-visible:ring-offset-ring-offset inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              disabled={processing}
+              aria-hidden={processing || undefined}
+              tabIndex={processing ? -1 : undefined}
+              aria-label={
+                finished
+                  ? 'Volver a mis elecciones'
+                  : 'Volver a la página anterior'
+              }
+              className={cn(
+                'focus-visible:ring-ring focus-visible:ring-offset-ring-offset inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
+                processing && 'invisible',
+              )}
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Volver
