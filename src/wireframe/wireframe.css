@@ -1,0 +1,103 @@
+/*
+ * Modo wireframe (solo desarrollo). Se activa con ?wireframe=1 y se desactiva con ?wireframe=0.
+ * Convierte la app real en un prototipo de baja fidelidad para capturarlo con html.to.design:
+ * paleta en grises, fondo lila y cajas grises con una X en lugar de imágenes e íconos.
+ */
+
+html.wireframe {
+  /* Fondo neutro de wireframe. Para otro tono basta con cambiar este valor */
+  --wf-bg: #f0f0f0;
+  --wf-ph: #c9c9c9;
+  --wf-line: #8a8a8a;
+  --wf-button: #d6d6d6;
+
+  /* Todas las escalas de color pasan a grises */
+  --color-primary-50: #f4f4f4;
+  --color-primary-100: #e9e9e9;
+  --color-primary-200: #dadada;
+  --color-primary-300: #c4c4c4;
+  --color-primary-400: #a8a8a8;
+  --color-primary-500: #6b6b6b;
+  --color-primary-600: #555555;
+  --color-primary-700: #444444;
+  --color-primary-800: #333333;
+  --color-primary-900: #262626;
+  --color-primary-950: #1a1a1a;
+  --color-accent-50: #f4f4f4;
+  --color-accent-100: #e9e9e9;
+  --color-accent-200: #dadada;
+  --color-accent-300: #c4c4c4;
+  --color-accent-400: #a8a8a8;
+  --color-accent-500: #6b6b6b;
+  --color-accent-600: #555555;
+  --color-accent-700: #444444;
+  --color-accent-800: #333333;
+  --color-accent-900: #262626;
+  --color-accent-950: #1a1a1a;
+  --color-success-50: #f4f4f4;
+  --color-success-500: #8a8a8a;
+  --color-success-600: #555555;
+  --color-success-700: #444444;
+  --color-error-50: #f4f4f4;
+  --color-error-500: #8a8a8a;
+  --color-error-600: #555555;
+  --color-error-700: #444444;
+  --color-warning-50: #f4f4f4;
+  --color-warning-500: #8a8a8a;
+  --color-warning-600: #555555;
+  --color-warning-700: #444444;
+  --color-info-50: #f4f4f4;
+  --color-info-500: #8a8a8a;
+  --color-info-600: #555555;
+  --color-info-700: #444444;
+}
+
+/* Fondo lila del prototipo */
+html.wireframe body,
+html.wireframe .bg-neutral-50,
+html.wireframe .bg-gradient-to-b {
+  background: var(--wf-bg) !important;
+}
+
+/* En el login el texto era blanco sobre azul: ahora va oscuro sobre lila */
+html.wireframe .bg-gradient-to-b .text-white,
+html.wireframe .bg-gradient-to-b a {
+  color: #222 !important;
+}
+
+/* Botones primarios: gris claro con texto oscuro, como en el ejemplo */
+html.wireframe .bg-primary-500,
+html.wireframe .bg-primary-600,
+html.wireframe .bg-primary-700 {
+  background-color: var(--wf-button) !important;
+  color: #222 !important;
+  border: 1.5px solid var(--wf-line);
+}
+
+/* Sin sombras ni anillos de color */
+html.wireframe * {
+  box-shadow: none !important;
+}
+
+/* Imágenes: wireframe.ts cambia su src por una caja con X; aquí se le da el borde */
+html.wireframe img[data-wf] {
+  border: 1.5px solid var(--wf-line);
+  object-fit: fill !important;
+}
+
+/* Íconos: se ocultan sus trazos y se muestra la caja con X que agrega wireframe.ts */
+html.wireframe svg[data-wf] > :not(.wf-x) {
+  display: none !important;
+}
+html.wireframe svg[data-wf] .wf-x rect {
+  fill: var(--wf-ph);
+  stroke: var(--wf-line);
+}
+html.wireframe svg[data-wf] .wf-x line {
+  stroke: var(--wf-line);
+}
+
+/* Gráficos de resultados: barras en gris */
+html.wireframe .recharts-wrapper [fill='#1e3a5f'] {
+  fill: #9a9a9a;
+}
