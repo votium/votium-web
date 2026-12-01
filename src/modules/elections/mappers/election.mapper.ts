@@ -44,6 +44,8 @@ import type {
 
 const ELECTION_STATUS_KEYS: readonly ElectionStatusKey[] = [
   'PENDING',
+  'FINALIZING',
+  'SYNC_ERROR',
   'CREATED',
   'ACTIVE',
   'CLOSED',

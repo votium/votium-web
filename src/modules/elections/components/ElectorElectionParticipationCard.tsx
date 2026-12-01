@@ -62,7 +62,12 @@ function votedStatusNote(status: ElectionStatusKey): string | null {
   if (status === 'CANCELLED') {
     return 'La elección fue cancelada después de tu participación.'
   }
-  if (status === 'PENDING' || status === 'CREATED') {
+  if (
+    status === 'PENDING' ||
+    status === 'FINALIZING' ||
+    status === 'SYNC_ERROR' ||
+    status === 'CREATED'
+  ) {
     return 'La votación aún no ha comenzado.'
   }
   return null
@@ -294,6 +299,8 @@ export function ElectorElectionParticipationCard({
     )
   } else if (
     election.currentStatus === 'PENDING' ||
+    election.currentStatus === 'FINALIZING' ||
+    election.currentStatus === 'SYNC_ERROR' ||
     election.currentStatus === 'CREATED'
   ) {
     content = (

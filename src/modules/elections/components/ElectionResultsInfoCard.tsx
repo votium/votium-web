@@ -6,6 +6,8 @@ import type { ElectionDetail, ElectionStatusKey } from '../types'
 
 const RESULTS_STATUS_LABELS: Record<ElectionStatusKey, string> = {
   PENDING: 'Pendiente',
+  FINALIZING: 'Finalizando',
+  SYNC_ERROR: 'Error de sincronización',
   CREATED: 'Creada',
   ACTIVE: 'Activa',
   CLOSED: 'Cerrada',

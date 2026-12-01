@@ -84,6 +84,8 @@ export const REVIEW_STEP_INDEX = 3
  */
 export const ELECTION_STATUS_LABELS: Record<ElectionStatusKey, string> = {
   PENDING: 'Pendiente',
+  FINALIZING: 'Finalizando',
+  SYNC_ERROR: 'Error de sincronización',
   CREATED: 'Creada',
   ACTIVE: 'Activa',
   CLOSED: 'Cerrada',
@@ -100,7 +102,7 @@ export interface ElectionStatusBadgeMeta {
 }
 
 /**
- * Badge por estado del listado: texto + color + `dot` en `ACTIVE`
+ * Badge por estado del listado: texto + color + `dot` en `ACTIVE` y `FINALIZING`
  * (nunca color como único indicador). Valor desconocido → `neutral` crudo.
  */
 export const ELECTION_STATUS_BADGE_META: Record<
@@ -108,6 +110,8 @@ export const ELECTION_STATUS_BADGE_META: Record<
   ElectionStatusBadgeMeta
 > = {
   PENDING: { variant: 'warning', label: 'Pendiente' },
+  FINALIZING: { variant: 'info', label: 'Finalizando', dot: true },
+  SYNC_ERROR: { variant: 'error', label: 'Error de sincronización' },
   CREATED: { variant: 'info', label: 'Creada' },
   ACTIVE: { variant: 'accent', label: 'Activa', dot: true },
   CLOSED: { variant: 'neutral', label: 'Cerrada' },
@@ -122,6 +126,8 @@ export const ELECTION_STATUS_FILTER_OPTIONS: {
 }[] = [
   { value: '', label: 'Todos los estados' },
   { value: 'PENDING', label: 'Pendiente' },
+  { value: 'FINALIZING', label: 'Finalizando' },
+  { value: 'SYNC_ERROR', label: 'Error de sincronización' },
   { value: 'CREATED', label: 'Creada' },
   { value: 'ACTIVE', label: 'Activa' },
   { value: 'CLOSED', label: 'Cerrada' },
@@ -167,7 +173,11 @@ export function canVoteInElection(
   return status === 'ACTIVE' && !hasVoted
 }
 
-/** Estados oficiales que se consultan para construir la instantánea. */
+/**
+ * Estados que se consultan para construir la instantánea del votante.
+ * `FINALIZING` y `SYNC_ERROR` se excluyen: son propios de la gestión
+ * administrativa y no pertenecen a ninguna categoría.
+ */
 export const ELECTOR_ELECTION_ALL_STATUSES: readonly ElectionStatusKey[] = [
   'PENDING',
   'CREATED',
@@ -366,8 +376,10 @@ export const ELECTION_LIFECYCLE_CONFIRMATIONS: Record<
 export const ELECTION_FINALIZE_CONFIRMATION = {
   title: 'Finalizar elección',
   description:
-    'Al finalizar, la elección pasará al estado Creada y quedará lista para iniciarse. Esta acción no se puede deshacer desde el wizard.',
+    'Al confirmar, la elección pasará al estado Finalizando mientras se procesa. Si el proceso termina correctamente, quedará en estado Creada y lista para iniciarse. Esta acción no se puede deshacer desde el wizard.',
   confirmLabel: 'Finalizar',
   loadingText: 'Finalizando…',
+  successMessage:
+    'Se está finalizando la elección, por favor espera unos minutos',
   destructive: false,
 } as const
