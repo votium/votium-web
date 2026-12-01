@@ -1,7 +1,14 @@
 import type { ApiError } from '@/shared/types/api.types'
 
 export type ElectionStatusKey =
-  'PENDING' | 'CREATED' | 'ACTIVE' | 'CLOSED' | 'PUBLISHED' | 'CANCELLED'
+  | 'PENDING'
+  | 'FINALIZING'
+  | 'SYNC_ERROR'
+  | 'CREATED'
+  | 'ACTIVE'
+  | 'CLOSED'
+  | 'PUBLISHED'
+  | 'CANCELLED'
 
 export type ElectionStepId =
   'basic-info' | 'candidacies' | 'electoral-roll' | 'review'

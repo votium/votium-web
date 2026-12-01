@@ -231,7 +231,7 @@ export async function cancelElection(id: string): Promise<ElectionDetail> {
   return transitionElection(id, 'cancel')
 }
 
-/** `POST /api/v1/elections/{id}/finalize` — hito `PENDING → CREATED`. */
+/** `POST /api/v1/elections/{id}/finalize` — `PENDING → FINALIZING` (asíncrono). */
 export async function finalizeElection(id: string): Promise<ElectionDetail> {
   return transitionElection(id, 'finalize')
 }
