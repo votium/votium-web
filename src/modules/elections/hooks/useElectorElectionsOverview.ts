@@ -56,6 +56,8 @@ interface OverviewSnapshot {
 function createInitialSnapshots(): Record<ElectionStatusKey, StatusSnapshot> {
   return {
     PENDING: emptyStatus('PENDING'),
+    FINALIZING: emptyStatus('FINALIZING'),
+    SYNC_ERROR: emptyStatus('SYNC_ERROR'),
     CREATED: emptyStatus('CREATED'),
     ACTIVE: emptyStatus('ACTIVE'),
     CLOSED: emptyStatus('CLOSED'),

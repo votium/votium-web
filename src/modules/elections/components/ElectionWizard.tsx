@@ -139,7 +139,7 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
   )
   const headingRef = useRef<HTMLHeadingElement>(null)
 
-  // Finalización (Paso 4): el POST /finalize es el hito PENDING → CREATED.
+  // Finalización (Paso 4): POST /finalize pasa a FINALIZING; CREATED llega después.
   const [isFinalizeDialogOpen, setIsFinalizeDialogOpen] = useState(false)
   const [finalizeError, setFinalizeError] = useState<string | null>(null)
 
@@ -254,7 +254,7 @@ export function ElectionWizard({ electionId }: ElectionWizardProps) {
     {
       onSuccess: (id) => {
         setIsFinalizeDialogOpen(false)
-        notify.success('Elección finalizada correctamente')
+        notify.success(ELECTION_FINALIZE_CONFIRMATION.successMessage)
         clearDraft()
         navigate(routeTo(ROUTES.protected.management.electionShow, { id }))
       },

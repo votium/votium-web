@@ -5,6 +5,8 @@ import type { ElectionDetail, ElectionStatusKey } from '../types'
 
 const STATUS_DESCRIPTORS: Record<ElectionStatusKey, string> = {
   PENDING: 'Configuración inicial',
+  FINALIZING: 'Finalizando la configuración',
+  SYNC_ERROR: 'Configuración no completada',
   CREATED: 'Aún no ha comenzado',
   ACTIVE: 'Votación abierta',
   CLOSED: 'Votación finalizada',
