@@ -100,6 +100,11 @@ const ElectionResultsPage = lazyImport(() =>
     default: m.ElectionResultsPage,
   })),
 )
+const ElectionReportsPage = lazyImport(() =>
+  import('@/pages/management/ElectionReportsPage').then((m) => ({
+    default: m.ElectionReportsPage,
+  })),
+)
 const CandidatesPage = lazyImport(() =>
   import('@/pages/management/CandidatesPage').then((m) => ({
     default: m.CandidatesPage,
@@ -288,6 +293,10 @@ export const router = createBrowserRouter([
       {
         path: 'elections/:id/results',
         element: <LazilyLoaded component={ElectionResultsPage} />,
+      },
+      {
+        path: 'elections/:id/reports',
+        element: <LazilyLoaded component={ElectionReportsPage} />,
       },
       {
         path: 'candidates',
