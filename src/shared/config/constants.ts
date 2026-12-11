@@ -25,6 +25,7 @@ export const ROUTES = {
       electionEdit: '/management/elections/:id/edit',
       electionElectoralRoll: '/management/elections/:id/electoral-roll',
       electionResults: '/management/elections/:id/results',
+      electionReports: '/management/elections/:id/reports',
       candidates: '/management/candidates',
       candidateShow: '/management/candidates/:id',
       electors: '/management/electors',
@@ -84,6 +85,12 @@ export const API_ENDPOINTS = {
     electionsStatus: '/api/v1/dashboard/elections/status',
     upcoming: '/api/v1/dashboard/elections/upcoming',
     recentActivity: '/api/v1/dashboard/activity/recent',
+  },
+  reports: {
+    participation: '/api/v1/reports/elections/:electionId/participation',
+    participationByProgram:
+      '/api/v1/reports/elections/:electionId/participation/programs',
+    lifecycle: '/api/v1/reports/elections/:electionId/lifecycle',
   },
   logs: {
     root: '/api/v1/logs',
