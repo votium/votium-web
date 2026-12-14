@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BarChart3, Pencil, UserCheck } from 'lucide-react'
+import { BarChart3, FileBarChart, Pencil, UserCheck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/shared/components/ui'
 import { ROUTES, USER_ROLES } from '@/shared/config/constants'
@@ -24,7 +24,8 @@ interface ElectionDetailActionsProps {
 
 /**
  * Acciones de la vista de detalle. Las de gestión son exclusivas de
- * `ADMINISTRATOR`; `AUDITOR` solo ve "Ver resultados" (consulta).
+ * `ADMINISTRATOR`; `AUDITOR` solo ve "Ver resultados" y "Ver reportes"
+ * (consulta).
  * El ciclo de vida abre un `ConfirmDialog` por acción.
  */
 export function ElectionDetailActions({
@@ -36,6 +37,7 @@ export function ElectionDetailActions({
   const navigate = useNavigate()
   const [pendingAction, setPendingAction] = useState<LifecycleKey | null>(null)
   const canManage = user?.role === USER_ROLES.ADMINISTRATOR
+  const canViewReports = canManage || user?.role === USER_ROLES.AUDITOR
   const status = election.currentStatus
   const isEditable = status === 'PENDING'
   const showResults = status === 'PUBLISHED'
@@ -47,7 +49,7 @@ export function ElectionDetailActions({
       )
     : []
 
-  if (!canManage && !showResults) return null
+  if (!canViewReports && !showResults) return null
 
   return (
     <div
@@ -115,6 +117,24 @@ export function ElectionDetailActions({
           }
         >
           Ver resultados
+        </Button>
+      )}
+
+      {canViewReports && (
+        <Button
+          size="sm"
+          variant="secondary"
+          icon={<FileBarChart className="h-4 w-4" />}
+          aria-label={`Ver reportes de ${name}`}
+          onClick={() =>
+            navigate(
+              routeTo(ROUTES.protected.management.electionReports, {
+                id: election.id,
+              }),
+            )
+          }
+        >
+          Ver reportes
         </Button>
       )}
 
